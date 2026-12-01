@@ -40,6 +40,7 @@ Conventions: `dotnet/AGENTS.md` (Domain, Errors). Reference: `dotnet/src/Cooquoi
 - Add setters (other than private on aggregates/entities) or mutable collections to value objects — the architecture test fails.
 - Name an aggregate without `Aggregate` or a non-aggregate with it.
 - Validate request shape in the domain *instead of* the validator, or business rules in the validator.
+- Compute state the phone shows in an event handler (R2), or leave a check a user can trigger with valid input only in a validator (R4): both belong in the domain.
 - Return a generic `Result<T>`: broken rules throw `DomainException` (the transaction rolls back and no event is published).
 
 ## Done when

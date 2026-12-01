@@ -70,16 +70,16 @@ Any code or contract change (T02–T05).
 
 ## Subtasks
 
-- [ ] T01.1 `docs/architecture/adr/0024-offline-server-authority.md`, Status `Accepted`.
+- [x] T01.1 `docs/architecture/adr/0024-offline-server-authority.md`, Status `Accepted`.
   - Sections: Context, Decision, Consequences, Alternatives.
   - Alternatives: the phone sending its own events; a local bus across contexts; a shared application layer for every use case; the web running the library in WebAssembly now; Avalonia instead of Flutter (noted, decided outside this ADR).
-- [ ] T01.2 ADR 0007: a one-line note under Decision, "Amended by ADR 0024 (offline)". Add the `docs/README.md` ADR row.
-- [ ] T01.3 `dotnet/AGENTS.md`:
+- [x] T01.2 ADR 0007: a one-line note under Decision, "Amended by ADR 0024 (offline)". Add the `docs/README.md` ADR row.
+- [x] T01.3 `dotnet/AGENTS.md`:
   - R1 in "Use cases";
   - R2 and R4 in "Domain";
   - R3 in "Domain", next to the integration event row;
   - a "Command conventions" line in "Responses and HTTP semantics": client ids, `occurredOn`, and stock writes returning `StockState`.
-- [ ] T01.4 Skills:
+- [x] T01.4 Skills:
   - `dotnet-domain` "Do not": no derived state in handlers (R2), no user-triggerable check only in a validator (R4);
   - `dotnet-feature`: the steps follow R1 and R3, and new commands follow the conventions;
   - `dotnet-review` checklist: one line for each of R1–R4.
@@ -95,6 +95,10 @@ Then:
 - commit `docs(adr): 0024 offline server authority and command rules (E03.S02.T01)`;
 - stop.
 
-Status: todo
+Status: done
 
 Report:
+
+- Added ADR 0024 (Accepted), the ADR 0007 amendment note and the `docs/README.md` row.
+- `dotnet/AGENTS.md`: R1 (Use cases), R2-R4 (Domain), command conventions line (Responses); skills dotnet-domain, dotnet-feature, dotnet-review updated.
+- Verified: both done-when greps pass (row + note; 4+ R matches). Not committed, per parent.

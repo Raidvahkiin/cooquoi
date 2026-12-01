@@ -29,6 +29,8 @@ Options considered for mobile:
    - Orchestrated by Nx like every other folder.
 3. Expo was considered as a cheaper native path (TypeScript-only) but is not the chosen target.
 
+Amended by [ADR 0024](0024-offline-server-authority.md) (offline).
+
 ## Consequences
 
 - One codebase serves desktop and mobile for the MVP; Flutter work starts only when the PWA's limits are actually hit.

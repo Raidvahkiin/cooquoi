@@ -68,6 +68,8 @@ Naming: contexts `Cooquoi.Context.<Name>` (project + root namespace), unit tests
 | `<UseCase>Endpoint.cs` | `static class` with the Wolverine.HTTP method (`[WolverineGet/Post]`, `OperationId`, `[Authorize(...)]`); optional `LoadAsync` |
 | Response DTOs | One record per file, plain glossary names (`IngredientDetail`, not `…Aggregate`) |
 
+- **R1**: no business rule in an endpoint. It does HTTP, auth, If-Match and ETag, idempotency, loading and the household scope, then one domain call ([ADR 0024](../docs/architecture/adr/0024-offline-server-authority.md)).
+
 - **Endpoint = handler.** `LoadAsync(Guid id, …)` loads the aggregate and throws `CommonError.NotFound` (one error path, never return `ProblemDetails`). The handler calls one domain method.
 - **Never call `SaveChanges`.** Wolverine's transactional middleware (Lightweight mode) saves after the endpoint; events go to the outbox in that same save. Exception: an endpoint that needs its own transaction (Household first sign-in, advisory lock).
 - **Queries** project straight from the `DbContext` (`AsNoTracking`, `Select` into a row type), filter explicitly, sort through a `SortMap<T>` whitelist, page with `ToPageAsync`. Never load aggregates to read.
@@ -87,6 +89,7 @@ Naming: contexts `Cooquoi.Context.<Name>` (project + root namespace), unit tests
 - **Replace-style actions** call `IfMatch.Require(request, aggregate)` first: missing → 428 `common.ifMatchRequired`, stale → 412 `common.versionMismatch`. Intent actions (`:consume`) do not.
 - **Concurrency**: every root has `Version`, bumped by `AggregateSaveInterceptor` when its row or any owned child changes. A lost race is re-run by `ConcurrencyRetryMiddleware` (3 attempts, fresh `DbContext`), then 409 `common.concurrencyConflict`.
 - **Idempotency**: every authenticated `POST` needs `Idempotency-Key` (UUID). Claimed by the middleware, marked committed inside the command's own save (`IdempotencyCommitInterceptor` — every context `DbContext` calls `MapIdempotencyCommits()`), response stored for replay; 7-day cleanup. Nothing to write per endpoint.
+- **Command conventions** (ADR 0024): the client supplies new ids, `occurredOn` comes with the command where the date drives rules (rejected when older than 7 days), and stock writes return `StockState`.
 
 ## Persistence
 
@@ -123,6 +126,10 @@ Naming: contexts `Cooquoi.Context.<Name>` (project + root namespace), unit tests
 | Errors | `static class <X>Error` of `DomainError(code, kind, template)`; codes `<context>.<camelCase>` (ADR 0021); `common.*` in `CommonError` |
 | Portable | no ambient ids or time (callers pass `<X>Id.New()` and `today`), no I/O, async or DI; AOT-compatible (ADR 0023) |
 | Rule ids | the domain doc's id (F7) in a comment on the guard and in the test name |
+
+- **R2**: state the phone shows (totals, low/over state, normalization) is computed in the aggregate or a domain service, never in an event handler.
+- **R3**: a reaction handler only maps the event's fields to one domain call (`HouseholdCreatedHandler` → `DefaultPantries.For`).
+- **R4**: validators check shape only (allowed values, required fields, lengths, protection limits); any check a user can trigger with valid input lives in the domain.
 
 Methods **check every rule first, then change state**. Rules needing other aggregates: use-case pre-check + DB constraint. Never inject services into aggregates. Time: passed in as a value; `TimeProvider` only in endpoints and handlers.
 

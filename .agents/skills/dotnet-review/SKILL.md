@@ -27,6 +27,10 @@ Conventions: `dotnet/AGENTS.md`. Report findings as a list: **file:line — prob
 - [ ] Replace-style actions call `IfMatch.Require` and answer 204 with `SetETagAfterSave`; intent actions do not require `If-Match`. Reads return `version` and set `ETag`. Creates return 201 + `Location` + `{ id }`.
 - [ ] Validators check shape only and use `validation.*` codes; query records are constructor-bound for `[AsParameters]`.
 - [ ] Queries: `AsNoTracking`, projection (no aggregate loaded), explicit filters, `SortMap` whitelist with a tie-breaker, `ToPageAsync`, page size capped.
+- [ ] R1: no business rule in the endpoint (HTTP, auth, If-Match, idempotency, loading, then one domain call).
+- [ ] R2: state shown to the user is computed in the aggregate or a domain service, not in an event handler.
+- [ ] R3: a reaction handler only maps the event's fields to one domain call.
+- [ ] R4: validators check shape only; a check a user can trigger with valid input is in the domain.
 
 ### Persistence
 - [ ] Mapping fits the need (child table if queried/constrained, jsonb if read whole, `text[]` for code sets); `Version` is a concurrency token; `DomainEvents` ignored; no audit fields in domain classes.
