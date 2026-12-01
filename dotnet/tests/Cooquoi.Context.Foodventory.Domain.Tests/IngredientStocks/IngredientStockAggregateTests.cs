@@ -148,6 +148,28 @@ public sealed class IngredientStockAggregateTests
     }
 
     [Fact]
+    public void R1_a_restock_reusing_an_id_of_the_same_IngredientStock_is_already_exists()
+    {
+        var (stock, item) = WithItem();
+
+        Should.Throw<DomainException>(() => stock.Restock(
+                [new NewStockLine(item.Id, new Quantity(1m, TestFacts.Pack), null, StockSourceType.Manual)], Facts, TestFacts.Today, TestFacts.Today))
+            .Error.ShouldBe(CommonError.AlreadyExists);
+    }
+
+    [Fact]
+    public void R1_a_restock_repeating_an_id_within_its_lines_is_already_exists()
+    {
+        var stock = Existing();
+        var id = StockItemId.New();
+
+        Should.Throw<DomainException>(() => stock.Restock(
+                [new NewStockLine(id, new Quantity(1m, TestFacts.Pack), null, StockSourceType.Manual), new NewStockLine(id, new Quantity(1m, TestFacts.Pack), null, StockSourceType.Manual)],
+                Facts, TestFacts.Today, TestFacts.Today))
+            .Error.ShouldBe(CommonError.AlreadyExists);
+    }
+
+    [Fact]
     public void FV9_a_quantity_below_remaining_splits_and_the_new_item_keeps_source_and_added_on()
     {
         var (stock, item) = WithItem();

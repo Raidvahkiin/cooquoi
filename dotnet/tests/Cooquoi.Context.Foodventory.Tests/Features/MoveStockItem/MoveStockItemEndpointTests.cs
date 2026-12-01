@@ -104,6 +104,17 @@ public sealed class MoveStockItemEndpointTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task A_reused_split_stock_item_id_is_409_already_exists()
+    {
+        var subject = await api.NewUserAsync();
+        var pantry = await CreatePantryAsync(subject, "fridge");
+        var item = await RestockAsync(subject, "salmon", 2, "fillet");
+
+        await (await MoveAsync(subject, item.Id, new { pantryId = pantry, amount = 1, unit = "fillet", splitStockItemId = item.Id }, 409))
+            .ShouldBeProblemAsync(409, "common.alreadyExists");
+    }
+
+    [Fact]
     public async Task A_partial_amount_splits_the_item_and_the_new_one_goes_to_the_pantry()
     {
         var subject = await api.NewUserAsync();

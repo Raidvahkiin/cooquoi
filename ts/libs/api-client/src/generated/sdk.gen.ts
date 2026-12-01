@@ -111,7 +111,7 @@ export const listPantries = <ThrowOnError extends boolean = false>(options?: Opt
 
 /**
  * C1: creates a Pantry aggregate.
- * Errors: `foodventory.nameTaken` (409), `foodventory.invalidName` (422).
+ * Errors: `foodventory.nameTaken` (409), `common.alreadyExists` (409), `foodventory.invalidName` (422).
  */
 export const createPantry = <ThrowOnError extends boolean = false>(options: Options<CreatePantryData, ThrowOnError>): RequestResult<CreatePantryResponses, CreatePantryErrors, ThrowOnError> => (options.client ?? client).post<CreatePantryResponses, CreatePantryErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -203,7 +203,7 @@ export const discardStockItem = <ThrowOnError extends boolean = false>(options: 
 
 /**
  * S2: puts a stock item away in a Pantry aggregate, whole or in part.
- * Errors: `foodventory.quantityExceedsRemaining` (422), `foodventory.invalidQuantity` (422),
+ * Errors: `common.alreadyExists` (409), `foodventory.quantityExceedsRemaining` (422), `foodventory.invalidQuantity` (422),
  * `foodventory.unitNotConvertible` (422; `params.ingredientId`, `params.unit`).
  */
 export const moveStockItem = <ThrowOnError extends boolean = false>(options: Options<MoveStockItemData, ThrowOnError>): RequestResult<MoveStockItemResponses, MoveStockItemErrors, ThrowOnError> => (options.client ?? client).post<MoveStockItemResponses, MoveStockItemErrors, ThrowOnError>({
@@ -260,7 +260,7 @@ export const consumeIngredient = <ThrowOnError extends boolean = false>(options:
 
 /**
  * S1: restocks the household with one or more ingredient lines.
- * Errors: `foodventory.ingredientRetired` (422), `foodventory.invalidQuantity` (422),
+ * Errors: `common.alreadyExists` (409), `foodventory.ingredientRetired` (422), `foodventory.invalidQuantity` (422),
  * `foodventory.occurredOnOutOfRange` (422; `params.occurredOn`).
  */
 export const restock = <ThrowOnError extends boolean = false>(options: Options<RestockData, ThrowOnError>): RequestResult<RestockResponses, RestockErrors, ThrowOnError> => (options.client ?? client).post<RestockResponses, RestockErrors, ThrowOnError>({

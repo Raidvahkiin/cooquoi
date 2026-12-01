@@ -17,7 +17,7 @@ interface PantryOperations {
 
   /**
    * C1: creates a Pantry aggregate.
-   * Errors: `foodventory.nameTaken` (409), `foodventory.invalidName` (422).
+   * Errors: `foodventory.nameTaken` (409), `common.alreadyExists` (409), `foodventory.invalidName` (422).
    */
   @route("/v1/pantries")
   @operationId("createPantry")
@@ -49,7 +49,7 @@ interface PantryOperations {
 interface StockOperations {
   /**
    * S1: restocks the household with one or more ingredient lines.
-   * Errors: `foodventory.ingredientRetired` (422), `foodventory.invalidQuantity` (422),
+   * Errors: `common.alreadyExists` (409), `foodventory.ingredientRetired` (422), `foodventory.invalidQuantity` (422),
    * `foodventory.occurredOnOutOfRange` (422; `params.occurredOn`).
    */
   @route("/v1/stock:restock")
@@ -58,7 +58,7 @@ interface StockOperations {
 
   /**
    * S2: puts a stock item away in a Pantry aggregate, whole or in part.
-   * Errors: `foodventory.quantityExceedsRemaining` (422), `foodventory.invalidQuantity` (422),
+   * Errors: `common.alreadyExists` (409), `foodventory.quantityExceedsRemaining` (422), `foodventory.invalidQuantity` (422),
    * `foodventory.unitNotConvertible` (422; `params.ingredientId`, `params.unit`).
    */
   @route("/v1/stock-items/{stockItemId}:move")

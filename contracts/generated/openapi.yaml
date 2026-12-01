@@ -454,7 +454,7 @@ paths:
       operationId: createPantry
       description: |-
         C1: creates a Pantry aggregate.
-        Errors: `foodventory.nameTaken` (409), `foodventory.invalidName` (422).
+        Errors: `foodventory.nameTaken` (409), `common.alreadyExists` (409), `foodventory.invalidName` (422).
       parameters:
         - name: Idempotency-Key
           in: header
@@ -980,7 +980,7 @@ paths:
       operationId: moveStockItem
       description: |-
         S2: puts a stock item away in a Pantry aggregate, whole or in part.
-        Errors: `foodventory.quantityExceedsRemaining` (422), `foodventory.invalidQuantity` (422),
+        Errors: `common.alreadyExists` (409), `foodventory.quantityExceedsRemaining` (422), `foodventory.invalidQuantity` (422),
         `foodventory.unitNotConvertible` (422; `params.ingredientId`, `params.unit`).
       parameters:
         - name: stockItemId
@@ -1273,7 +1273,7 @@ paths:
       operationId: restock
       description: |-
         S1: restocks the household with one or more ingredient lines.
-        Errors: `foodventory.ingredientRetired` (422), `foodventory.invalidQuantity` (422),
+        Errors: `common.alreadyExists` (409), `foodventory.ingredientRetired` (422), `foodventory.invalidQuantity` (422),
         `foodventory.occurredOnOutOfRange` (422; `params.occurredOn`).
       parameters:
         - name: Idempotency-Key

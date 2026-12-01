@@ -70,6 +70,19 @@ public sealed class RestockEndpointTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task A_stock_item_id_held_by_another_ingredient_stock_is_409_already_exists()
+    {
+        var subject = await api.NewUserAsync();
+        var egg = await SeedIdAsync("egg");
+        var salmon = await SeedIdAsync("salmon");
+        var id = Guid.NewGuid();
+        await RestockAsync(subject, new { ingredientId = egg, amount = 1m, unit = "piece", stockItemId = id });
+
+        await (await api.Host.Scenario(Post(subject, new { lines = new[] { new { ingredientId = salmon, amount = 1m, unit = "fillet", stockItemId = id } } }, 409)))
+            .ShouldBeProblemAsync(409, "common.alreadyExists");
+    }
+
+    [Fact]
     public async Task OccurredOn_sets_added_on_and_one_beyond_7_days_is_422()
     {
         var subject = await api.NewUserAsync();
