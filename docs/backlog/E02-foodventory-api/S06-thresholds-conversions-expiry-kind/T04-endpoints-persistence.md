@@ -38,12 +38,12 @@ Handlers (T05); queries (E02.S07); exposing the level in `StockState`
 
 ## Subtasks
 
-- [ ] T04.1 Mapping and regenerated `InitialFoodventory` migration
-- [ ] T04.2 `SetThreshold` endpoint + tests (200 `StockState` + ETag, FV10 422, created on the fly without If-Match, 428 without If-Match once it exists, `StockRunningLowDomainEvent` after consume below low, tracked)
-- [ ] T04.3 `OverrideExpiryKind` endpoint + tests (printed override on an estimated ingredient: next restock has no proposal)
-- [ ] T04.4 Define/remove conversion endpoints + tests (unnormalized item becomes normalized; remove falls back; `conversionNotNeeded` for `kg` on a `g` ingredient; consume in the new unit works)
-- [ ] T04.5 FV15 end to end: put away with a typed date into the fridge, next restock + put-away proposes the remembered days
-- [ ] T04.6 Drift `none`, catalogue green
+- [x] T04.1 Mapping and regenerated `InitialFoodventory` migration
+- [x] T04.2 `SetThreshold` endpoint + tests (200 `StockState` + ETag, FV10 422, created on the fly without If-Match, 428 without If-Match once it exists, `StockRunningLowDomainEvent` after consume below low, tracked)
+- [x] T04.3 `OverrideExpiryKind` endpoint + tests (printed override on an estimated ingredient: next restock has no proposal)
+- [x] T04.4 Define/remove conversion endpoints + tests (unnormalized item becomes normalized; remove falls back; `conversionNotNeeded` for `kg` on a `g` ingredient; consume in the new unit works)
+- [x] T04.5 FV15 end to end: put away with a typed date into the fridge, next restock + put-away proposes the remembered days
+- [x] T04.6 Drift `none`, catalogue green
 
 ## Done when
 
@@ -51,6 +51,10 @@ Handlers (T05); queries (E02.S07); exposing the level in `StockState`
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(foodventory): thresholds, override and household conversions endpoints (E02.S06.T04)`), stop.
 
-Status: todo
+Status: done
 
 Report:
+- Mapping: threshold `OwnsOne` (`threshold_low/over`), level and `expiry_kind_override` code columns, conversions and remembered shelf lives as jsonb (`StockJson`), `ingredient_retired`; `InitialFoodventory` regenerated with the unaccent and expiry-index SQL kept.
+- Four endpoints share `Features/OpenedStock` (load by household + ingredient, create on the fly, `If-Match` only when it existed, ETag); no Wolverine `LoadAsync` since a missing stock is not a 404.
+- Domain change: `IngredientStockAggregate.Create` now refuses a retired ingredient (FV3, test added); added the missing `RememberedShelfLivesTests`.
+- Tests: endpoint tests for all four (428/412/422/404, running-low event, FV15 end to end); solution 400 green, 0 warnings, format clean, `drift: none`. Restock and consume already use the aggregate conversions.

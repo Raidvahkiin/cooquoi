@@ -657,6 +657,154 @@
         }
       }
     },
+    "/v1/stock/{ingredientId}:set-threshold": {
+      "post": {
+        "tags": [
+          "Cooquoi.Context.Foodventory.Features.SetThreshold.SetThresholdEndpoint"
+        ],
+        "summary": "S8: sets or clears the household's threshold of one ingredient (replace-style: If-Match once the stock exists, Q6).",
+        "description": "POST_v1_stock_ingredientId_abaf4ee0",
+        "operationId": "setThreshold",
+        "parameters": [
+          {
+            "name": "ingredientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetThreshold"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition Required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/stock-items/{stockItemId}:set-expiry": {
       "post": {
         "tags": [
@@ -1190,6 +1338,154 @@
         }
       }
     },
+    "/v1/stock/{ingredientId}:remove-conversion": {
+      "post": {
+        "tags": [
+          "Cooquoi.Context.Foodventory.Features.RemoveHouseholdConversion.RemoveHouseholdConversionEndpoint"
+        ],
+        "summary": "S11: removes the household conversion of one unit; the items are re-normalized (If-Match once the stock exists, Q6).",
+        "description": "POST_v1_stock_ingredientId_6595bd4b",
+        "operationId": "removeHouseholdConversion",
+        "parameters": [
+          {
+            "name": "ingredientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveHouseholdConversion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition Required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/stock-items:put-away": {
       "post": {
         "tags": [
@@ -1286,6 +1582,154 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PutAwayResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock/{ingredientId}:override-expiry-kind": {
+      "post": {
+        "tags": [
+          "Cooquoi.Context.Foodventory.Features.OverrideExpiryKind.OverrideExpiryKindEndpoint"
+        ],
+        "summary": "S9: overrides the expiry kind for the household, or clears the override with `null` (If-Match once the stock exists, Q6).",
+        "description": "POST_v1_stock_ingredientId_603ec1db",
+        "operationId": "overrideExpiryKind",
+        "parameters": [
+          {
+            "name": "ingredientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OverrideExpiryKind"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition Required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockState"
                 }
               }
             }
@@ -1752,6 +2196,154 @@
         }
       }
     },
+    "/v1/stock/{ingredientId}:define-conversion": {
+      "post": {
+        "tags": [
+          "Cooquoi.Context.Foodventory.Features.DefineHouseholdConversion.DefineHouseholdConversionEndpoint"
+        ],
+        "summary": "S10: defines or replaces the household conversion of one unit; the items are re-normalized (If-Match once the stock exists, Q6).",
+        "description": "POST_v1_stock_ingredientId_551d0376",
+        "operationId": "defineHouseholdConversion",
+        "parameters": [
+          {
+            "name": "ingredientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DefineHouseholdConversion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition Required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/stock-items/{stockItemId}:consume": {
       "post": {
         "tags": [
@@ -1870,7 +2462,7 @@
           "Cooquoi.Context.Foodventory.Features.ConsumeIngredient.ConsumeIngredientEndpoint"
         ],
         "summary": "S3: consumes an ingredient, earliest expiry first (FV7); no If-Match, like the other intent actions.",
-        "description": "POST_v1_stock_ingredientId",
+        "description": "POST_v1_stock_ingredientId_cbcb9836",
         "operationId": "consumeIngredient",
         "parameters": [
           {
@@ -2576,6 +3168,46 @@
         },
         "description": "C5: body of `POST /v1/ingredients/{id}:define-conversion`; requires `If-Match`."
       },
+      "DefineHouseholdConversion": {
+        "required": [
+          "unit",
+          "unitAmount",
+          "baseAmount"
+        ],
+        "type": "object",
+        "properties": {
+          "unit": {
+            "enum": [
+              "g",
+              "kg",
+              "ml",
+              "l",
+              "tsp",
+              "tbsp",
+              "cup",
+              "piece",
+              "pack",
+              "can",
+              "bottle",
+              "slice",
+              "fillet",
+              "clove",
+              "bunch",
+              "pinch"
+            ],
+            "type": "string"
+          },
+          "unitAmount": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "baseAmount": {
+            "type": "number",
+            "format": "decimal"
+          }
+        },
+        "description": "S10: body of `POST /v1/stock/{ingredientId}:define-conversion`: `UnitAmount` of `Unit` is `BaseAmount` in the base unit (FV11: 422 `foodventory.invalidConversionAmount`, `foodventory.conversionNotNeeded`)."
+      },
       "DiscardStockItem": {
         "required": [
           "reason"
@@ -3140,6 +3772,30 @@
           }
         }
       },
+      "OverrideExpiryKind": {
+        "required": [
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "printed",
+                  "estimated",
+                  "longLife"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "description": "S9: body of `POST /v1/stock/{ingredientId}:override-expiry-kind`; `null` goes back to the Foodpedia kind."
+      },
       "PagedOfIngredientSummary": {
         "required": [
           "items",
@@ -3371,6 +4027,36 @@
           }
         }
       },
+      "RemoveHouseholdConversion": {
+        "required": [
+          "unit"
+        ],
+        "type": "object",
+        "properties": {
+          "unit": {
+            "enum": [
+              "g",
+              "kg",
+              "ml",
+              "l",
+              "tsp",
+              "tbsp",
+              "cup",
+              "piece",
+              "pack",
+              "can",
+              "bottle",
+              "slice",
+              "fillet",
+              "clove",
+              "bunch",
+              "pinch"
+            ],
+            "type": "string"
+          }
+        },
+        "description": "S11: body of `POST /v1/stock/{ingredientId}:remove-conversion`; removing an absent conversion changes nothing."
+      },
       "RenamePantry": {
         "required": [
           "name"
@@ -3484,6 +4170,20 @@
           }
         },
         "description": "S7: body of `POST /v1/stock-items/{stockItemId}:set-expiry`; requires `If-Match`. A null date clears the expiry."
+      },
+      "SetThreshold": {
+        "type": "object",
+        "properties": {
+          "low": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "over": {
+            "type": "number",
+            "format": "decimal"
+          }
+        },
+        "description": "S8: body of `POST /v1/stock/{ingredientId}:set-threshold`; both levels absent clears the threshold (FV10: 422 `foodventory.invalidThreshold`)."
       },
       "ShelfLifeDetail": {
         "required": [
@@ -3706,6 +4406,9 @@
       "name": "Cooquoi.Context.Foodpedia.Features.DefineConversion.DefineConversionEndpoint"
     },
     {
+      "name": "Cooquoi.Context.Foodventory.Features.SetThreshold.SetThresholdEndpoint"
+    },
+    {
       "name": "Cooquoi.Context.Foodventory.Features.SetStockItemExpiry.SetStockItemExpiryEndpoint"
     },
     {
@@ -3718,7 +4421,13 @@
       "name": "Cooquoi.Context.Foodventory.Features.RenamePantry.RenamePantryEndpoint"
     },
     {
+      "name": "Cooquoi.Context.Foodventory.Features.RemoveHouseholdConversion.RemoveHouseholdConversionEndpoint"
+    },
+    {
       "name": "Cooquoi.Context.Foodventory.Features.PutAwayStockItems.PutAwayStockItemsEndpoint"
+    },
+    {
+      "name": "Cooquoi.Context.Foodventory.Features.OverrideExpiryKind.OverrideExpiryKindEndpoint"
     },
     {
       "name": "Cooquoi.Context.Foodventory.Features.MoveStockItem.MoveStockItemEndpoint"
@@ -3734,6 +4443,9 @@
     },
     {
       "name": "Cooquoi.Context.Foodventory.Features.DeletePantry.DeletePantryEndpoint"
+    },
+    {
+      "name": "Cooquoi.Context.Foodventory.Features.DefineHouseholdConversion.DefineHouseholdConversionEndpoint"
     },
     {
       "name": "Cooquoi.Context.Foodventory.Features.ConsumeStockItem.ConsumeStockItemEndpoint"

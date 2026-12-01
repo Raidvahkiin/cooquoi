@@ -32,6 +32,15 @@ internal sealed class IngredientStockConfiguration : IEntityTypeConfiguration<In
 
         builder.Property(stock => stock.BaseUnit).HasConversion(UnitConverter).HasMaxLength(ColumnLengths.Code);
         builder.Property(stock => stock.ExpiryKind).HasMaxLength(ColumnLengths.Code);
+        builder.Property(stock => stock.ExpiryKindOverride).HasMaxLength(ColumnLengths.Code);
+        builder.Property(stock => stock.Level).HasMaxLength(ColumnLengths.Code);
+        builder.Property(stock => stock.Conversions).HasConversion(StockJson.Conversions).HasColumnType("jsonb");
+        builder.Property(stock => stock.RememberedShelfLives).HasConversion(StockJson.ShelfLives).HasColumnType("jsonb");
+        builder.OwnsOne(stock => stock.Threshold, threshold =>
+        {
+            threshold.Property(value => value.Low).HasColumnName("threshold_low").HasPrecision(18, 6);
+            threshold.Property(value => value.Over).HasColumnName("threshold_over").HasPrecision(18, 6);
+        });
         builder.HasIndex(stock => new { stock.HouseholdId, stock.IngredientId }).IsUnique().HasDatabaseName(UniqueIngredientIndex);
 
         builder.OwnsMany(stock => stock.Items, item =>

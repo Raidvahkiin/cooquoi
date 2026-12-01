@@ -28,6 +28,13 @@ public sealed class IngredientStockAggregateTests
     }
 
     [Fact]
+    public void FV3_Create_refuses_a_retired_ingredient()
+    {
+        Should.Throw<DomainException>(() => IngredientStockAggregate.Create(new NewIngredientStock(IngredientStockId.New(), Guid.NewGuid(), TestFacts.Of(active: false))))
+            .Error.ShouldBe(IngredientStockError.IngredientRetired);
+    }
+
+    [Fact]
     public void Create_copies_the_Foodpedia_facts_and_raises_IngredientStockCreated()
     {
         var stock = IngredientStockAggregate.Create(new NewIngredientStock(IngredientStockId.New(), Guid.NewGuid(), Facts));

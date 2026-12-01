@@ -44,6 +44,7 @@ public sealed class IngredientStockAggregate : AggregateRoot<IngredientStockId>
 
     public static IngredientStockAggregate Create(NewIngredientStock request)
     {
+        Ensure.That(request.Facts.Active, IngredientStockError.IngredientRetired, ("ingredientId", request.Facts.IngredientId));
         var stock = new IngredientStockAggregate
         {
             Id = request.Id,

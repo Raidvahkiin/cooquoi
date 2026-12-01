@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Cooquoi.Context.Foodventory.Persistence;
 using Microsoft.EntityFrameworkCore.Migrations;
 
@@ -31,6 +31,13 @@ namespace Cooquoi.Context.Foodventory.Persistence.Migrations
                     ingredient_id = table.Column<Guid>(type: "uuid", nullable: false),
                     base_unit = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
                     expiry_kind = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    conversions = table.Column<string>(type: "jsonb", nullable: false),
+                    expiry_kind_override = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: true),
+                    remembered_shelf_lives = table.Column<string>(type: "jsonb", nullable: false),
+                    ingredient_retired = table.Column<bool>(type: "boolean", nullable: false),
+                    threshold_low = table.Column<decimal>(type: "numeric(18,6)", precision: 18, scale: 6, nullable: true),
+                    threshold_over = table.Column<decimal>(type: "numeric(18,6)", precision: 18, scale: 6, nullable: true),
+                    level = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
                     created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     created_by = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
                     updated_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),

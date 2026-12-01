@@ -36,6 +36,11 @@ namespace Cooquoi.Context.Foodventory.Persistence.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("base_unit");
 
+                    b.Property<string>("Conversions")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("conversions");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -51,6 +56,11 @@ namespace Cooquoi.Context.Foodventory.Persistence.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("expiry_kind");
 
+                    b.Property<string>("ExpiryKindOverride")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("expiry_kind_override");
+
                     b.Property<Guid>("HouseholdId")
                         .HasColumnType("uuid")
                         .HasColumnName("household_id");
@@ -58,6 +68,21 @@ namespace Cooquoi.Context.Foodventory.Persistence.Migrations
                     b.Property<Guid>("IngredientId")
                         .HasColumnType("uuid")
                         .HasColumnName("ingredient_id");
+
+                    b.Property<bool>("IngredientRetired")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ingredient_retired");
+
+                    b.Property<string>("Level")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("level");
+
+                    b.Property<string>("RememberedShelfLives")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("remembered_shelf_lives");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -169,6 +194,31 @@ namespace Cooquoi.Context.Foodventory.Persistence.Migrations
 
             modelBuilder.Entity("Cooquoi.Context.Foodventory.Domain.IngredientStocks.IngredientStockAggregate", b =>
                 {
+                    b.OwnsOne("Cooquoi.Context.Foodventory.Domain.IngredientStocks.Threshold", "Threshold", b1 =>
+                        {
+                            b1.Property<Guid>("IngredientStockAggregateId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<decimal?>("Low")
+                                .HasPrecision(18, 6)
+                                .HasColumnType("numeric(18,6)")
+                                .HasColumnName("threshold_low");
+
+                            b1.Property<decimal?>("Over")
+                                .HasPrecision(18, 6)
+                                .HasColumnType("numeric(18,6)")
+                                .HasColumnName("threshold_over");
+
+                            b1.HasKey("IngredientStockAggregateId");
+
+                            b1.ToTable("ingredient_stocks", "foodventory");
+
+                            b1.WithOwner()
+                                .HasForeignKey("IngredientStockAggregateId")
+                                .HasConstraintName("fk_ingredient_stocks_ingredient_stocks_id");
+                        });
+
                     b.OwnsMany("Cooquoi.Context.Foodventory.Domain.IngredientStocks.StockItemEntity", "Items", b1 =>
                         {
                             b1.Property<Guid>("Id")
@@ -284,6 +334,8 @@ namespace Cooquoi.Context.Foodventory.Persistence.Migrations
                         });
 
                     b.Navigation("Items");
+
+                    b.Navigation("Threshold");
                 });
 #pragma warning restore 612, 618
         }
