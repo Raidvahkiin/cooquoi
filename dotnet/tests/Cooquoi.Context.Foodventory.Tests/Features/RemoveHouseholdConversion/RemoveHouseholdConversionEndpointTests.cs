@@ -34,4 +34,25 @@ public sealed class RemoveHouseholdConversionEndpointTests(ApiFixture api)
         (await result.ReadAsJsonAsync<StockState>())!.StockVersion.ShouldBe(0);
         await (await api.PostStockAsync(subject, salmon, "define-conversion", Pack, null, 428)).ShouldBeProblemAsync(428, "common.ifMatchRequired");
     }
+
+    [Fact]
+    public async Task Without_a_token_the_request_is_unauthorized()
+    {
+        await api.Host.Scenario(s =>
+        {
+            s.Post.Json(new { unit = "pack" }).ToUrl($"/v1/stock/{Guid.NewGuid()}:remove-conversion");
+            s.RemoveRequestHeader("Authorization");
+            s.StatusCodeShouldBe(401);
+        });
+    }
+
+    [Fact]
+    public async Task A_stale_If_Match_on_an_existing_stock_is_a_precondition_failure()
+    {
+        var subject = await api.NewUserAsync();
+        var salmon = await api.SeedIdAsync("salmon");
+        await api.RestockAsync(subject, salmon, 1, "fillet");
+
+        await (await api.PostStockAsync(subject, salmon, "remove-conversion", new { unit = "pack" }, "\"9\"", 412)).ShouldBeProblemAsync(412, "common.versionMismatch");
+    }
 }

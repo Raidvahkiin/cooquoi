@@ -64,4 +64,25 @@ public sealed class OverrideExpiryKindEndpointTests(ApiFixture api)
 
         next.Expiry.ShouldBe(new ExpiryView(today.AddDays(5), "proposed"));
     }
+
+    [Fact]
+    public async Task Without_a_token_the_request_is_unauthorized()
+    {
+        await api.Host.Scenario(s =>
+        {
+            s.Post.Json(new { kind = "printed" }).ToUrl($"/v1/stock/{Guid.NewGuid()}:override-expiry-kind");
+            s.RemoveRequestHeader("Authorization");
+            s.StatusCodeShouldBe(401);
+        });
+    }
+
+    [Fact]
+    public async Task A_stale_If_Match_on_an_existing_stock_is_a_precondition_failure()
+    {
+        var subject = await api.NewUserAsync();
+        var salmon = await api.SeedIdAsync("salmon");
+        await api.RestockAsync(subject, salmon, 1, "fillet");
+
+        await (await api.PostStockAsync(subject, salmon, "override-expiry-kind", new { kind = "printed" }, "\"9\"", 412)).ShouldBeProblemAsync(412, "common.versionMismatch");
+    }
 }

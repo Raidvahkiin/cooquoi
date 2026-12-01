@@ -27,6 +27,7 @@ public static class RemoveHouseholdConversionEndpoint
         FoodventoryDbContext db,
         CancellationToken cancellationToken)
     {
+        // the validator guarantees a known unit code
         var unit = SharedKernel.Unit.FromCode(request.Unit)!;
         var opened = await OpenedStock.OpenAsync(ingredientId, [unit], http, household, foodpedia, db, cancellationToken);
         opened.Stock.RemoveConversion(unit, opened.Facts);
