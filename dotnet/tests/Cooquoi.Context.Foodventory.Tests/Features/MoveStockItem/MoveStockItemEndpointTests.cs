@@ -57,6 +57,19 @@ public sealed class MoveStockItemEndpointTests(ApiFixture api)
         (await (await MoveAsync(subject, item, body, 200)).ReadAsJsonAsync<MoveResult>())!;
 
     [Fact]
+    public async Task The_response_carries_the_stock_after_the_write()
+    {
+        var subject = await api.NewUserAsync();
+        var pantry = await CreatePantryAsync(subject, "fridge");
+        var item = await RestockAsync(subject, "salmon", 2, "fillet");
+
+        var result = await MoveOkAsync(subject, item.Id, new { pantryId = pantry });
+
+        result.Stock.StockVersion.ShouldBe(1);
+        result.Stock.Items.ShouldHaveSingleItem().PantryId.ShouldBe(pantry);
+    }
+
+    [Fact]
     public async Task Putting_away_the_whole_item_sets_its_pantry_and_raises_the_event()
     {
         var subject = await api.NewUserAsync();

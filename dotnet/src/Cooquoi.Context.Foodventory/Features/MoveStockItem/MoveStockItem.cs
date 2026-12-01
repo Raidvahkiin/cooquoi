@@ -25,7 +25,8 @@ public sealed class MoveStockItemValidator : AbstractValidator<MoveStockItem>
     }
 }
 
-/// <summary>The moved item, and the source item when a split left a remainder.</summary>
+/// <summary>The moved item, the stock after the write, and the source item when a split left a remainder.</summary>
 public sealed record MoveResult(
     StockItemView Moved,
+    StockState Stock,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] StockItemView? Remainder = null);

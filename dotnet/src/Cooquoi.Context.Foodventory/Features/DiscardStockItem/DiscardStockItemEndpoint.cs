@@ -4,6 +4,8 @@ using Cooquoi.Context.Foodventory.Persistence;
 using Cooquoi.Context.Foodventory.Persistence.Lookups;
 using Cooquoi.Platform.Concurrency;
 using Cooquoi.Platform.OpenApi;
+using Cooquoi.Context.Foodventory.Persistence.Projections;
+using Cooquoi.SharedKernel;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Wolverine.Attributes;
@@ -14,7 +16,7 @@ namespace Cooquoi.Context.Foodventory.Features.DiscardStockItem;
 public static class DiscardStockItemEndpoint
 {
     /// <summary>OpenAPI responses of the contract template.</summary>
-    public static void Configure(HttpChain chain) => OperationContract.Action(chain);
+    public static void Configure(HttpChain chain) => OperationContract.ActionWithResult(chain);
 
     /// <summary>Wolverine runs this before <see cref="Post"/>: 404 when the item is not held by the household (FV2).</summary>
     public static async Task<IngredientStockAggregate> LoadAsync(Guid stockItemId, CurrentHousehold household, FoodventoryDbContext db, CancellationToken cancellationToken) =>
@@ -24,10 +26,20 @@ public static class DiscardStockItemEndpoint
     [WolverinePost("/v1/stock-items/{stockItemId}:discard", OperationId = "discardStockItem")]
     [Authorize]
     [Transactional(typeof(FoodventoryDbContext))]
-    [EmptyResponse]
-    public static void Post(Guid stockItemId, DiscardStockItem request, [NotBody] IngredientStockAggregate stock, HttpContext http)
+    public static async Task<StockState> Post(
+        Guid stockItemId,
+        DiscardStockItem request,
+        [NotBody] IngredientStockAggregate stock,
+        HttpContext http,
+        FoodpediaFactsProvider foodpedia,
+        FoodventoryDbContext db,
+        CancellationToken cancellationToken)
     {
         IfMatch.SetETagAfterSave(http, stock);
-        stock.DiscardItem(new StockItemId(stockItemId), ContractEnumNames.Parse<DiscardReason>(request.Reason));
+        var itemId = new StockItemId(stockItemId);
+        var facts = await foodpedia.GetOneAsync(stock.IngredientId, stock.EnteredUnitOf(itemId), Locale.FromTagOrDefault(http.Request.Headers.AcceptLanguage.FirstOrDefault()), cancellationToken);
+        stock.DiscardItem(itemId, ContractEnumNames.Parse<DiscardReason>(request.Reason));
+        var pantries = await db.Pantries.ListForHouseholdAsync(stock.HouseholdId, cancellationToken);
+        return StockState.From(stock, facts, pantries, StockState.VersionAfterSave(stock));
     }
 }

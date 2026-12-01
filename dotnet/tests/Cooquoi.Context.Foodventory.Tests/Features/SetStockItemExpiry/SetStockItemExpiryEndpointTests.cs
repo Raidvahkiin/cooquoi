@@ -50,12 +50,25 @@ public sealed class SetStockItemExpiryEndpointTests(ApiFixture api)
         });
 
     [Fact]
+    public async Task The_response_is_the_stock_after_the_write_with_the_expiry_set()
+    {
+        var subject = await api.NewUserAsync();
+        var item = await RestockAsync(subject, "egg", 6, "piece");
+
+        var result = await PostAsync(subject, item.Id, new { date = "2030-01-01" }, "\"0\"", 200);
+
+        var state = (await result.ReadAsJsonAsync<StockState>())!;
+        result.Context.Response.Headers.ETag.ToString().ShouldBe($"\"{state.StockVersion}\"");
+        state.Items.ShouldHaveSingleItem().Expiry!.Date.ShouldBe(new DateOnly(2030, 1, 1));
+    }
+
+    [Fact]
     public async Task A_typed_date_is_manual_and_may_be_in_the_past()
     {
         var subject = await api.NewUserAsync();
         var item = await RestockAsync(subject, "egg", 6, "piece");
 
-        var result = await PostAsync(subject, item.Id, new { date = "2001-02-03" }, "\"0\"", 204);
+        var result = await PostAsync(subject, item.Id, new { date = "2001-02-03" }, "\"0\"", 200);
 
         result.Context.Response.Headers.ETag.ToString().ShouldBe("\"1\"");
         var expiry = (await FindAsync(item.Id))!.Expiry!;
@@ -68,9 +81,9 @@ public sealed class SetStockItemExpiryEndpointTests(ApiFixture api)
     {
         var subject = await api.NewUserAsync();
         var item = await RestockAsync(subject, "egg", 6, "piece");
-        await PostAsync(subject, item.Id, new { date = "2030-01-01" }, "\"0\"", 204);
+        await PostAsync(subject, item.Id, new { date = "2030-01-01" }, "\"0\"", 200);
 
-        await PostAsync(subject, item.Id, new { date = (string?)null }, "\"1\"", 204);
+        await PostAsync(subject, item.Id, new { date = (string?)null }, "\"1\"", 200);
 
         (await FindAsync(item.Id))!.Expiry.ShouldBeNull();
     }
@@ -89,7 +102,7 @@ public sealed class SetStockItemExpiryEndpointTests(ApiFixture api)
     {
         var subject = await api.NewUserAsync();
         var item = await RestockAsync(subject, "egg", 6, "piece");
-        await PostAsync(subject, item.Id, new { date = "2030-01-01" }, "\"0\"", 204);
+        await PostAsync(subject, item.Id, new { date = "2030-01-01" }, "\"0\"", 200);
 
         await (await PostAsync(subject, item.Id, new { date = "2031-01-01" }, "\"0\"", 412)).ShouldBeProblemAsync(412, "common.versionMismatch");
     }

@@ -49,6 +49,7 @@ public static class ConsumeIngredientEndpoint
 
         var facts = await foodpedia.GetOneAsync(stock.IngredientId, unit, Locale.FromTagOrDefault(http.Headers.AcceptLanguage.FirstOrDefault()), cancellationToken);
         var result = stock.ConsumeFromStock(new Quantity(request.Amount, unit), request.PantryId is { } pantryId ? new PantryId(pantryId) : null, facts);
-        return ConsumeResult.From(result);
+        var pantries = await db.Pantries.ListForHouseholdAsync(stock.HouseholdId, cancellationToken);
+        return ConsumeResult.From(result, StockState.From(stock, facts, pantries, StockState.VersionAfterSave(stock)));
     }
 }

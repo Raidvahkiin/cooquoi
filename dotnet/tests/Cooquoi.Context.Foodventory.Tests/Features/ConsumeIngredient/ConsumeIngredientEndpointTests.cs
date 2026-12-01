@@ -44,6 +44,18 @@ public sealed class ConsumeIngredientEndpointTests(ApiFixture api)
         (await (await ConsumeAsync(subject, await SeedIdAsync(ingredient), body, 200)).ReadAsJsonAsync<ConsumeResult>())!;
 
     [Fact]
+    public async Task The_response_carries_the_stock_after_the_write()
+    {
+        var subject = await api.NewUserAsync();
+        await RestockAsync(subject, "egg", 6, "piece");
+
+        var result = await ConsumeOkAsync(subject, "egg", new { amount = 2, unit = "piece" });
+
+        result.Stock.StockVersion.ShouldBe(1);
+        result.Stock.Items.ShouldHaveSingleItem().Remaining.Amount.ShouldBe(4m);
+    }
+
+    [Fact]
     public async Task Two_items_are_consumed_earliest_expiry_first_and_the_events_are_raised_per_item()
     {
         var subject = await api.NewUserAsync();

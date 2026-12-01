@@ -35,6 +35,18 @@ public sealed class ConsumeStockItemEndpointTests(ApiFixture api)
         });
 
     [Fact]
+    public async Task The_response_carries_the_stock_after_the_write()
+    {
+        var subject = await api.NewUserAsync();
+        var item = await RestockAsync(subject, "egg", 6, "piece");
+
+        var result = (await (await ConsumeAsync(subject, item.Id, new { amount = 2 }, 200)).ReadAsJsonAsync<ConsumeResult>())!;
+
+        result.Stock.StockVersion.ShouldBe(1);
+        result.Stock.Items.ShouldHaveSingleItem().Remaining.Amount.ShouldBe(4m);
+    }
+
+    [Fact]
     public async Task The_unit_defaults_to_the_entered_unit()
     {
         var subject = await api.NewUserAsync();

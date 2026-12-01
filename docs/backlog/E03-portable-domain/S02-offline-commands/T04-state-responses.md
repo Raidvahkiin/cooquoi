@@ -41,11 +41,11 @@ Put-away (T05). Restock's response (unchanged).
 
 ## Subtasks
 
-- [ ] T04.1 `StockState` and its `From`.
-- [ ] T04.2 `OperationContract.ReplaceActionWithResult`.
-- [ ] T04.3 Discard, adjust and set expiry return `StockState`.
-- [ ] T04.4 Consume (S3, S4) and move gain `stock`.
-- [ ] T04.5 Integration tests.
+- [x] T04.1 `StockState` and its `From`.
+- [x] T04.2 `OperationContract.ReplaceActionWithResult`.
+- [x] T04.3 Discard, adjust and set expiry return `StockState`.
+- [x] T04.4 Consume (S3, S4) and move gain `stock`.
+- [x] T04.5 Integration tests.
 
 ## Done when
 
@@ -58,6 +58,9 @@ Then:
 - commit `feat(foodventory): stock writes return the stock state (E03.S02.T04)`;
 - stop.
 
-Status: todo
+Status: done
 
 Report:
+Added `StockState` (+ `From`, `VersionAfterSave`), `OperationContract.ReplaceActionWithResult`, `PantryLookup.ListForHouseholdAsync`; discard, adjust and set expiry return `StockState` (200, ETag), consume (both) and move gain `stock`.
+Verified: build 0 warnings, format clean, `dotnet test` 335 passed (7 new, 8 existing 204 assertions moved to 200). Drift lists only `/v1/stock-items:put-away` as deleted (T05).
+Not committed (told by parent).

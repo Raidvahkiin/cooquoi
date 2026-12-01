@@ -91,6 +91,15 @@ public static class OperationContract
         Problems(chain, 400, 401, 403, 404, 409, 412, 422, 428);
     }
 
+    /// <summary><c>ReplaceActionWithResultOperation</c>: 200 with the result + <c>ETag</c>, requires <c>If-Match</c> (412, 428).</summary>
+    public static void ReplaceActionWithResult(HttpChain chain)
+    {
+        Idempotent(chain);
+        chain.Metadata.WithMetadata(new ResponseHeaderMetadata(StatusCodes.Status200OK, HeaderNames.ETag));
+        chain.Metadata.WithMetadata(new RequestHeaderMetadata(HeaderNames.IfMatch, Required: true));
+        Problems(chain, 400, 401, 403, 404, 409, 412, 422, 428);
+    }
+
     /// <summary>Problem responses (<c>application/problem+json</c>).</summary>
     private static void Problems(HttpChain chain, params int[] statusCodes)
     {

@@ -8,7 +8,6 @@ using Cooquoi.Platform.OpenApi;
 using Cooquoi.SharedKernel;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
-using Microsoft.EntityFrameworkCore;
 using Raidvahkiin.Ddd;
 using Wolverine.Attributes;
 using Wolverine.Http;
@@ -39,8 +38,7 @@ public static class MoveStockItemEndpoint
         CancellationToken cancellationToken)
     {
         var householdId = await household.GetIdAsync(cancellationToken);
-        var pantries = await db.Pantries.AsNoTracking().Where(pantry => pantry.HouseholdId == householdId).OrderBy(pantry => pantry.Name)
-            .ToListAsync(cancellationToken);
+        var pantries = await db.Pantries.ListForHouseholdAsync(householdId, cancellationToken);
         var target = pantries.FirstOrDefault(pantry => pantry.Id.Value == request.PantryId)
             ?? throw CommonError.NotFound.ToException(("resource", "Pantry"), ("id", request.PantryId));
 
@@ -55,9 +53,10 @@ public static class MoveStockItemEndpoint
 
         // A no-op move (same pantry, same expiry) raises no event, so the save does not bump the version.
         var moved = stock.DomainEvents.OfType<StockItemMovedDomainEvent>().LastOrDefault();
-        var version = (int)stock.Version + (moved is null ? 0 : 1);
+        var version = StockState.VersionAfterSave(stock);
         StockItemView View(StockItemId id) => StockItemViews.From(stock.Items.Single(item => item.Id == id), stock, facts, pantries, version);
         var split = moved?.SplitItemId;
-        return split is { } splitId ? new MoveResult(View(splitId), View(itemId)) : new MoveResult(View(itemId));
+        var state = StockState.From(stock, facts, pantries, version);
+        return split is { } splitId ? new MoveResult(View(splitId), state, View(itemId)) : new MoveResult(View(itemId), state);
     }
 }

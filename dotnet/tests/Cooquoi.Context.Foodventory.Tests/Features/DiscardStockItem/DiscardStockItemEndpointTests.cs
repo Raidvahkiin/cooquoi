@@ -51,12 +51,26 @@ public sealed class DiscardStockItemEndpointTests(ApiFixture api)
         });
 
     [Fact]
+    public async Task The_response_is_the_stock_after_the_write_without_the_discarded_item()
+    {
+        var subject = await api.NewUserAsync();
+        var item = await RestockAsync(subject, "egg", 6, "piece");
+
+        var result = await PostAsync(subject, item.Id, new { reason = "spoiled" }, null, 200);
+
+        var state = (await result.ReadAsJsonAsync<StockState>())!;
+        state.StockVersion.ShouldBe(1);
+        state.Items.ShouldBeEmpty();
+        result.Context.Response.Headers.ETag.ToString().ShouldBe("\"1\"");
+    }
+
+    [Fact]
     public async Task The_item_is_gone_and_the_event_carries_the_reason()
     {
         var subject = await api.NewUserAsync();
         var item = await RestockAsync(subject, "egg", 6, "piece");
 
-        var tracked = await api.Tracked(async () => await PostAsync(subject, item.Id, new { reason = "spoiled" }, null, 204));
+        var tracked = await api.Tracked(async () => await PostAsync(subject, item.Id, new { reason = "spoiled" }, null, 200));
 
         (await FindAsync(item.Id)).ShouldBeNull();
         tracked.FindEnvelopesWithMessageType<StockItemDiscardedDomainEvent>().Select(envelope => envelope.Message).OfType<StockItemDiscardedDomainEvent>()

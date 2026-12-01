@@ -30,6 +30,7 @@ public static class ConsumeStockItemEndpoint
         ConsumeStockItem request,
         [NotBody] IngredientStockAggregate stock,
         HttpRequest http,
+        FoodventoryDbContext db,
         FoodpediaFactsProvider foodpedia,
         CancellationToken cancellationToken)
     {
@@ -37,6 +38,8 @@ public static class ConsumeStockItemEndpoint
         var unit = request.Unit is null ? stock.EnteredUnitOf(itemId) : Unit.FromCode(request.Unit)!;
         var facts = await foodpedia.GetOneAsync(stock.IngredientId, unit, Locale.FromTagOrDefault(http.Headers.AcceptLanguage.FirstOrDefault()), cancellationToken);
 
-        return ConsumeResult.From(stock.ConsumeItem(itemId, new Quantity(request.Amount, unit), facts));
+        var result = stock.ConsumeItem(itemId, new Quantity(request.Amount, unit), facts);
+        var pantries = await db.Pantries.ListForHouseholdAsync(stock.HouseholdId, cancellationToken);
+        return ConsumeResult.From(result, StockState.From(stock, facts, pantries, StockState.VersionAfterSave(stock)));
     }
 }

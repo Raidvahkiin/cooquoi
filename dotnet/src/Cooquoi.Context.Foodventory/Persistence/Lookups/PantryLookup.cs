@@ -8,6 +8,11 @@ namespace Cooquoi.Context.Foodventory.Persistence.Lookups;
 /// <summary>Household-scoped load shared by the Pantry aggregate commands (FV2).</summary>
 public static class PantryLookup
 {
+    /// <summary>The household's pantries by name: the order of the suggested pantry.</summary>
+    public static async Task<IReadOnlyList<PantryAggregate>> ListForHouseholdAsync(
+        this IQueryable<PantryAggregate> pantries, Guid householdId, CancellationToken cancellationToken) =>
+        await pantries.AsNoTracking().Where(pantry => pantry.HouseholdId == householdId).OrderBy(pantry => pantry.Name).ToListAsync(cancellationToken);
+
     /// <summary>The household's Pantry aggregate, or 404 when it belongs to another household or does not exist.</summary>
     public static async Task<PantryAggregate> LoadForHouseholdAsync(
         this IQueryable<PantryAggregate> pantries, Guid householdId, Guid pantryId, CancellationToken cancellationToken)

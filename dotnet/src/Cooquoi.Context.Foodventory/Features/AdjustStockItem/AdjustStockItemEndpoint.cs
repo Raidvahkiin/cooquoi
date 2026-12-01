@@ -5,6 +5,7 @@ using Cooquoi.Context.Foodventory.Persistence.Lookups;
 using Cooquoi.Platform.Concurrency;
 using Cooquoi.Platform.OpenApi;
 using Cooquoi.SharedKernel;
+using Cooquoi.Context.Foodventory.Persistence.Projections;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Wolverine.Attributes;
@@ -15,7 +16,7 @@ namespace Cooquoi.Context.Foodventory.Features.AdjustStockItem;
 public static class AdjustStockItemEndpoint
 {
     /// <summary>OpenAPI responses of the contract template.</summary>
-    public static void Configure(HttpChain chain) => OperationContract.ReplaceAction(chain);
+    public static void Configure(HttpChain chain) => OperationContract.ReplaceActionWithResult(chain);
 
     /// <summary>Wolverine runs this before <see cref="Post"/>: 404 when the item is not held by the household (FV2).</summary>
     public static async Task<IngredientStockAggregate> LoadAsync(Guid stockItemId, CurrentHousehold household, FoodventoryDbContext db, CancellationToken cancellationToken) =>
@@ -25,13 +26,13 @@ public static class AdjustStockItemEndpoint
     [WolverinePost("/v1/stock-items/{stockItemId}:adjust", OperationId = "adjustStockItem")]
     [Authorize]
     [Transactional(typeof(FoodventoryDbContext))]
-    [EmptyResponse]
-    public static async Task Post(
+    public static async Task<StockState> Post(
         Guid stockItemId,
         AdjustStockItem request,
         [NotBody] IngredientStockAggregate stock,
         HttpContext http,
         FoodpediaFactsProvider foodpedia,
+        FoodventoryDbContext db,
         CancellationToken cancellationToken)
     {
         IfMatch.Require(http.Request, stock);
@@ -40,5 +41,7 @@ public static class AdjustStockItemEndpoint
         var unit = stock.EnteredUnitOf(itemId);
         var facts = await foodpedia.GetOneAsync(stock.IngredientId, unit, Locale.FromTagOrDefault(http.Request.Headers.AcceptLanguage.FirstOrDefault()), cancellationToken);
         stock.AdjustItem(itemId, request.Remaining, facts);
+        var pantries = await db.Pantries.ListForHouseholdAsync(stock.HouseholdId, cancellationToken);
+        return StockState.From(stock, facts, pantries, StockState.VersionAfterSave(stock));
     }
 }

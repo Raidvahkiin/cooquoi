@@ -52,12 +52,25 @@ public sealed class AdjustStockItemEndpointTests(ApiFixture api)
         });
 
     [Fact]
+    public async Task The_response_is_the_stock_after_the_write_with_the_adjusted_remaining()
+    {
+        var subject = await api.NewUserAsync();
+        var item = await RestockAsync(subject, "egg", 6, "piece");
+
+        var result = await PostAsync(subject, item.Id, new { remaining = 4 }, "\"0\"", 200);
+
+        var state = (await result.ReadAsJsonAsync<StockState>())!;
+        result.Context.Response.Headers.ETag.ToString().ShouldBe($"\"{state.StockVersion}\"");
+        state.Items.ShouldHaveSingleItem().Remaining.Amount.ShouldBe(4m);
+    }
+
+    [Fact]
     public async Task A_remaining_above_the_entered_amount_is_kept_and_the_etag_moves_on()
     {
         var subject = await api.NewUserAsync();
         var item = await RestockAsync(subject, "egg", 6, "piece");
 
-        var result = await PostAsync(subject, item.Id, new { remaining = 9 }, "\"0\"", 204);
+        var result = await PostAsync(subject, item.Id, new { remaining = 9 }, "\"0\"", 200);
 
         result.Context.Response.Headers.ETag.ToString().ShouldBe("\"1\"");
         var kept = (await FindAsync(item.Id))!;
@@ -71,7 +84,7 @@ public sealed class AdjustStockItemEndpointTests(ApiFixture api)
         var subject = await api.NewUserAsync();
         var item = await RestockAsync(subject, "egg", 6, "piece");
 
-        var tracked = await api.Tracked(async () => await PostAsync(subject, item.Id, new { remaining = 0 }, "\"0\"", 204));
+        var tracked = await api.Tracked(async () => await PostAsync(subject, item.Id, new { remaining = 0 }, "\"0\"", 200));
 
         (await FindAsync(item.Id)).ShouldBeNull();
         tracked.FindEnvelopesWithMessageType<StockItemAdjustedDomainEvent>().ShouldNotBeEmpty();
@@ -102,7 +115,7 @@ public sealed class AdjustStockItemEndpointTests(ApiFixture api)
     {
         var subject = await api.NewUserAsync();
         var item = await RestockAsync(subject, "egg", 6, "piece");
-        await PostAsync(subject, item.Id, new { remaining = 3 }, "\"0\"", 204);
+        await PostAsync(subject, item.Id, new { remaining = 3 }, "\"0\"", 200);
 
         await (await PostAsync(subject, item.Id, new { remaining = 2 }, "\"0\"", 412)).ShouldBeProblemAsync(412, "common.versionMismatch");
     }

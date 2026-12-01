@@ -704,17 +704,6 @@
           "required": true
         },
         "responses": {
-          "204": {
-            "description": "No Content",
-            "headers": {
-              "ETag": {
-                "required": true,
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
           "400": {
             "description": "Bad Request",
             "content": {
@@ -791,6 +780,24 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockState"
                 }
               }
             }
@@ -1465,17 +1472,6 @@
           "required": true
         },
         "responses": {
-          "204": {
-            "description": "No Content",
-            "headers": {
-              "ETag": {
-                "required": true,
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
           "400": {
             "description": "Bad Request",
             "content": {
@@ -1532,6 +1528,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockState"
                 }
               }
             }
@@ -1914,17 +1920,6 @@
           "required": true
         },
         "responses": {
-          "204": {
-            "description": "No Content",
-            "headers": {
-              "ETag": {
-                "required": true,
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
           "400": {
             "description": "Bad Request",
             "content": {
@@ -2004,6 +1999,24 @@
                 }
               }
             }
+          },
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockState"
+                }
+              }
+            }
           }
         }
       }
@@ -2065,7 +2078,8 @@
       },
       "ConsumeResult": {
         "required": [
-          "consumed"
+          "consumed",
+          "stock"
         ],
         "type": "object",
         "properties": {
@@ -2074,6 +2088,9 @@
             "items": {
               "$ref": "#/components/schemas/ConsumedItem"
             }
+          },
+          "stock": {
+            "$ref": "#/components/schemas/StockState"
           },
           "shortfall": {
             "required": [
@@ -2110,7 +2127,7 @@
             }
           }
         },
-        "description": "Response of S3 and S4: the items touched, and the amount that could not be covered."
+        "description": "Response of S3 and S4: the items touched, the stock after the write, and the amount that could not be covered."
       },
       "ConsumeStockItem": {
         "required": [
@@ -2811,12 +2828,16 @@
       },
       "MoveResult": {
         "required": [
-          "moved"
+          "moved",
+          "stock"
         ],
         "type": "object",
         "properties": {
           "moved": {
             "$ref": "#/components/schemas/StockItemView"
+          },
+          "stock": {
+            "$ref": "#/components/schemas/StockState"
           },
           "remainder": {
             "required": [
@@ -2942,7 +2963,7 @@
             "description": "One stock item as the API shows it; StockVersion is the ETag of its IngredientStock aggregate."
           }
         },
-        "description": "The moved item, and the source item when a split left a remainder."
+        "description": "The moved item, the stock after the write, and the source item when a split left a remainder."
       },
       "MoveStockItem": {
         "required": [
@@ -3471,6 +3492,26 @@
           }
         },
         "description": "One stock item as the API shows it; StockVersion is the ETag of its IngredientStock aggregate."
+      },
+      "StockState": {
+        "required": [
+          "stockVersion",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "stockVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockItemView"
+            }
+          }
+        },
+        "description": "An IngredientStock aggregate after a write: its version (the ETag) and every item (R2: computed from the aggregate)."
       }
     },
     "securitySchemes": {
