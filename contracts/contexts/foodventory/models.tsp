@@ -263,3 +263,88 @@ model DefineHouseholdConversion {
 model RemoveHouseholdConversion {
   unit: Unit;
 }
+
+/** Typed filters of the stock item list (Q2). Sort keys: `expiry`, `name`, `added`; default `expiry`. */
+model StockItemFilter {
+  /** A Pantry aggregate id, or the literal `none` for the items still to put away. */
+  @query pantryId?: string;
+
+  /** Only the items whose expiry date is missing. */
+  @query needsExpiry?: boolean;
+}
+
+/** Typed filters of the expiring stock items (Q5). */
+model ExpiringFilter {
+  /** Horizon in days, 0 to 60; default 3. */
+  @query @minValue(0) @maxValue(60) withinDays?: int32 = 3;
+
+  /** Also lists the items already past their date; default true. */
+  @query includeExpired?: boolean = true;
+}
+
+/** Typed filters of the stock list (Q3). `q` is at most 100 characters. */
+model IngredientStockFilter {
+  /** Lists the ingredients with an item in this Pantry aggregate; totals and states stay the whole IngredientStock aggregate's. */
+  @query pantryId?: Id;
+}
+
+/** Typed filters of the low stock list (Q6). */
+model LowStockFilter {
+  /** Also lists the ingredients over their upper threshold; default false. */
+  @query includeOverstock?: boolean;
+}
+
+/** Where the total of an IngredientStock aggregate stands against its thresholds. */
+union StockLevel {
+  ok: "ok",
+  low: "low",
+  over: "over",
+  noThreshold: "noThreshold",
+}
+
+/** One ingredient with stock, summarised over its whole IngredientStock aggregate. */
+model IngredientStockView {
+  ingredientId: Id;
+  ingredientName: string;
+  baseUnit: BaseUnit;
+
+  /** In the base unit, normalized items only. */
+  total: decimal;
+
+  unnormalized: Quantity[];
+  earliestExpiry?: plainDate;
+  missingExpiryCount: int32;
+  state: StockLevel;
+
+  /** Effective kind. */
+  expiryKind: ExpiryKind;
+
+  ingredientRetired: boolean;
+}
+
+/** One household conversion of an ingredient. */
+model HouseholdConversionView {
+  unit: Unit;
+  unitAmount: decimal;
+  baseAmount: decimal;
+}
+
+/** A storage type and the shelf life the household remembers for it. */
+model RememberedShelfLife {
+  storage: StorageType;
+  days: int32;
+}
+
+/** One ingredient's whole IngredientStock aggregate (Q4); `version` is the ETag. */
+model IngredientStockDetail {
+  /** The client groups them by `pantryId`. */
+  items: StockItemView[];
+
+  total: decimal;
+  threshold?: SetThreshold;
+  conversions: HouseholdConversionView[];
+  expiryKind: ExpiryKind;
+  expiryKindOverride?: ExpiryKind;
+  rememberedShelfLives: RememberedShelfLife[];
+  version: int32;
+}

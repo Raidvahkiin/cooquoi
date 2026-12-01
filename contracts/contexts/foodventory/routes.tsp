@@ -141,4 +141,41 @@ interface StockOperations {
   @route("/v1/stock/{ingredientId}:remove-conversion")
   @operationId("removeHouseholdConversion")
   removeHouseholdConversion is ReplaceActionWithResultOperation<RemoveHouseholdConversion, StockState, IngredientStockPath>;
+
+  /**
+   * Q2: lists stock items. `pantryId` is a uuid or the literal `none` (items to put away).
+   * Sort keys: `expiry`, `name`, `added`; default `expiry`.
+   */
+  @route("/v1/stock-items")
+  @operationId("listStockItems")
+  listStockItems is ListOperation<StockItemFilter, StockItemView>;
+
+  /**
+   * Q5: stock items expiring within `withinDays` (default 3, 0 to 60), expired ones included by default.
+   * Backend: `/v1/stock-items/expiring` must not match a stock item id route.
+   */
+  @route("/v1/stock-items/expiring")
+  @operationId("listExpiringStockItems")
+  listExpiringStockItems is ListOperation<ExpiringFilter, StockItemView>;
+
+  /**
+   * Q3: lists the ingredients with stock; `q` is at most 100 characters.
+   * `pantryId` selects the ingredients with an item in that Pantry aggregate; `total` and `state` stay the whole IngredientStock aggregate's.
+   */
+  @route("/v1/stock")
+  @operationId("listStock")
+  listStock is ListOperation<IngredientStockFilter, IngredientStockView>;
+
+  /**
+   * Q4: one ingredient's stock with its items, threshold, conversions and remembered shelf lives; `ETag` is `version`.
+   * Backend: `/v1/stock/low` (Q6) must not match `{ingredientId}`: order the route first or constrain it to a guid.
+   */
+  @route("/v1/stock/{ingredientId}")
+  @operationId("getIngredientStock")
+  getIngredientStock is ReadOperation<IngredientStockDetail, IngredientStockPath>;
+
+  /** Q6: ingredients under their lower threshold, plus those over the upper one with `includeOverstock`. */
+  @route("/v1/stock/low")
+  @operationId("listLowStock")
+  listLowStock is ListOperation<LowStockFilter, IngredientStockView>;
 }

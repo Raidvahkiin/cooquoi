@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AdjustStockItemData, AdjustStockItemErrors, AdjustStockItemResponses, ConsumeIngredientData, ConsumeIngredientErrors, ConsumeIngredientResponses, ConsumeStockItemData, ConsumeStockItemErrors, ConsumeStockItemResponses, CreateIngredientData, CreateIngredientErrors, CreateIngredientResponses, CreatePantryData, CreatePantryErrors, CreatePantryResponses, DefineConversionData, DefineConversionErrors, DefineConversionResponses, DefineHouseholdConversionData, DefineHouseholdConversionErrors, DefineHouseholdConversionResponses, DeletePantryData, DeletePantryErrors, DeletePantryResponses, DiscardStockItemData, DiscardStockItemErrors, DiscardStockItemResponses, GetIngredientData, GetIngredientErrors, GetIngredientResponses, GetMeData, GetMeErrors, GetMeResponses, ListPantriesData, ListPantriesErrors, ListPantriesResponses, MoveStockItemData, MoveStockItemErrors, MoveStockItemResponses, OverrideExpiryKindData, OverrideExpiryKindErrors, OverrideExpiryKindResponses, PutAwayStockItemsData, PutAwayStockItemsErrors, PutAwayStockItemsResponses, RemoveHouseholdConversionData, RemoveHouseholdConversionErrors, RemoveHouseholdConversionResponses, RenamePantryData, RenamePantryErrors, RenamePantryResponses, RestockData, RestockErrors, RestockResponses, SearchIngredientsData, SearchIngredientsErrors, SearchIngredientsResponses, SetExpiryKindData, SetExpiryKindErrors, SetExpiryKindResponses, SetPantryStorageData, SetPantryStorageErrors, SetPantryStorageResponses, SetStockItemExpiryData, SetStockItemExpiryErrors, SetStockItemExpiryResponses, SetThresholdData, SetThresholdErrors, SetThresholdResponses, SignInData, SignInErrors, SignInResponses } from './types.gen';
+import type { AdjustStockItemData, AdjustStockItemErrors, AdjustStockItemResponses, ConsumeIngredientData, ConsumeIngredientErrors, ConsumeIngredientResponses, ConsumeStockItemData, ConsumeStockItemErrors, ConsumeStockItemResponses, CreateIngredientData, CreateIngredientErrors, CreateIngredientResponses, CreatePantryData, CreatePantryErrors, CreatePantryResponses, DefineConversionData, DefineConversionErrors, DefineConversionResponses, DefineHouseholdConversionData, DefineHouseholdConversionErrors, DefineHouseholdConversionResponses, DeletePantryData, DeletePantryErrors, DeletePantryResponses, DiscardStockItemData, DiscardStockItemErrors, DiscardStockItemResponses, GetIngredientData, GetIngredientErrors, GetIngredientResponses, GetIngredientStockData, GetIngredientStockErrors, GetIngredientStockResponses, GetMeData, GetMeErrors, GetMeResponses, ListExpiringStockItemsData, ListExpiringStockItemsErrors, ListExpiringStockItemsResponses, ListLowStockData, ListLowStockErrors, ListLowStockResponses, ListPantriesData, ListPantriesErrors, ListPantriesResponses, ListStockData, ListStockErrors, ListStockItemsData, ListStockItemsErrors, ListStockItemsResponses, ListStockResponses, MoveStockItemData, MoveStockItemErrors, MoveStockItemResponses, OverrideExpiryKindData, OverrideExpiryKindErrors, OverrideExpiryKindResponses, PutAwayStockItemsData, PutAwayStockItemsErrors, PutAwayStockItemsResponses, RemoveHouseholdConversionData, RemoveHouseholdConversionErrors, RemoveHouseholdConversionResponses, RenamePantryData, RenamePantryErrors, RenamePantryResponses, RestockData, RestockErrors, RestockResponses, SearchIngredientsData, SearchIngredientsErrors, SearchIngredientsResponses, SetExpiryKindData, SetExpiryKindErrors, SetExpiryKindResponses, SetPantryStorageData, SetPantryStorageErrors, SetPantryStorageResponses, SetStockItemExpiryData, SetStockItemExpiryErrors, SetStockItemExpiryResponses, SetThresholdData, SetThresholdErrors, SetThresholdResponses, SignInData, SignInErrors, SignInResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -161,6 +161,36 @@ export const setPantryStorage = <ThrowOnError extends boolean = false>(options: 
 });
 
 /**
+ * Q3: lists the ingredients with stock; `q` is at most 100 characters.
+ * `pantryId` selects the ingredients with an item in that Pantry aggregate; `total` and `state` stay the whole IngredientStock aggregate's.
+ */
+export const listStock = <ThrowOnError extends boolean = false>(options?: Options<ListStockData, ThrowOnError>): RequestResult<ListStockResponses, ListStockErrors, ThrowOnError> => (options?.client ?? client).get<ListStockResponses, ListStockErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/stock',
+    ...options
+});
+
+/**
+ * Q2: lists stock items. `pantryId` is a uuid or the literal `none` (items to put away).
+ * Sort keys: `expiry`, `name`, `added`; default `expiry`.
+ */
+export const listStockItems = <ThrowOnError extends boolean = false>(options?: Options<ListStockItemsData, ThrowOnError>): RequestResult<ListStockItemsResponses, ListStockItemsErrors, ThrowOnError> => (options?.client ?? client).get<ListStockItemsResponses, ListStockItemsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/stock-items',
+    ...options
+});
+
+/**
+ * Q5: stock items expiring within `withinDays` (default 3, 0 to 60), expired ones included by default.
+ * Backend: `/v1/stock-items/expiring` must not match a stock item id route.
+ */
+export const listExpiringStockItems = <ThrowOnError extends boolean = false>(options?: Options<ListExpiringStockItemsData, ThrowOnError>): RequestResult<ListExpiringStockItemsResponses, ListExpiringStockItemsErrors, ThrowOnError> => (options?.client ?? client).get<ListExpiringStockItemsResponses, ListExpiringStockItemsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/stock-items/expiring',
+    ...options
+});
+
+/**
  * S6: corrects the remaining amount after a stock check; requires `If-Match` (the IngredientStock ETag).
  * Errors: `foodventory.invalidQuantity` (422).
  */
@@ -242,6 +272,25 @@ export const putAwayStockItems = <ThrowOnError extends boolean = false>(options:
         'Content-Type': 'application/json',
         ...options.headers
     }
+});
+
+/**
+ * Q6: ingredients under their lower threshold, plus those over the upper one with `includeOverstock`.
+ */
+export const listLowStock = <ThrowOnError extends boolean = false>(options?: Options<ListLowStockData, ThrowOnError>): RequestResult<ListLowStockResponses, ListLowStockErrors, ThrowOnError> => (options?.client ?? client).get<ListLowStockResponses, ListLowStockErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/stock/low',
+    ...options
+});
+
+/**
+ * Q4: one ingredient's stock with its items, threshold, conversions and remembered shelf lives; `ETag` is `version`.
+ * Backend: `/v1/stock/low` (Q6) must not match `{ingredientId}`: order the route first or constrain it to a guid.
+ */
+export const getIngredientStock = <ThrowOnError extends boolean = false>(options: Options<GetIngredientStockData, ThrowOnError>): RequestResult<GetIngredientStockResponses, GetIngredientStockErrors, ThrowOnError> => (options.client ?? client).get<GetIngredientStockResponses, GetIngredientStockErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/stock/{ingredientId}',
+    ...options
 });
 
 /**

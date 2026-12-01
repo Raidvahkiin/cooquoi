@@ -46,9 +46,9 @@ C# (T02, T03); the summary (E02.S08.T01)
 
 ## Subtasks
 
-- [ ] T01.1 Filters and views
-- [ ] T01.2 Five routes with doc comments (use-case ids, defaults, sort keys)
-- [ ] T01.3 `pnpm nx run @cooquoi/api-client:generate`; commit
+- [x] T01.1 Filters and views
+- [x] T01.2 Five routes with doc comments (use-case ids, defaults, sort keys)
+- [x] T01.3 `pnpm nx run @cooquoi/api-client:generate`; commit
 
 ## Done when
 
@@ -56,6 +56,6 @@ C# (T02, T03); the summary (E02.S08.T01)
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(contracts): Foodventory stock queries (E02.S07.T01)`), stop.
 
-Status: todo
+Status: done
 
-Report:
+Report: added StockItemFilter, ExpiringFilter, IngredientStockFilter, LowStockFilter, StockLevel, IngredientStockView, IngredientStockDetail (+ HouseholdConversionView, RememberedShelfLife) and five routes (listStockItems, listExpiringStockItems, listStock, getIngredientStock, listLowStock) in StockOperations; client regenerated. Done-when green. Drift not run (backend lacks the operations, expected).

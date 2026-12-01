@@ -332,6 +332,54 @@ export type FoodventoryExpirySource = 'proposed' | 'manual';
 export type FoodventoryFoodventoryErrorCode = 'foodventory.nameTaken' | 'foodventory.invalidName' | 'foodventory.notEmpty' | 'foodventory.ingredientRetired' | 'foodventory.unitNotConvertible' | 'foodventory.quantityExceedsRemaining' | 'foodventory.invalidQuantity' | 'foodventory.occurredOnOutOfRange' | 'foodventory.invalidThreshold' | 'foodventory.conversionNotNeeded' | 'foodventory.invalidConversionAmount';
 
 /**
+ * One household conversion of an ingredient.
+ */
+export type FoodventoryHouseholdConversionView = {
+    unit: CommonUnit;
+    unitAmount: number;
+    baseAmount: number;
+};
+
+/**
+ * One ingredient's whole IngredientStock aggregate (Q4); `version` is the ETag.
+ */
+export type FoodventoryIngredientStockDetail = {
+    /**
+     * The client groups them by `pantryId`.
+     */
+    items: Array<FoodventoryStockItemView>;
+    total: number;
+    threshold?: FoodventorySetThreshold;
+    conversions: Array<FoodventoryHouseholdConversionView>;
+    expiryKind: FoodventoryExpiryKind;
+    expiryKindOverride?: FoodventoryExpiryKind;
+    rememberedShelfLives: Array<FoodventoryRememberedShelfLife>;
+    version: number;
+};
+
+/**
+ * One ingredient with stock, summarised over its whole IngredientStock aggregate.
+ */
+export type FoodventoryIngredientStockView = {
+    ingredientId: CommonId;
+    ingredientName: string;
+    baseUnit: CommonBaseUnit;
+    /**
+     * In the base unit, normalized items only.
+     */
+    total: number;
+    unnormalized: Array<FoodventoryQuantity>;
+    earliestExpiry?: string;
+    missingExpiryCount: number;
+    state: FoodventoryStockLevel;
+    /**
+     * Effective kind.
+     */
+    expiryKind: FoodventoryExpiryKind;
+    ingredientRetired: boolean;
+};
+
+/**
  * The moved item, and the source item when a split left a remainder.
  */
 export type FoodventoryMoveResult = {
@@ -409,6 +457,14 @@ export type FoodventoryPutAwayResult = {
 export type FoodventoryQuantity = {
     amount: number;
     unit: CommonUnit;
+};
+
+/**
+ * A storage type and the shelf life the household remembers for it.
+ */
+export type FoodventoryRememberedShelfLife = {
+    storage: FoodventoryStorageType;
+    days: number;
 };
 
 /**
@@ -511,6 +567,11 @@ export type FoodventoryStockItemView = {
 };
 
 /**
+ * Where the total of an IngredientStock aggregate stands against its thresholds.
+ */
+export type FoodventoryStockLevel = 'ok' | 'low' | 'over' | 'noThreshold';
+
+/**
  * Every item of the IngredientStock aggregate after the write; `stockVersion` is its new ETag.
  */
 export type FoodventoryStockState = {
@@ -568,6 +629,36 @@ export type FoodpediaIngredientFilterStatus = FoodpediaIngredientStatus;
  * Tag codes (`<namespace>:<value>`); all must match.
  */
 export type FoodpediaIngredientFilterTags = Array<string>;
+
+/**
+ * Also lists the items already past their date; default true.
+ */
+export type FoodventoryExpiringFilterIncludeExpired = boolean;
+
+/**
+ * Horizon in days, 0 to 60; default 3.
+ */
+export type FoodventoryExpiringFilterWithinDays = number;
+
+/**
+ * Lists the ingredients with an item in this Pantry aggregate; totals and states stay the whole IngredientStock aggregate's.
+ */
+export type FoodventoryIngredientStockFilter = CommonId;
+
+/**
+ * Also lists the ingredients over their upper threshold; default false.
+ */
+export type FoodventoryLowStockFilter = boolean;
+
+/**
+ * Only the items whose expiry date is missing.
+ */
+export type FoodventoryStockItemFilterNeedsExpiry = boolean;
+
+/**
+ * A Pantry aggregate id, or the literal `none` for the items still to put away.
+ */
+export type FoodventoryStockItemFilterPantryId = string;
 
 export type SearchIngredientsData = {
     body?: never;
@@ -1127,6 +1218,179 @@ export type SetPantryStorageResponses = {
 
 export type SetPantryStorageResponse = SetPantryStorageResponses[keyof SetPantryStorageResponses];
 
+export type ListStockData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Lists the ingredients with an item in this Pantry aggregate; totals and states stay the whole IngredientStock aggregate's.
+         */
+        pantryId?: CommonId;
+        /**
+         * Free-text search.
+         */
+        q?: string;
+        /**
+         * Sort fields among the ones the resource whitelists; a leading `-` sorts descending, e.g. `-expiresAt`.
+         */
+        sort?: Array<string>;
+        /**
+         * 1-based page number.
+         */
+        page?: number;
+        /**
+         * Page size, at most 100 (server-enforced).
+         */
+        pageSize?: number;
+    };
+    url: '/v1/stock';
+};
+
+export type ListStockErrors = {
+    /**
+     * 400 — invalid request: field errors, bad sort, missing `Idempotency-Key`.
+     */
+    400: CommonProblemDetails;
+    /**
+     * 401 — missing or invalid access token.
+     */
+    401: CommonProblemDetails;
+};
+
+export type ListStockError = ListStockErrors[keyof ListStockErrors];
+
+export type ListStockResponses = {
+    /**
+     * One page of a list.
+     */
+    200: {
+        items: Array<FoodventoryIngredientStockView>;
+        page: number;
+        pageSize: number;
+        totalCount: number;
+    };
+};
+
+export type ListStockResponse = ListStockResponses[keyof ListStockResponses];
+
+export type ListStockItemsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * A Pantry aggregate id, or the literal `none` for the items still to put away.
+         */
+        pantryId?: string;
+        /**
+         * Only the items whose expiry date is missing.
+         */
+        needsExpiry?: boolean;
+        /**
+         * Free-text search.
+         */
+        q?: string;
+        /**
+         * Sort fields among the ones the resource whitelists; a leading `-` sorts descending, e.g. `-expiresAt`.
+         */
+        sort?: Array<string>;
+        /**
+         * 1-based page number.
+         */
+        page?: number;
+        /**
+         * Page size, at most 100 (server-enforced).
+         */
+        pageSize?: number;
+    };
+    url: '/v1/stock-items';
+};
+
+export type ListStockItemsErrors = {
+    /**
+     * 400 — invalid request: field errors, bad sort, missing `Idempotency-Key`.
+     */
+    400: CommonProblemDetails;
+    /**
+     * 401 — missing or invalid access token.
+     */
+    401: CommonProblemDetails;
+};
+
+export type ListStockItemsError = ListStockItemsErrors[keyof ListStockItemsErrors];
+
+export type ListStockItemsResponses = {
+    /**
+     * One page of a list.
+     */
+    200: {
+        items: Array<FoodventoryStockItemView>;
+        page: number;
+        pageSize: number;
+        totalCount: number;
+    };
+};
+
+export type ListStockItemsResponse = ListStockItemsResponses[keyof ListStockItemsResponses];
+
+export type ListExpiringStockItemsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Horizon in days, 0 to 60; default 3.
+         */
+        withinDays?: number;
+        /**
+         * Also lists the items already past their date; default true.
+         */
+        includeExpired?: boolean;
+        /**
+         * Free-text search.
+         */
+        q?: string;
+        /**
+         * Sort fields among the ones the resource whitelists; a leading `-` sorts descending, e.g. `-expiresAt`.
+         */
+        sort?: Array<string>;
+        /**
+         * 1-based page number.
+         */
+        page?: number;
+        /**
+         * Page size, at most 100 (server-enforced).
+         */
+        pageSize?: number;
+    };
+    url: '/v1/stock-items/expiring';
+};
+
+export type ListExpiringStockItemsErrors = {
+    /**
+     * 400 — invalid request: field errors, bad sort, missing `Idempotency-Key`.
+     */
+    400: CommonProblemDetails;
+    /**
+     * 401 — missing or invalid access token.
+     */
+    401: CommonProblemDetails;
+};
+
+export type ListExpiringStockItemsError = ListExpiringStockItemsErrors[keyof ListExpiringStockItemsErrors];
+
+export type ListExpiringStockItemsResponses = {
+    /**
+     * One page of a list.
+     */
+    200: {
+        items: Array<FoodventoryStockItemView>;
+        page: number;
+        pageSize: number;
+        totalCount: number;
+    };
+};
+
+export type ListExpiringStockItemsResponse = ListExpiringStockItemsResponses[keyof ListExpiringStockItemsResponses];
+
 export type AdjustStockItemData = {
     body: FoodventoryAdjustStockItem;
     headers: {
@@ -1442,6 +1706,92 @@ export type PutAwayStockItemsResponses = {
 };
 
 export type PutAwayStockItemsResponse = PutAwayStockItemsResponses[keyof PutAwayStockItemsResponses];
+
+export type ListLowStockData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Also lists the ingredients over their upper threshold; default false.
+         */
+        includeOverstock?: boolean;
+        /**
+         * Free-text search.
+         */
+        q?: string;
+        /**
+         * Sort fields among the ones the resource whitelists; a leading `-` sorts descending, e.g. `-expiresAt`.
+         */
+        sort?: Array<string>;
+        /**
+         * 1-based page number.
+         */
+        page?: number;
+        /**
+         * Page size, at most 100 (server-enforced).
+         */
+        pageSize?: number;
+    };
+    url: '/v1/stock/low';
+};
+
+export type ListLowStockErrors = {
+    /**
+     * 400 — invalid request: field errors, bad sort, missing `Idempotency-Key`.
+     */
+    400: CommonProblemDetails;
+    /**
+     * 401 — missing or invalid access token.
+     */
+    401: CommonProblemDetails;
+};
+
+export type ListLowStockError = ListLowStockErrors[keyof ListLowStockErrors];
+
+export type ListLowStockResponses = {
+    /**
+     * One page of a list.
+     */
+    200: {
+        items: Array<FoodventoryIngredientStockView>;
+        page: number;
+        pageSize: number;
+        totalCount: number;
+    };
+};
+
+export type ListLowStockResponse = ListLowStockResponses[keyof ListLowStockResponses];
+
+export type GetIngredientStockData = {
+    body?: never;
+    path: {
+        ingredientId: CommonId;
+    };
+    query?: never;
+    url: '/v1/stock/{ingredientId}';
+};
+
+export type GetIngredientStockErrors = {
+    /**
+     * 401 — missing or invalid access token.
+     */
+    401: CommonProblemDetails;
+    /**
+     * 404 — the resource does not exist or is not visible to the caller.
+     */
+    404: CommonProblemDetails;
+};
+
+export type GetIngredientStockError = GetIngredientStockErrors[keyof GetIngredientStockErrors];
+
+export type GetIngredientStockResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: FoodventoryIngredientStockDetail;
+};
+
+export type GetIngredientStockResponse = GetIngredientStockResponses[keyof GetIngredientStockResponses];
 
 export type ConsumeIngredientData = {
     body: FoodventoryConsumeIngredient;

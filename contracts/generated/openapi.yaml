@@ -748,6 +748,263 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Foodventory.SetPantryStorage'
+  /v1/stock:
+    get:
+      operationId: listStock
+      description: |-
+        Q3: lists the ingredients with stock; `q` is at most 100 characters.
+        `pantryId` selects the ingredients with an item in that Pantry aggregate; `total` and `state` stay the whole IngredientStock aggregate's.
+      parameters:
+        - $ref: '#/components/parameters/Foodventory.IngredientStockFilter'
+        - name: q
+          in: query
+          required: false
+          description: Free-text search.
+          schema:
+            type: string
+          explode: false
+        - name: sort
+          in: query
+          required: false
+          description: Sort fields among the ones the resource whitelists; a leading `-` sorts descending, e.g. `-expiresAt`.
+          schema:
+            type: array
+            items:
+              type: string
+        - name: page
+          in: query
+          required: false
+          description: 1-based page number.
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            default: 1
+          explode: false
+        - name: pageSize
+          in: query
+          required: false
+          description: Page size, at most 100 (server-enforced).
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 100
+            default: 20
+          explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - page
+                  - pageSize
+                  - totalCount
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Foodventory.IngredientStockView'
+                  page:
+                    type: integer
+                    format: int32
+                  pageSize:
+                    type: integer
+                    format: int32
+                  totalCount:
+                    type: integer
+                    format: int64
+                description: One page of a list.
+        '400':
+          description: '400 — invalid request: field errors, bad sort, missing `Idempotency-Key`.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Common.ProblemDetails'
+        '401':
+          description: 401 — missing or invalid access token.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Common.ProblemDetails'
+      tags:
+        - Foodventory
+  /v1/stock-items:
+    get:
+      operationId: listStockItems
+      description: |-
+        Q2: lists stock items. `pantryId` is a uuid or the literal `none` (items to put away).
+        Sort keys: `expiry`, `name`, `added`; default `expiry`.
+      parameters:
+        - $ref: '#/components/parameters/Foodventory.StockItemFilter.pantryId'
+        - $ref: '#/components/parameters/Foodventory.StockItemFilter.needsExpiry'
+        - name: q
+          in: query
+          required: false
+          description: Free-text search.
+          schema:
+            type: string
+          explode: false
+        - name: sort
+          in: query
+          required: false
+          description: Sort fields among the ones the resource whitelists; a leading `-` sorts descending, e.g. `-expiresAt`.
+          schema:
+            type: array
+            items:
+              type: string
+        - name: page
+          in: query
+          required: false
+          description: 1-based page number.
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            default: 1
+          explode: false
+        - name: pageSize
+          in: query
+          required: false
+          description: Page size, at most 100 (server-enforced).
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 100
+            default: 20
+          explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - page
+                  - pageSize
+                  - totalCount
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Foodventory.StockItemView'
+                  page:
+                    type: integer
+                    format: int32
+                  pageSize:
+                    type: integer
+                    format: int32
+                  totalCount:
+                    type: integer
+                    format: int64
+                description: One page of a list.
+        '400':
+          description: '400 — invalid request: field errors, bad sort, missing `Idempotency-Key`.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Common.ProblemDetails'
+        '401':
+          description: 401 — missing or invalid access token.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Common.ProblemDetails'
+      tags:
+        - Foodventory
+  /v1/stock-items/expiring:
+    get:
+      operationId: listExpiringStockItems
+      description: |-
+        Q5: stock items expiring within `withinDays` (default 3, 0 to 60), expired ones included by default.
+        Backend: `/v1/stock-items/expiring` must not match a stock item id route.
+      parameters:
+        - $ref: '#/components/parameters/Foodventory.ExpiringFilter.withinDays'
+        - $ref: '#/components/parameters/Foodventory.ExpiringFilter.includeExpired'
+        - name: q
+          in: query
+          required: false
+          description: Free-text search.
+          schema:
+            type: string
+          explode: false
+        - name: sort
+          in: query
+          required: false
+          description: Sort fields among the ones the resource whitelists; a leading `-` sorts descending, e.g. `-expiresAt`.
+          schema:
+            type: array
+            items:
+              type: string
+        - name: page
+          in: query
+          required: false
+          description: 1-based page number.
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            default: 1
+          explode: false
+        - name: pageSize
+          in: query
+          required: false
+          description: Page size, at most 100 (server-enforced).
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 100
+            default: 20
+          explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - page
+                  - pageSize
+                  - totalCount
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Foodventory.StockItemView'
+                  page:
+                    type: integer
+                    format: int32
+                  pageSize:
+                    type: integer
+                    format: int32
+                  totalCount:
+                    type: integer
+                    format: int64
+                description: One page of a list.
+        '400':
+          description: '400 — invalid request: field errors, bad sort, missing `Idempotency-Key`.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Common.ProblemDetails'
+        '401':
+          description: 401 — missing or invalid access token.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Common.ProblemDetails'
+      tags:
+        - Foodventory
   /v1/stock-items/{stockItemId}:adjust:
     post:
       operationId: adjustStockItem
@@ -1199,6 +1456,127 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Foodventory.PutAway'
+  /v1/stock/low:
+    get:
+      operationId: listLowStock
+      description: 'Q6: ingredients under their lower threshold, plus those over the upper one with `includeOverstock`.'
+      parameters:
+        - $ref: '#/components/parameters/Foodventory.LowStockFilter'
+        - name: q
+          in: query
+          required: false
+          description: Free-text search.
+          schema:
+            type: string
+          explode: false
+        - name: sort
+          in: query
+          required: false
+          description: Sort fields among the ones the resource whitelists; a leading `-` sorts descending, e.g. `-expiresAt`.
+          schema:
+            type: array
+            items:
+              type: string
+        - name: page
+          in: query
+          required: false
+          description: 1-based page number.
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            default: 1
+          explode: false
+        - name: pageSize
+          in: query
+          required: false
+          description: Page size, at most 100 (server-enforced).
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 100
+            default: 20
+          explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - page
+                  - pageSize
+                  - totalCount
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Foodventory.IngredientStockView'
+                  page:
+                    type: integer
+                    format: int32
+                  pageSize:
+                    type: integer
+                    format: int32
+                  totalCount:
+                    type: integer
+                    format: int64
+                description: One page of a list.
+        '400':
+          description: '400 — invalid request: field errors, bad sort, missing `Idempotency-Key`.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Common.ProblemDetails'
+        '401':
+          description: 401 — missing or invalid access token.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Common.ProblemDetails'
+      tags:
+        - Foodventory
+  /v1/stock/{ingredientId}:
+    get:
+      operationId: getIngredientStock
+      description: |-
+        Q4: one ingredient's stock with its items, threshold, conversions and remembered shelf lives; `ETag` is `version`.
+        Backend: `/v1/stock/low` (Q6) must not match `{ingredientId}`: order the route first or constrain it to a guid.
+      parameters:
+        - name: ingredientId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Common.Id'
+      responses:
+        '200':
+          description: The request has succeeded.
+          headers:
+            ETag:
+              required: true
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Foodventory.IngredientStockDetail'
+        '401':
+          description: 401 — missing or invalid access token.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Common.ProblemDetails'
+        '404':
+          description: 404 — the resource does not exist or is not visible to the caller.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Common.ProblemDetails'
+      tags:
+        - Foodventory
   /v1/stock/{ingredientId}:consume:
     post:
       operationId: consumeIngredient
@@ -1720,6 +2098,59 @@ components:
         type: array
         items:
           type: string
+    Foodventory.ExpiringFilter.includeExpired:
+      name: includeExpired
+      in: query
+      required: false
+      description: Also lists the items already past their date; default true.
+      schema:
+        type: boolean
+        default: true
+      explode: false
+    Foodventory.ExpiringFilter.withinDays:
+      name: withinDays
+      in: query
+      required: false
+      description: Horizon in days, 0 to 60; default 3.
+      schema:
+        type: integer
+        format: int32
+        minimum: 0
+        maximum: 60
+        default: 3
+      explode: false
+    Foodventory.IngredientStockFilter:
+      name: pantryId
+      in: query
+      required: false
+      description: Lists the ingredients with an item in this Pantry aggregate; totals and states stay the whole IngredientStock aggregate's.
+      schema:
+        $ref: '#/components/schemas/Common.Id'
+      explode: false
+    Foodventory.LowStockFilter:
+      name: includeOverstock
+      in: query
+      required: false
+      description: Also lists the ingredients over their upper threshold; default false.
+      schema:
+        type: boolean
+      explode: false
+    Foodventory.StockItemFilter.needsExpiry:
+      name: needsExpiry
+      in: query
+      required: false
+      description: Only the items whose expiry date is missing.
+      schema:
+        type: boolean
+      explode: false
+    Foodventory.StockItemFilter.pantryId:
+      name: pantryId
+      in: query
+      required: false
+      description: A Pantry aggregate id, or the literal `none` for the items still to put away.
+      schema:
+        type: string
+      explode: false
   schemas:
     Common.BaseUnit:
       type: string
@@ -2257,6 +2688,99 @@ components:
         - foodventory.conversionNotNeeded
         - foodventory.invalidConversionAmount
       description: Stable error codes of the Foodventory context (`problem.code`), next to `CommonErrorCode`.
+    Foodventory.HouseholdConversionView:
+      type: object
+      required:
+        - unit
+        - unitAmount
+        - baseAmount
+      properties:
+        unit:
+          $ref: '#/components/schemas/Common.Unit'
+        unitAmount:
+          type: number
+          format: decimal
+        baseAmount:
+          type: number
+          format: decimal
+      description: One household conversion of an ingredient.
+    Foodventory.IngredientStockDetail:
+      type: object
+      required:
+        - items
+        - total
+        - conversions
+        - expiryKind
+        - rememberedShelfLives
+        - version
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Foodventory.StockItemView'
+          description: The client groups them by `pantryId`.
+        total:
+          type: number
+          format: decimal
+        threshold:
+          $ref: '#/components/schemas/Foodventory.SetThreshold'
+        conversions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Foodventory.HouseholdConversionView'
+        expiryKind:
+          $ref: '#/components/schemas/Foodventory.ExpiryKind'
+        expiryKindOverride:
+          $ref: '#/components/schemas/Foodventory.ExpiryKind'
+        rememberedShelfLives:
+          type: array
+          items:
+            $ref: '#/components/schemas/Foodventory.RememberedShelfLife'
+        version:
+          type: integer
+          format: int32
+      description: One ingredient's whole IngredientStock aggregate (Q4); `version` is the ETag.
+    Foodventory.IngredientStockView:
+      type: object
+      required:
+        - ingredientId
+        - ingredientName
+        - baseUnit
+        - total
+        - unnormalized
+        - missingExpiryCount
+        - state
+        - expiryKind
+        - ingredientRetired
+      properties:
+        ingredientId:
+          $ref: '#/components/schemas/Common.Id'
+        ingredientName:
+          type: string
+        baseUnit:
+          $ref: '#/components/schemas/Common.BaseUnit'
+        total:
+          type: number
+          format: decimal
+          description: In the base unit, normalized items only.
+        unnormalized:
+          type: array
+          items:
+            $ref: '#/components/schemas/Foodventory.Quantity'
+        earliestExpiry:
+          type: string
+          format: date
+        missingExpiryCount:
+          type: integer
+          format: int32
+        state:
+          $ref: '#/components/schemas/Foodventory.StockLevel'
+        expiryKind:
+          $ref: '#/components/schemas/Foodventory.ExpiryKind'
+          description: Effective kind.
+        ingredientRetired:
+          type: boolean
+      description: One ingredient with stock, summarised over its whole IngredientStock aggregate.
     Foodventory.MoveResult:
       type: object
       required:
@@ -2382,6 +2906,18 @@ components:
         unit:
           $ref: '#/components/schemas/Common.Unit'
       description: An amount in a unit.
+    Foodventory.RememberedShelfLife:
+      type: object
+      required:
+        - storage
+        - days
+      properties:
+        storage:
+          $ref: '#/components/schemas/Foodventory.StorageType'
+        days:
+          type: integer
+          format: int32
+      description: A storage type and the shelf life the household remembers for it.
     Foodventory.RemoveHouseholdConversion:
       type: object
       required:
@@ -2531,6 +3067,14 @@ components:
           type: integer
           format: int32
       description: One stock item; `stockVersion` is the IngredientStock aggregate ETag for later `If-Match` writes.
+    Foodventory.StockLevel:
+      type: string
+      enum:
+        - ok
+        - low
+        - over
+        - noThreshold
+      description: Where the total of an IngredientStock aggregate stands against its thresholds.
     Foodventory.StockState:
       type: object
       required:
