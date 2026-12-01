@@ -22,7 +22,7 @@ public sealed class IngredientStockAggregateTests
     private static (IngredientStockAggregate Stock, StockItemEntity Item) WithItem(decimal amount = 2m, Unit? unit = null)
     {
         var stock = Existing();
-        var item = stock.Restock([new NewStockLine(StockItemId.New(), new Quantity(amount, unit ?? TestFacts.Pack), null, StockSourceType.Receipt)], Facts, TestFacts.Today)[0];
+        var item = stock.Restock([new NewStockLine(StockItemId.New(), new Quantity(amount, unit ?? TestFacts.Pack), null, StockSourceType.Receipt)], Facts, TestFacts.Today, TestFacts.Today)[0];
         stock.ClearDomainEvents();
         return (stock, item);
     }
@@ -50,6 +50,7 @@ public sealed class IngredientStockAggregateTests
                 new NewStockLine(StockItemId.New(), new Quantity(1m, TestFacts.Can), typed, StockSourceType.Manual),
             ],
             Facts,
+            TestFacts.Today,
             TestFacts.Today);
 
         items.ShouldAllBe(item => item.PantryId == null && item.AddedOn == TestFacts.Today);
@@ -62,13 +63,35 @@ public sealed class IngredientStockAggregateTests
         stock.DomainEvents.ShouldHaveSingleItem().ShouldBeOfType<ItemsRestockedDomainEvent>().ItemIds.ShouldBe([items[0].Id, items[1].Id]);
     }
 
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(-7, true)]
+    [InlineData(-8, false)]
+    [InlineData(1, false)]
+    public void R4_occurredOn_is_within_the_last_7_days_and_never_ahead(int daysFromToday, bool accepted)
+    {
+        var stock = Existing();
+        var occurredOn = TestFacts.Today.AddDays(daysFromToday);
+        var line = new NewStockLine(StockItemId.New(), new Quantity(1m, TestFacts.Pack), null, StockSourceType.Manual);
+
+        if (accepted)
+        {
+            stock.Restock([line], Facts, TestFacts.Today, occurredOn).ShouldHaveSingleItem().AddedOn.ShouldBe(occurredOn);
+            return;
+        }
+
+        Should.Throw<DomainException>(() => stock.Restock([line], Facts, TestFacts.Today, occurredOn))
+            .Error.ShouldBe(IngredientStockError.OccurredOnOutOfRange);
+        stock.Items.ShouldBeEmpty();
+    }
+
     [Fact]
     public void FV3_a_retired_ingredient_cannot_be_restocked()
     {
         var stock = Existing();
 
         Should.Throw<DomainException>(() => stock.Restock(
-                [new NewStockLine(StockItemId.New(), new Quantity(1m, Unit.Gram), null, StockSourceType.Manual)], TestFacts.Of(active: false), TestFacts.Today))
+                [new NewStockLine(StockItemId.New(), new Quantity(1m, Unit.Gram), null, StockSourceType.Manual)], TestFacts.Of(active: false), TestFacts.Today, TestFacts.Today))
             .Error.ShouldBe(IngredientStockError.IngredientRetired);
         stock.Items.ShouldBeEmpty();
     }

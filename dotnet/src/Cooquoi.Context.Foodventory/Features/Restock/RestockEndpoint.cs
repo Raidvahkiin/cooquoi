@@ -61,7 +61,7 @@ public static class RestockEndpoint
                 db.IngredientStocks.Add(stock);
             }
 
-            var items = stock.Restock([.. group.Select(line => line.ToNewStockLine())], ingredientFacts, today);
+            var items = stock.Restock([.. group.Select(line => line.ToNewStockLine())], ingredientFacts, today, request.OccurredOn ?? today);
             // the save bumps an existing stock's version; a new one stays at 0
             var version = existing is null ? 0 : (int)stock.Version + 1;
             views.AddRange(items.Select(item => StockItemViews.From(item, stock, ingredientFacts, pantries, version)));

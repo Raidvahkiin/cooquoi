@@ -21,6 +21,9 @@ public static class FoodventoryModule
     private static readonly Dictionary<string, DomainError> UniqueConstraints = new(StringComparer.Ordinal)
     {
         [PantryConfiguration.UniqueNameIndex] = PantryError.NameTaken,
+        // a client-supplied id that is already taken (offline replay, ADR 0024 R1)
+        ["pk_pantries"] = CommonError.AlreadyExists,
+        ["pk_stock_items"] = CommonError.AlreadyExists,
         // a concurrent first restock of an ingredient: the retry finds the stock the winner created
         [IngredientStockConfiguration.UniqueIngredientIndex] = CommonError.ConcurrencyConflict,
     };

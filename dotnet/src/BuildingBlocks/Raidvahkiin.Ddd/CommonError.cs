@@ -15,6 +15,9 @@ public static class CommonError
     public static readonly DomainError ConcurrencyConflict = new(
         "common.concurrencyConflict", ErrorKind.Conflict, "The resource was changed by another request; try again.");
 
+    public static readonly DomainError AlreadyExists = new(
+        "common.alreadyExists", ErrorKind.Conflict, "{resource} '{id}' already exists.");
+
     public static readonly DomainError VersionMismatch = new(
         "common.versionMismatch", ErrorKind.PreconditionFailed, "The resource is at version {current}, not {expected}.");
 

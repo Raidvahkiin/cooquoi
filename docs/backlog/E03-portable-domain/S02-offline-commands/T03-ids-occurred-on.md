@@ -48,11 +48,11 @@ sonnet
 
 ## Subtasks
 
-- [ ] T03.1 `CommonError.AlreadyExists` and the primary key constraint mapping, plus the interceptor change if needed.
-- [ ] T03.2 Optional client ids on create pantry, restock and move.
-- [ ] T03.3 `occurredOn` on restock with the domain check, and its domain tests.
-- [ ] T03.4 Empty stock rule in the domain; `LoadAsync` simplified.
-- [ ] T03.5 Integration tests.
+- [x] T03.1 `CommonError.AlreadyExists` and the primary key constraint mapping, plus the interceptor change if needed.
+- [x] T03.2 Optional client ids on create pantry, restock and move.
+- [x] T03.3 `occurredOn` on restock with the domain check, and its domain tests.
+- [x] T03.4 Empty stock rule in the domain; `LoadAsync` simplified.
+- [x] T03.5 Integration tests.
 
 ## Done when
 
@@ -65,6 +65,9 @@ Then:
 - commit `feat(foodventory): client ids and occurredOn for offline replay (E03.S02.T03)`;
 - stop.
 
-Status: todo
+Status: done (not committed, per parent)
 
 Report:
+- Added `CommonError.AlreadyExists` (+ `pk_pantries`/`pk_stock_items` mapped; interceptor needed no change), optional client ids on create pantry, restock line and move (`splitStockItemId`), `occurredOn` on restock (domain check R4, `IngredientStockError.OccurredOnOutOfRange`; `Restock(lines, facts, today, occurredOn)`), empty-stock NotFound in `ConsumeFromStock`, `LoadAsync` simplified.
+- Aggregate also rejects an id already held by the same stock (EF would 500 on tracked duplicates); cross-stock reuse is caught by the PK. Proposed expiry now starts from `occurredOn`.
+- Verified: build 0 warnings, format clean, `dotnet test` 329/329 green (new: domain limits and empty stock, integration for ids, occurredOn, split id).

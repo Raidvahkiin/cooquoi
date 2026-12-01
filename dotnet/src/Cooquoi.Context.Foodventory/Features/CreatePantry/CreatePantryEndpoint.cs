@@ -24,7 +24,7 @@ public static class CreatePantryEndpoint
     public static async Task<Created<CreatedPantry>> Post(
         CreatePantry request, CurrentHousehold household, FoodventoryDbContext db, CancellationToken cancellationToken)
     {
-        var pantry = PantryAggregate.Create(request.ToNewPantry(PantryId.New(), await household.GetIdAsync(cancellationToken)));
+        var pantry = PantryAggregate.Create(request.ToNewPantry(request.Id is { } id ? new PantryId(id) : PantryId.New(), await household.GetIdAsync(cancellationToken)));
         // FV1
         if (await db.Pantries.IsTakenAsync(pantry.HouseholdId, pantry.Name, null, cancellationToken))
         {

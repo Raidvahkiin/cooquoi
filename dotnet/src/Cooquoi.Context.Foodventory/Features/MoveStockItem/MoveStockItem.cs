@@ -11,7 +11,8 @@ public sealed record MoveStockItem(
     Guid PantryId,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] decimal? Amount = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull), ContractCodes(typeof(SharedKernel.Unit), nameof(SharedKernel.Unit.All))] string? Unit = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateOnly? Expiry = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DateOnly? Expiry = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Guid? SplitStockItemId = null);
 
 public sealed class MoveStockItemValidator : AbstractValidator<MoveStockItem>
 {

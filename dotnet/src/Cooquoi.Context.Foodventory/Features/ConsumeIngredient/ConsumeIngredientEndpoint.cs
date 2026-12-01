@@ -24,10 +24,8 @@ public static class ConsumeIngredientEndpoint
     public static async Task<IngredientStockAggregate> LoadAsync(Guid ingredientId, CurrentHousehold household, FoodventoryDbContext db, CancellationToken cancellationToken)
     {
         var householdId = await household.GetIdAsync(cancellationToken);
-        var stock = await db.IngredientStocks.FirstOrDefaultAsync(stock => stock.HouseholdId == householdId && stock.IngredientId == ingredientId, cancellationToken);
-        // an aggregate whose items are all gone holds nothing: same 404
-        return stock is { Items.Count: > 0 } ? stock
-            : throw CommonError.NotFound.ToException(("resource", "IngredientStock"), ("id", ingredientId));
+        return await db.IngredientStocks.FirstOrDefaultAsync(stock => stock.HouseholdId == householdId && stock.IngredientId == ingredientId, cancellationToken)
+            ?? throw CommonError.NotFound.ToException(("resource", "IngredientStock"), ("id", ingredientId));
     }
 
     /// <summary>S3: consumes an ingredient, earliest expiry first (FV7); no If-Match, like the other intent actions.</summary>

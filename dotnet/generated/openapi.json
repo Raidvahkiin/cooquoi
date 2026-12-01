@@ -2384,6 +2384,10 @@
               "room"
             ],
             "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "description": "C1: body of `POST /v1/pantries`. The name's rule (FV1) is the domain's: 422 `foodventory.invalidName`."
@@ -2707,6 +2711,10 @@
           "expiry": {
             "type": "string",
             "format": "date"
+          },
+          "stockItemId": {
+            "type": "string",
+            "format": "uuid"
           }
         }
       },
@@ -2974,6 +2982,10 @@
           "expiry": {
             "type": "string",
             "format": "date"
+          },
+          "splitStockItemId": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "description": "S2: body of `POST /v1/stock-items/{stockItemId}:move`; without Amount the whole item moves."
@@ -3205,6 +3217,10 @@
             "items": {
               "$ref": "#/components/schemas/Line"
             }
+          },
+          "occurredOn": {
+            "type": "string",
+            "format": "date"
           }
         },
         "description": "S1: body of `POST /v1/stock:restock`. Amounts are the domain's (FV4): 422 `foodventory.invalidQuantity`."

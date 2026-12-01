@@ -35,6 +35,7 @@ public sealed class IngredientStockPersistenceTests(ApiFixture api)
                 new NewStockLine(StockItemId.New(), new Quantity(3m, TestFacts.Can), null, StockSourceType.Manual),
             ],
             facts,
+            TestFacts.Today,
             TestFacts.Today);
         var pantry = new PantryTarget(PantryId.New(), StorageType.Fridge);
         stock.MoveItem(stock.Items[0].Id, pantry, new Quantity(1m, TestFacts.Pack), expiry: null, facts, StockItemId.New());
@@ -66,7 +67,7 @@ public sealed class IngredientStockPersistenceTests(ApiFixture api)
     {
         var facts = TestFacts.Of();
         var stock = NewStock(Guid.NewGuid(), facts);
-        stock.Restock([new NewStockLine(StockItemId.New(), new Quantity(2m, TestFacts.Pack), null, StockSourceType.Manual)], facts, TestFacts.Today);
+        stock.Restock([new NewStockLine(StockItemId.New(), new Quantity(2m, TestFacts.Pack), null, StockSourceType.Manual)], facts, TestFacts.Today, TestFacts.Today);
         await Save(stock);
 
         await using var db = api.CreateDbContext();
@@ -83,7 +84,7 @@ public sealed class IngredientStockPersistenceTests(ApiFixture api)
     {
         var facts = TestFacts.Of();
         var stock = NewStock(Guid.NewGuid(), facts);
-        stock.Restock([new NewStockLine(StockItemId.New(), new Quantity(2m, TestFacts.Pack), null, StockSourceType.Manual)], facts, TestFacts.Today);
+        stock.Restock([new NewStockLine(StockItemId.New(), new Quantity(2m, TestFacts.Pack), null, StockSourceType.Manual)], facts, TestFacts.Today, TestFacts.Today);
         await Save(stock);
         var itemId = stock.Items[0].Id;
         var typed = new DateOnly(2027, 1, 15);

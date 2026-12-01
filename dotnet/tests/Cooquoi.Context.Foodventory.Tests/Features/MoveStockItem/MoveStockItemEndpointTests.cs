@@ -109,6 +109,19 @@ public sealed class MoveStockItemEndpointTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task A_client_split_id_is_used_for_the_new_item()
+    {
+        var subject = await api.NewUserAsync();
+        var pantry = await CreatePantryAsync(subject, "fridge");
+        var item = await RestockAsync(subject, "egg", 6, "piece");
+        var splitId = Guid.NewGuid();
+
+        var result = await MoveOkAsync(subject, item.Id, new { pantryId = pantry, amount = 2, unit = "piece", splitStockItemId = splitId });
+
+        result.Moved.Id.ShouldBe(splitId);
+    }
+
+    [Fact]
     public async Task An_amount_equal_to_the_remaining_moves_the_whole_item()
     {
         var subject = await api.NewUserAsync();

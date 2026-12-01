@@ -36,6 +36,17 @@ public sealed class CreatePantryEndpointTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task A_client_id_is_used_and_a_reused_one_is_409_already_exists()
+    {
+        var subject = await api.NewUserAsync();
+        var id = Guid.NewGuid();
+
+        (await (await PostAsync(subject, "/v1/pantries", new { id, name = $"A {id:N}" }, 201)).ReadAsJsonAsync<CreatedPantry>())!.Id.ShouldBe(id);
+
+        await (await PostAsync(subject, "/v1/pantries", new { id, name = $"B {id:N}" }, 409)).ShouldBeProblemAsync(409, "common.alreadyExists");
+    }
+
+    [Fact]
     public async Task Create_answers_201_with_the_location_and_stores_the_pantry()
     {
         var subject = await api.NewUserAsync();

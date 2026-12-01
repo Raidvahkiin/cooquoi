@@ -56,6 +56,36 @@ public sealed class RestockEndpointTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task A_client_stock_item_id_is_used_and_a_reused_one_is_409_already_exists()
+    {
+        var subject = await api.NewUserAsync();
+        var egg = await SeedIdAsync("egg");
+        var id = Guid.NewGuid();
+        object Body() => new { lines = new[] { new { ingredientId = egg, amount = 1m, unit = "piece", stockItemId = id } } };
+
+        var first = (await (await api.Host.Scenario(Post(subject, Body(), 200))).ReadAsJsonAsync<RestockResult>())!;
+        first.Items.ShouldHaveSingleItem().Id.ShouldBe(id);
+
+        await (await api.Host.Scenario(Post(subject, Body(), 409))).ShouldBeProblemAsync(409, "common.alreadyExists");
+    }
+
+    [Fact]
+    public async Task OccurredOn_sets_added_on_and_one_beyond_7_days_is_422()
+    {
+        var subject = await api.NewUserAsync();
+        var egg = await SeedIdAsync("egg");
+        var day = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-3);
+
+        var result = (await (await api.Host.Scenario(Post(subject, new { lines = new[] { Line(egg, 1, "piece") }, occurredOn = day.ToString("yyyy-MM-dd") }, 200)))
+            .ReadAsJsonAsync<RestockResult>())!;
+        result.Items.ShouldHaveSingleItem().AddedOn.ShouldBe(day);
+
+        var tooOld = day.AddDays(-30).ToString("yyyy-MM-dd");
+        await (await api.Host.Scenario(Post(subject, new { lines = new[] { Line(egg, 1, "piece") }, occurredOn = tooOld }, 422)))
+            .ShouldBeProblemAsync(422, "foodventory.occurredOnOutOfRange");
+    }
+
+    [Fact]
     public async Task A_second_restock_adds_to_the_same_stock_and_bumps_its_version()
     {
         var subject = await api.NewUserAsync();

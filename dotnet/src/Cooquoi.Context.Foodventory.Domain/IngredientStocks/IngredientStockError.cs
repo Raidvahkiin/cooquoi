@@ -16,6 +16,9 @@ public static class IngredientStockError
         ErrorKind.BusinessRule,
         "No conversion of '{unit}' is known for ingredient '{ingredientId}'; define a household conversion and retry.");
 
+    public static readonly DomainError OccurredOnOutOfRange = new(
+        "foodventory.occurredOnOutOfRange", ErrorKind.BusinessRule, "'{occurredOn}' is not within the last 7 days.");
+
     public static readonly DomainError QuantityExceedsRemaining = new(
         "foodventory.quantityExceedsRemaining", ErrorKind.BusinessRule, "{amount} {unit} is more than the {remaining} {unit} remaining.");
 }

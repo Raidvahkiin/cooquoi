@@ -38,11 +38,14 @@ public sealed class IngredientStockAggregate : AggregateRoot<IngredientStockId>
     }
 
     /// <summary>Adds one item per line, with no pantry, normalized (FV6) and with a proposed expiry when none is typed (FV8).</summary>
-    public IReadOnlyList<StockItemEntity> Restock(IReadOnlyList<NewStockLine> lines, FoodpediaFacts facts, DateOnly today)
+    public IReadOnlyList<StockItemEntity> Restock(IReadOnlyList<NewStockLine> lines, FoodpediaFacts facts, DateOnly today, DateOnly occurredOn)
     {
+        // R4: the shopping day is at most 7 days back, never ahead
+        Ensure.That(occurredOn >= today.AddDays(-7) && occurredOn <= today, IngredientStockError.OccurredOnOutOfRange, ("occurredOn", occurredOn));
         // FV3
         Ensure.That(facts.Active, IngredientStockError.IngredientRetired, ("ingredientId", IngredientId));
 
+        EnsureIdsFree([.. lines.Select(line => line.Id)]);
         var items = lines.Select(line => StockItemEntity.Create(
                 line.Id,
                 pantryId: null,
@@ -50,8 +53,8 @@ public sealed class IngredientStockAggregate : AggregateRoot<IngredientStockId>
                 StockNormalizer.Normalize(line.Quantity.Amount, line.Quantity.Unit, facts),
                 line.Expiry is { } date
                     ? new Expiry(date, ExpirySource.Manual)
-                    : ExpiryProposer.Propose(current: null, ExpiryKind, storage: null, today, facts),
-                today,
+                    : ExpiryProposer.Propose(current: null, ExpiryKind, storage: null, occurredOn, facts),
+                occurredOn,
                 line.Source))
             .ToList();
         _items.AddRange(items);
@@ -94,6 +97,7 @@ public sealed class IngredientStockAggregate : AggregateRoot<IngredientStockId>
             return;
         }
 
+        EnsureIdsFree([splitId]);
         var unit = item.Entered.Unit;
         var split = StockItemEntity.Create(
             splitId,
@@ -109,8 +113,16 @@ public sealed class IngredientStockAggregate : AggregateRoot<IngredientStockId>
     }
 
     /// <summary>FV7: consumes <paramref name="amount"/> from the items of <paramref name="pantryId"/> (all when none), earliest expiry first.</summary>
-    public ConsumptionResult ConsumeFromStock(Quantity amount, PantryId? pantryId, FoodpediaFacts facts) =>
-        ConsumeFrom(_items.Where(item => pantryId is null || item.PantryId == pantryId), amount, facts);
+    public ConsumptionResult ConsumeFromStock(Quantity amount, PantryId? pantryId, FoodpediaFacts facts)
+    {
+        // a stock whose items are all gone holds nothing: not found, not a shortfall
+        if (_items.Count == 0)
+        {
+            throw CommonError.NotFound.ToException(("resource", "IngredientStock"), ("id", IngredientId));
+        }
+
+        return ConsumeFrom(_items.Where(item => pantryId is null || item.PantryId == pantryId), amount, facts);
+    }
 
     /// <summary>FV7 on one item: a quantity beyond its remaining consumes it all and reports the shortfall.</summary>
     public ConsumptionResult ConsumeItem(StockItemId itemId, Quantity amount, FoodpediaFacts facts) =>
@@ -161,6 +173,16 @@ public sealed class IngredientStockAggregate : AggregateRoot<IngredientStockId>
 
         item.SetExpiry(expiry);
         Raise(new StockItemExpiryChangedDomainEvent(Id, item.Id, expiry));
+    }
+
+    /// <summary>R1: a client-supplied id already held by this stock (or repeated) is 409; other stocks' ids are caught by the primary key.</summary>
+    private void EnsureIdsFree(IReadOnlyList<StockItemId> ids)
+    {
+        var seen = _items.Select(item => item.Id).ToHashSet();
+        foreach (var id in ids.Where(id => !seen.Add(id)))
+        {
+            throw CommonError.AlreadyExists.ToException(("resource", "StockItem"), ("id", id.Value));
+        }
     }
 
     private ConsumptionResult ConsumeFrom(IEnumerable<StockItemEntity> candidates, Quantity amount, FoodpediaFacts facts)

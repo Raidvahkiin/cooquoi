@@ -16,13 +16,21 @@ public sealed class StockConsumptionTests
         var stock = IngredientStockAggregate.Create(new NewIngredientStock(IngredientStockId.New(), Guid.NewGuid(), Facts));
         var items = lines
             .Select(line => stock.Restock(
-                [new NewStockLine(StockItemId.New(), new Quantity(line.Amount, line.Unit), line.Expiry, StockSourceType.Manual)], Facts, Today.AddDays(-line.AddedDaysAgo))[0])
+                [new NewStockLine(StockItemId.New(), new Quantity(line.Amount, line.Unit), line.Expiry, StockSourceType.Manual)], Facts, Today.AddDays(-line.AddedDaysAgo), Today.AddDays(-line.AddedDaysAgo))[0])
             .ToList();
         stock.ClearDomainEvents();
         return (stock, items);
     }
 
     private static DomainException Rejected(Action act) => Should.Throw<DomainException>(act);
+
+    [Fact]
+    public void A_stock_with_no_item_is_not_found()
+    {
+        var (stock, _) = Stock();
+
+        Rejected(() => stock.ConsumeFromStock(new Quantity(1m, Unit.Gram), null, Facts)).Error.ShouldBe(CommonError.NotFound);
+    }
 
     [Fact]
     public void FV7_takes_the_earliest_expiry_first_then_the_oldest_added_with_no_expiry_last()
