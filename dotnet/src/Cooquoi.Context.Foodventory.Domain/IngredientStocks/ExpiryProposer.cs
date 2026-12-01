@@ -9,17 +9,22 @@ public static class ExpiryProposer
     /// A manual expiry is kept; otherwise a proposal is (re)computed for <paramref name="storage"/>, possibly none.
     /// Only <c>estimated</c> is proposed: <c>printed</c> is asked, <c>longLife</c> needs none.
     /// </summary>
-    public static Expiry? Propose(Expiry? current, ExpiryKind kind, StorageType? storage, DateOnly addedOn, FoodpediaFacts facts)
+    public static Expiry? Propose(Expiry? current, ExpiryKind kind, StorageType? storage, DateOnly addedOn, FoodpediaFacts facts, RememberedShelfLives remembered)
     {
         if (current is { Source: ExpirySource.Manual })
         {
             return current;
         }
 
-        // remembered shelf life per storage (FV15) comes first: E02.S06
+        if (kind != ExpiryKind.Estimated)
+        {
+            return null;
+        }
+
+        // the remembered shelf life of the storage (FV15) comes first, then the Foodpedia one when the storage is none or recommended
         var storageMatches = storage is null || storage == facts.RecommendedStorage;
-        return kind == ExpiryKind.Estimated && facts.ShelfLifeDays is { } days && storageMatches
-            ? new Expiry(addedOn.AddDays(days), ExpirySource.Proposed)
-            : null;
+        var days = storage is { } where ? remembered.DaysFor(where) : null;
+        days ??= storageMatches ? facts.ShelfLifeDays : null;
+        return days is { } value ? new Expiry(addedOn.AddDays(value), ExpirySource.Proposed) : null;
     }
 }

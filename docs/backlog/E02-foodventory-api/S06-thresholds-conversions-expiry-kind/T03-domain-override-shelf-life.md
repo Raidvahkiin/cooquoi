@@ -36,10 +36,10 @@ Endpoints and persistence (T04); handlers (T05); suggesting an override automati
 
 ## Subtasks
 
-- [ ] T03.1 `OverrideExpiryKind`, `ChangeFoodpediaExpiryKind`, effective kind + tests (dates untouched, flags follow)
-- [ ] T03.2 `RememberedShelfLife` + FV15 in `MoveItem` + tests `FV15_…` (estimated only, storage needed, ≤ 0 ignored, last wins)
-- [ ] T03.3 `ExpiryProposer` remembered-first + tests `FV8_…`
-- [ ] T03.4 `MarkIngredientRetired` + test (twice: raised once)
+- [x] T03.1 `OverrideExpiryKind`, `ChangeFoodpediaExpiryKind`, effective kind + tests (dates untouched, flags follow)
+- [x] T03.2 `RememberedShelfLife` + FV15 in `MoveItem` + tests `FV15_…` (estimated only, storage needed, ≤ 0 ignored, last wins)
+- [x] T03.3 `ExpiryProposer` remembered-first + tests `FV8_…`
+- [x] T03.4 `MarkIngredientRetired` + test (twice: raised once)
 
 ## Done when
 
@@ -47,6 +47,10 @@ Endpoints and persistence (T04); handlers (T05); suggesting an override automati
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(foodventory): expiry kind override and remembered shelf life (E02.S06.T03)`), stop.
 
-Status: todo
+Status: done
 
 Report:
+Changed: IngredientStock aggregate gains `ExpiryKindOverride`/`EffectiveExpiryKind`, `OverrideExpiryKind`, `ChangeFoodpediaExpiryKind`, `MarkIngredientRetired` (+ `IngredientRetired` flag, `StockIngredientRetiredDomainEvent`), `RememberedShelfLives` (value object holding FV15 learning via `TryLearn`) raised as `ShelfLifeRememberedDomainEvent`; `ExpiryProposer.Propose` takes the remembered lives (remembered first).
+Verified: Domain tests green (112), build 0 warnings, `dotnet format` clean; new tests in `ExpiryKindAndShelfLifeTests.cs`.
+Left: aggregate file is ~360 lines (was 314, convention 200): the learning rule lives in `RememberedShelfLives`, the rest is thin methods and properties; splitting the aggregate is a separate refactor.
+T04 must map `ExpiryKindOverride`, `RememberedShelfLives`, `IngredientRetired`; `IngredientStockPersistenceTests` already fail on `HouseholdConversion` binding (from T02, not this task).
