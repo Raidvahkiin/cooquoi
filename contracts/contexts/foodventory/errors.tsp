@@ -10,4 +10,7 @@ union FoodventoryErrorCode {
   quantityExceedsRemaining: "foodventory.quantityExceedsRemaining",
   invalidQuantity: "foodventory.invalidQuantity",
   occurredOnOutOfRange: "foodventory.occurredOnOutOfRange",
+  invalidThreshold: "foodventory.invalidThreshold",
+  conversionNotNeeded: "foodventory.conversionNotNeeded",
+  invalidConversionAmount: "foodventory.invalidConversionAmount",
 }

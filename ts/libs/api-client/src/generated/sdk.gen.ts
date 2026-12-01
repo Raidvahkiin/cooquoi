@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AdjustStockItemData, AdjustStockItemErrors, AdjustStockItemResponses, ConsumeIngredientData, ConsumeIngredientErrors, ConsumeIngredientResponses, ConsumeStockItemData, ConsumeStockItemErrors, ConsumeStockItemResponses, CreateIngredientData, CreateIngredientErrors, CreateIngredientResponses, CreatePantryData, CreatePantryErrors, CreatePantryResponses, DefineConversionData, DefineConversionErrors, DefineConversionResponses, DeletePantryData, DeletePantryErrors, DeletePantryResponses, DiscardStockItemData, DiscardStockItemErrors, DiscardStockItemResponses, GetIngredientData, GetIngredientErrors, GetIngredientResponses, GetMeData, GetMeErrors, GetMeResponses, ListPantriesData, ListPantriesErrors, ListPantriesResponses, MoveStockItemData, MoveStockItemErrors, MoveStockItemResponses, PutAwayStockItemsData, PutAwayStockItemsErrors, PutAwayStockItemsResponses, RenamePantryData, RenamePantryErrors, RenamePantryResponses, RestockData, RestockErrors, RestockResponses, SearchIngredientsData, SearchIngredientsErrors, SearchIngredientsResponses, SetExpiryKindData, SetExpiryKindErrors, SetExpiryKindResponses, SetPantryStorageData, SetPantryStorageErrors, SetPantryStorageResponses, SetStockItemExpiryData, SetStockItemExpiryErrors, SetStockItemExpiryResponses, SignInData, SignInErrors, SignInResponses } from './types.gen';
+import type { AdjustStockItemData, AdjustStockItemErrors, AdjustStockItemResponses, ConsumeIngredientData, ConsumeIngredientErrors, ConsumeIngredientResponses, ConsumeStockItemData, ConsumeStockItemErrors, ConsumeStockItemResponses, CreateIngredientData, CreateIngredientErrors, CreateIngredientResponses, CreatePantryData, CreatePantryErrors, CreatePantryResponses, DefineConversionData, DefineConversionErrors, DefineConversionResponses, DefineHouseholdConversionData, DefineHouseholdConversionErrors, DefineHouseholdConversionResponses, DeletePantryData, DeletePantryErrors, DeletePantryResponses, DiscardStockItemData, DiscardStockItemErrors, DiscardStockItemResponses, GetIngredientData, GetIngredientErrors, GetIngredientResponses, GetMeData, GetMeErrors, GetMeResponses, ListPantriesData, ListPantriesErrors, ListPantriesResponses, MoveStockItemData, MoveStockItemErrors, MoveStockItemResponses, OverrideExpiryKindData, OverrideExpiryKindErrors, OverrideExpiryKindResponses, PutAwayStockItemsData, PutAwayStockItemsErrors, PutAwayStockItemsResponses, RemoveHouseholdConversionData, RemoveHouseholdConversionErrors, RemoveHouseholdConversionResponses, RenamePantryData, RenamePantryErrors, RenamePantryResponses, RestockData, RestockErrors, RestockResponses, SearchIngredientsData, SearchIngredientsErrors, SearchIngredientsResponses, SetExpiryKindData, SetExpiryKindErrors, SetExpiryKindResponses, SetPantryStorageData, SetPantryStorageErrors, SetPantryStorageResponses, SetStockItemExpiryData, SetStockItemExpiryErrors, SetStockItemExpiryResponses, SetThresholdData, SetThresholdErrors, SetThresholdResponses, SignInData, SignInErrors, SignInResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -251,6 +251,64 @@ export const putAwayStockItems = <ThrowOnError extends boolean = false>(options:
 export const consumeIngredient = <ThrowOnError extends boolean = false>(options: Options<ConsumeIngredientData, ThrowOnError>): RequestResult<ConsumeIngredientResponses, ConsumeIngredientErrors, ThrowOnError> => (options.client ?? client).post<ConsumeIngredientResponses, ConsumeIngredientErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/stock/{ingredientId}:consume',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * S10: defines or replaces the household conversion of one unit; re-normalizes the stock items.
+ * Requires `If-Match` once the ingredient has stock data (Q6).
+ * Errors: `foodventory.invalidConversionAmount` (422), `foodventory.conversionNotNeeded` (422).
+ */
+export const defineHouseholdConversion = <ThrowOnError extends boolean = false>(options: Options<DefineHouseholdConversionData, ThrowOnError>): RequestResult<DefineHouseholdConversionResponses, DefineHouseholdConversionErrors, ThrowOnError> => (options.client ?? client).post<DefineHouseholdConversionResponses, DefineHouseholdConversionErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/stock/{ingredientId}:define-conversion',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * S9: overrides the expiry kind of an ingredient for this household; `null` goes back to the Foodpedia kind.
+ * Requires `If-Match` once the ingredient has stock data (Q6).
+ */
+export const overrideExpiryKind = <ThrowOnError extends boolean = false>(options: Options<OverrideExpiryKindData, ThrowOnError>): RequestResult<OverrideExpiryKindResponses, OverrideExpiryKindErrors, ThrowOnError> => (options.client ?? client).post<OverrideExpiryKindResponses, OverrideExpiryKindErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/stock/{ingredientId}:override-expiry-kind',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * S11: removes the household conversion of one unit; the stock items are re-normalized.
+ * Requires `If-Match` once the ingredient has stock data (Q6).
+ */
+export const removeHouseholdConversion = <ThrowOnError extends boolean = false>(options: Options<RemoveHouseholdConversionData, ThrowOnError>): RequestResult<RemoveHouseholdConversionResponses, RemoveHouseholdConversionErrors, ThrowOnError> => (options.client ?? client).post<RemoveHouseholdConversionResponses, RemoveHouseholdConversionErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/stock/{ingredientId}:remove-conversion',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * S8: sets or clears the low and over thresholds of an ingredient, in the base unit.
+ * Requires `If-Match` once the ingredient has stock data; the first write on an ingredient with none creates it (Q6).
+ * Errors: `foodventory.invalidThreshold` (422).
+ */
+export const setThreshold = <ThrowOnError extends boolean = false>(options: Options<SetThresholdData, ThrowOnError>): RequestResult<SetThresholdResponses, SetThresholdErrors, ThrowOnError> => (options.client ?? client).post<SetThresholdResponses, SetThresholdErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/stock/{ingredientId}:set-threshold',
     ...options,
     headers: {
         'Content-Type': 'application/json',

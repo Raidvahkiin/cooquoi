@@ -38,9 +38,9 @@ C# (T02–T05); queries (E02.S07.T01). Drift is red until T04 adds the endpoints
 
 ## Subtasks
 
-- [ ] T01.1 Four bodies and routes with doc comments
-- [ ] T01.2 Three codes and messages
-- [ ] T01.3 `pnpm nx run @cooquoi/api-client:generate`; commit
+- [x] T01.1 Four bodies and routes with doc comments
+- [x] T01.2 Three codes and messages
+- [x] T01.3 `pnpm nx run @cooquoi/api-client:generate`; commit
 
 ## Done when
 
@@ -48,6 +48,10 @@ C# (T02–T05); queries (E02.S07.T01). Drift is red until T04 adds the endpoints
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit only your files (`git commit -m … -- <paths>`; T02 runs at the same time in this checkout) as `feat(contracts): Foodventory thresholds, override and household conversions (E02.S06.T01)`, stop.
 
-Status: todo
+Status: done
 
 Report:
+- Four ops on `/v1/stock/{ingredientId}` (`setThreshold`, `overrideExpiryKind`, `defineHouseholdConversion`, `removeHouseholdConversion`; all `ReplaceActionWithResultOperation` returning `StockState`). `defineHouseholdConversion` is named apart from Foodpedia's `defineConversion` because operationIds are unique per document.
+- Codes `foodventory.invalidThreshold`, `conversionNotNeeded`, `invalidConversionAmount` added to the union with en/fr/vi messages. The existing foodventory codes were missing from `to-api-error.ts` and mapped to `common.unexpected`, so all eleven are registered there now.
+- Q6: the template keeps `If-Match` required in the schema, as the task allowed. The doc comments say it is required only once stock exists, so the backend (T02–T04) must enforce the create-on-first-write path.
+- Green: `pnpm nx run-many -t typecheck test lint -p @cooquoi/webapp @cooquoi/api-client @cooquoi/contracts`. Drift still red until T04.

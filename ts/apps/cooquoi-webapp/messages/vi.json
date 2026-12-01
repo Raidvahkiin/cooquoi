@@ -102,7 +102,10 @@
       "unitNotConvertible": "Không thể quy đổi “{unit}” cho nguyên liệu này; hãy định nghĩa quy đổi rồi thử lại.",
       "quantityExceedsRemaining": "Số lượng vượt quá phần còn lại.",
       "invalidQuantity": "Số lượng không hợp lệ.",
-      "occurredOnOutOfRange": "Ngày {occurredOn} nằm ngoài phạm vi: chỉ ghi nhận đi chợ trong vòng 7 ngày trước."
+      "occurredOnOutOfRange": "Ngày {occurredOn} nằm ngoài phạm vi: chỉ ghi nhận đi chợ trong vòng 7 ngày trước.",
+      "invalidThreshold": "Ngưỡng không hợp lệ: thấp và cao phải từ 0 trở lên, và cao phải lớn hơn thấp.",
+      "conversionNotNeeded": "“{unit}” đã tự quy đổi sang đơn vị cơ bản mà không cần quy đổi riêng cho nguyên liệu này.",
+      "invalidConversionAmount": "Cả hai số lượng của quy đổi “{unit}” phải lớn hơn 0."
     },
     "validation": {
       "required": "Trường này là bắt buộc.",

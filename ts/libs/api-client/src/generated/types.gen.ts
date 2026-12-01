@@ -288,6 +288,15 @@ export type FoodventoryCreatedPantry = {
 };
 
 /**
+ * Body of a household conversion (S10): `unitAmount` of `unit` is `baseAmount` in the base unit.
+ */
+export type FoodventoryDefineHouseholdConversion = {
+    unit: CommonUnit;
+    unitAmount: number;
+    baseAmount: number;
+};
+
+/**
  * Why a stock item is thrown away (S5).
  */
 export type FoodventoryDiscardReason = 'expired' | 'spoiled' | 'other';
@@ -320,7 +329,7 @@ export type FoodventoryExpirySource = 'proposed' | 'manual';
 /**
  * Stable error codes of the Foodventory context (`problem.code`), next to `CommonErrorCode`.
  */
-export type FoodventoryFoodventoryErrorCode = 'foodventory.nameTaken' | 'foodventory.invalidName' | 'foodventory.notEmpty' | 'foodventory.ingredientRetired' | 'foodventory.unitNotConvertible' | 'foodventory.quantityExceedsRemaining' | 'foodventory.invalidQuantity' | 'foodventory.occurredOnOutOfRange';
+export type FoodventoryFoodventoryErrorCode = 'foodventory.nameTaken' | 'foodventory.invalidName' | 'foodventory.notEmpty' | 'foodventory.ingredientRetired' | 'foodventory.unitNotConvertible' | 'foodventory.quantityExceedsRemaining' | 'foodventory.invalidQuantity' | 'foodventory.occurredOnOutOfRange' | 'foodventory.invalidThreshold' | 'foodventory.conversionNotNeeded' | 'foodventory.invalidConversionAmount';
 
 /**
  * The moved item, and the source item when a split left a remainder.
@@ -343,6 +352,13 @@ export type FoodventoryMoveStockItem = {
     amount?: number;
     unit?: CommonUnit;
     expiry?: string;
+};
+
+/**
+ * Body of an expiry-kind override (S9); `null` goes back to the Foodpedia kind.
+ */
+export type FoodventoryOverrideExpiryKind = {
+    kind: FoodventoryExpiryKind | null;
 };
 
 /**
@@ -392,6 +408,13 @@ export type FoodventoryPutAwayResult = {
  */
 export type FoodventoryQuantity = {
     amount: number;
+    unit: CommonUnit;
+};
+
+/**
+ * Body of a household conversion removal (S11).
+ */
+export type FoodventoryRemoveHouseholdConversion = {
     unit: CommonUnit;
 };
 
@@ -447,6 +470,14 @@ export type FoodventorySetPantryStorage = {
  */
 export type FoodventorySetStockItemExpiry = {
     date: string | null;
+};
+
+/**
+ * Body of a threshold change (S8); `null` or absent clears that bound. Both in the base unit.
+ */
+export type FoodventorySetThreshold = {
+    low?: number;
+    over?: number;
 };
 
 /**
@@ -1461,6 +1492,242 @@ export type ConsumeIngredientResponses = {
 };
 
 export type ConsumeIngredientResponse = ConsumeIngredientResponses[keyof ConsumeIngredientResponses];
+
+export type DefineHouseholdConversionData = {
+    body: FoodventoryDefineHouseholdConversion;
+    headers: {
+        'Idempotency-Key': string;
+        'If-Match': string;
+    };
+    path: {
+        ingredientId: CommonId;
+    };
+    query?: never;
+    url: '/v1/stock/{ingredientId}:define-conversion';
+};
+
+export type DefineHouseholdConversionErrors = {
+    /**
+     * 400 — invalid request: field errors, bad sort, missing `Idempotency-Key`.
+     */
+    400: CommonProblemDetails;
+    /**
+     * 401 — missing or invalid access token.
+     */
+    401: CommonProblemDetails;
+    /**
+     * 403 — the caller may not do this.
+     */
+    403: CommonProblemDetails;
+    /**
+     * 404 — the resource does not exist or is not visible to the caller.
+     */
+    404: CommonProblemDetails;
+    /**
+     * 409 — conflicting state: duplicate, lost concurrency race, request still running or already processed.
+     */
+    409: CommonProblemDetails;
+    /**
+     * 412 — `If-Match` does not match the current version.
+     */
+    412: CommonProblemDetails;
+    /**
+     * 422 — a business rule rejects the request, or the `Idempotency-Key` was reused.
+     */
+    422: CommonProblemDetails;
+    /**
+     * 428 — `If-Match` is required.
+     */
+    428: CommonProblemDetails;
+};
+
+export type DefineHouseholdConversionError = DefineHouseholdConversionErrors[keyof DefineHouseholdConversionErrors];
+
+export type DefineHouseholdConversionResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: FoodventoryStockState;
+};
+
+export type DefineHouseholdConversionResponse = DefineHouseholdConversionResponses[keyof DefineHouseholdConversionResponses];
+
+export type OverrideExpiryKindData = {
+    body: FoodventoryOverrideExpiryKind;
+    headers: {
+        'Idempotency-Key': string;
+        'If-Match': string;
+    };
+    path: {
+        ingredientId: CommonId;
+    };
+    query?: never;
+    url: '/v1/stock/{ingredientId}:override-expiry-kind';
+};
+
+export type OverrideExpiryKindErrors = {
+    /**
+     * 400 — invalid request: field errors, bad sort, missing `Idempotency-Key`.
+     */
+    400: CommonProblemDetails;
+    /**
+     * 401 — missing or invalid access token.
+     */
+    401: CommonProblemDetails;
+    /**
+     * 403 — the caller may not do this.
+     */
+    403: CommonProblemDetails;
+    /**
+     * 404 — the resource does not exist or is not visible to the caller.
+     */
+    404: CommonProblemDetails;
+    /**
+     * 409 — conflicting state: duplicate, lost concurrency race, request still running or already processed.
+     */
+    409: CommonProblemDetails;
+    /**
+     * 412 — `If-Match` does not match the current version.
+     */
+    412: CommonProblemDetails;
+    /**
+     * 422 — a business rule rejects the request, or the `Idempotency-Key` was reused.
+     */
+    422: CommonProblemDetails;
+    /**
+     * 428 — `If-Match` is required.
+     */
+    428: CommonProblemDetails;
+};
+
+export type OverrideExpiryKindError = OverrideExpiryKindErrors[keyof OverrideExpiryKindErrors];
+
+export type OverrideExpiryKindResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: FoodventoryStockState;
+};
+
+export type OverrideExpiryKindResponse = OverrideExpiryKindResponses[keyof OverrideExpiryKindResponses];
+
+export type RemoveHouseholdConversionData = {
+    body: FoodventoryRemoveHouseholdConversion;
+    headers: {
+        'Idempotency-Key': string;
+        'If-Match': string;
+    };
+    path: {
+        ingredientId: CommonId;
+    };
+    query?: never;
+    url: '/v1/stock/{ingredientId}:remove-conversion';
+};
+
+export type RemoveHouseholdConversionErrors = {
+    /**
+     * 400 — invalid request: field errors, bad sort, missing `Idempotency-Key`.
+     */
+    400: CommonProblemDetails;
+    /**
+     * 401 — missing or invalid access token.
+     */
+    401: CommonProblemDetails;
+    /**
+     * 403 — the caller may not do this.
+     */
+    403: CommonProblemDetails;
+    /**
+     * 404 — the resource does not exist or is not visible to the caller.
+     */
+    404: CommonProblemDetails;
+    /**
+     * 409 — conflicting state: duplicate, lost concurrency race, request still running or already processed.
+     */
+    409: CommonProblemDetails;
+    /**
+     * 412 — `If-Match` does not match the current version.
+     */
+    412: CommonProblemDetails;
+    /**
+     * 422 — a business rule rejects the request, or the `Idempotency-Key` was reused.
+     */
+    422: CommonProblemDetails;
+    /**
+     * 428 — `If-Match` is required.
+     */
+    428: CommonProblemDetails;
+};
+
+export type RemoveHouseholdConversionError = RemoveHouseholdConversionErrors[keyof RemoveHouseholdConversionErrors];
+
+export type RemoveHouseholdConversionResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: FoodventoryStockState;
+};
+
+export type RemoveHouseholdConversionResponse = RemoveHouseholdConversionResponses[keyof RemoveHouseholdConversionResponses];
+
+export type SetThresholdData = {
+    body: FoodventorySetThreshold;
+    headers: {
+        'Idempotency-Key': string;
+        'If-Match': string;
+    };
+    path: {
+        ingredientId: CommonId;
+    };
+    query?: never;
+    url: '/v1/stock/{ingredientId}:set-threshold';
+};
+
+export type SetThresholdErrors = {
+    /**
+     * 400 — invalid request: field errors, bad sort, missing `Idempotency-Key`.
+     */
+    400: CommonProblemDetails;
+    /**
+     * 401 — missing or invalid access token.
+     */
+    401: CommonProblemDetails;
+    /**
+     * 403 — the caller may not do this.
+     */
+    403: CommonProblemDetails;
+    /**
+     * 404 — the resource does not exist or is not visible to the caller.
+     */
+    404: CommonProblemDetails;
+    /**
+     * 409 — conflicting state: duplicate, lost concurrency race, request still running or already processed.
+     */
+    409: CommonProblemDetails;
+    /**
+     * 412 — `If-Match` does not match the current version.
+     */
+    412: CommonProblemDetails;
+    /**
+     * 422 — a business rule rejects the request, or the `Idempotency-Key` was reused.
+     */
+    422: CommonProblemDetails;
+    /**
+     * 428 — `If-Match` is required.
+     */
+    428: CommonProblemDetails;
+};
+
+export type SetThresholdError = SetThresholdErrors[keyof SetThresholdErrors];
+
+export type SetThresholdResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: FoodventoryStockState;
+};
+
+export type SetThresholdResponse = SetThresholdResponses[keyof SetThresholdResponses];
 
 export type RestockData = {
     body: FoodventoryRestock;

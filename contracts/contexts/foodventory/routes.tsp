@@ -107,4 +107,38 @@ interface StockOperations {
   @route("/v1/stock-items/{stockItemId}:set-expiry")
   @operationId("setStockItemExpiry")
   setStockItemExpiry is ReplaceActionWithResultOperation<SetStockItemExpiry, StockState, StockItemPath>;
+
+  /**
+   * S8: sets or clears the low and over thresholds of an ingredient, in the base unit.
+   * Requires `If-Match` once the ingredient has stock data; the first write on an ingredient with none creates it (Q6).
+   * Errors: `foodventory.invalidThreshold` (422).
+   */
+  @route("/v1/stock/{ingredientId}:set-threshold")
+  @operationId("setThreshold")
+  setThreshold is ReplaceActionWithResultOperation<SetThreshold, StockState, IngredientStockPath>;
+
+  /**
+   * S9: overrides the expiry kind of an ingredient for this household; `null` goes back to the Foodpedia kind.
+   * Requires `If-Match` once the ingredient has stock data (Q6).
+   */
+  @route("/v1/stock/{ingredientId}:override-expiry-kind")
+  @operationId("overrideExpiryKind")
+  overrideExpiryKind is ReplaceActionWithResultOperation<OverrideExpiryKind, StockState, IngredientStockPath>;
+
+  /**
+   * S10: defines or replaces the household conversion of one unit; re-normalizes the stock items.
+   * Requires `If-Match` once the ingredient has stock data (Q6).
+   * Errors: `foodventory.invalidConversionAmount` (422), `foodventory.conversionNotNeeded` (422).
+   */
+  @route("/v1/stock/{ingredientId}:define-conversion")
+  @operationId("defineHouseholdConversion")
+  defineHouseholdConversion is ReplaceActionWithResultOperation<DefineHouseholdConversion, StockState, IngredientStockPath>;
+
+  /**
+   * S11: removes the household conversion of one unit; the stock items are re-normalized.
+   * Requires `If-Match` once the ingredient has stock data (Q6).
+   */
+  @route("/v1/stock/{ingredientId}:remove-conversion")
+  @operationId("removeHouseholdConversion")
+  removeHouseholdConversion is ReplaceActionWithResultOperation<RemoveHouseholdConversion, StockState, IngredientStockPath>;
 }

@@ -4,6 +4,7 @@ import type {
   CommonProblemDetails,
   CommonValidationCode,
   FoodpediaFoodpediaErrorCode,
+  FoodventoryFoodventoryErrorCode,
 } from '@cooquoi/api-client';
 
 type ErrorParams = Record<string, unknown>;
@@ -21,6 +22,7 @@ export const UNEXPECTED_ERROR_CODE =
 type ErrorCode =
   | CommonCommonErrorCode
   | FoodpediaFoodpediaErrorCode
+  | FoodventoryFoodventoryErrorCode
   | CommonValidationCode;
 
 // A Record keyed by the contract unions: adding a code to the contract fails typecheck here.
@@ -56,6 +58,17 @@ const KNOWN_CODES: Record<ErrorCode, true> = {
   'foodpedia.invalidTagLabel': true,
   'foodpedia.englishLabelRequired': true,
   'foodpedia.unknownTags': true,
+  'foodventory.nameTaken': true,
+  'foodventory.invalidName': true,
+  'foodventory.notEmpty': true,
+  'foodventory.ingredientRetired': true,
+  'foodventory.unitNotConvertible': true,
+  'foodventory.quantityExceedsRemaining': true,
+  'foodventory.invalidQuantity': true,
+  'foodventory.occurredOnOutOfRange': true,
+  'foodventory.invalidThreshold': true,
+  'foodventory.conversionNotNeeded': true,
+  'foodventory.invalidConversionAmount': true,
   'validation.required': true,
   'validation.maxLength': true,
   'validation.minLength': true,

@@ -102,7 +102,10 @@
       "unitNotConvertible": "Cannot convert “{unit}” for this ingredient; define a conversion and retry.",
       "quantityExceedsRemaining": "The quantity is more than what remains.",
       "invalidQuantity": "The quantity is not valid.",
-      "occurredOnOutOfRange": "The date {occurredOn} is out of range: shopping can be recorded up to 7 days back."
+      "occurredOnOutOfRange": "The date {occurredOn} is out of range: shopping can be recorded up to 7 days back.",
+      "invalidThreshold": "The thresholds are not valid: low and over must be 0 or more, and over must be greater than low.",
+      "conversionNotNeeded": "“{unit}” already converts to the base unit without a conversion for this ingredient.",
+      "invalidConversionAmount": "Both amounts of the “{unit}” conversion must be positive."
     },
     "validation": {
       "required": "This field is required.",

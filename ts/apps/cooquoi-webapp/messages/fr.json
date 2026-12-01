@@ -102,7 +102,10 @@
       "unitNotConvertible": "Impossible de convertir « {unit} » pour cet ingrédient ; définissez une conversion et réessayez.",
       "quantityExceedsRemaining": "La quantité dépasse ce qu’il reste.",
       "invalidQuantity": "La quantité n’est pas valide.",
-      "occurredOnOutOfRange": "La date {occurredOn} est hors limites : les courses se saisissent jusqu’à 7 jours en arrière."
+      "occurredOnOutOfRange": "La date {occurredOn} est hors limites : les courses se saisissent jusqu’à 7 jours en arrière.",
+      "invalidThreshold": "Les seuils ne sont pas valides : bas et haut doivent être au moins 0, et haut plus grand que bas.",
+      "conversionNotNeeded": "« {unit} » se convertit déjà en unité de base sans conversion propre à cet ingrédient.",
+      "invalidConversionAmount": "Les deux quantités de la conversion « {unit} » doivent être positives."
     },
     "validation": {
       "required": "Ce champ est obligatoire.",

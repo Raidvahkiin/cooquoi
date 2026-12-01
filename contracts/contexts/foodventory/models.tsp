@@ -240,3 +240,26 @@ model AdjustStockItem {
 model SetStockItemExpiry {
   date: plainDate | null;
 }
+
+/** Body of a threshold change (S8); `null` or absent clears that bound. Both in the base unit. */
+model SetThreshold {
+  low?: decimal;
+  over?: decimal;
+}
+
+/** Body of an expiry-kind override (S9); `null` goes back to the Foodpedia kind. */
+model OverrideExpiryKind {
+  kind: ExpiryKind | null;
+}
+
+/** Body of a household conversion (S10): `unitAmount` of `unit` is `baseAmount` in the base unit. */
+model DefineHouseholdConversion {
+  unit: Unit;
+  unitAmount: decimal;
+  baseAmount: decimal;
+}
+
+/** Body of a household conversion removal (S11). */
+model RemoveHouseholdConversion {
+  unit: Unit;
+}
