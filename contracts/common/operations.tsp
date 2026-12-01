@@ -104,6 +104,28 @@ op ReplaceActionOperation<TBody extends {}, TPath extends {} = { @path id: Id }>
   | UnprocessableProblem
   | PreconditionRequiredProblem;
 
+/** Replace action that returns the new state: requires `If-Match`; `200` with the result and the new `ETag`. */
+@post
+op ReplaceActionWithResultOperation<TBody extends {}, TResult, TPath extends {} = { @path id: Id }>(
+  ...TPath,
+  ...IdempotencyKeyHeader,
+  ...IfMatchHeader,
+  @body body: TBody,
+):
+  | {
+      @statusCode _: 200;
+      ...ETagHeader;
+      @body result: TResult;
+    }
+  | BadRequestProblem
+  | UnauthorizedProblem
+  | ForbiddenProblem
+  | NotFoundProblem
+  | ConflictProblem
+  | PreconditionFailedProblem
+  | UnprocessableProblem
+  | PreconditionRequiredProblem;
+
 /** Reads a small collection that is not paged: no filters, sort or paging. */
 @get
 op CollectionReadOperation<T>():

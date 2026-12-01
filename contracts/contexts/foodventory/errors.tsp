@@ -9,4 +9,5 @@ union FoodventoryErrorCode {
   unitNotConvertible: "foodventory.unitNotConvertible",
   quantityExceedsRemaining: "foodventory.quantityExceedsRemaining",
   invalidQuantity: "foodventory.invalidQuantity",
+  occurredOnOutOfRange: "foodventory.occurredOnOutOfRange",
 }

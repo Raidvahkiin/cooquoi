@@ -772,13 +772,17 @@ paths:
           schema:
             type: string
       responses:
-        '204':
-          description: 'There is no content to send for this request, but the headers may be useful. '
+        '200':
+          description: The request has succeeded.
           headers:
             ETag:
               required: true
               schema:
                 type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Foodventory.StockState'
         '400':
           description: '400 — invalid request: field errors, bad sort, missing `Idempotency-Key`.'
           content:
@@ -921,13 +925,12 @@ paths:
             type: string
             format: uuid
       responses:
-        '204':
-          description: 'There is no content to send for this request, but the headers may be useful. '
-          headers:
-            ETag:
-              required: true
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
               schema:
-                type: string
+                $ref: '#/components/schemas/Foodventory.StockState'
         '400':
           description: '400 — invalid request: field errors, bad sort, missing `Idempotency-Key`.'
           content:
@@ -1064,13 +1067,17 @@ paths:
           schema:
             type: string
       responses:
-        '204':
-          description: 'There is no content to send for this request, but the headers may be useful. '
+        '200':
+          description: The request has succeeded.
           headers:
             ETag:
               required: true
               schema:
                 type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Foodventory.StockState'
         '400':
           description: '400 — invalid request: field errors, bad sort, missing `Idempotency-Key`.'
           content:
@@ -1127,6 +1134,71 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Foodventory.SetStockItemExpiry'
+  /v1/stock-items:put-away:
+    post:
+      operationId: putAwayStockItems
+      description: |-
+        Puts several stock items away at once.
+        Errors: `foodventory.quantityExceedsRemaining` (422), `foodventory.invalidQuantity` (422),
+        `foodventory.unitNotConvertible` (422; `params.ingredientId`, `params.unit`).
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Foodventory.PutAwayResult'
+        '400':
+          description: '400 — invalid request: field errors, bad sort, missing `Idempotency-Key`.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Common.ProblemDetails'
+        '401':
+          description: 401 — missing or invalid access token.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Common.ProblemDetails'
+        '403':
+          description: 403 — the caller may not do this.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Common.ProblemDetails'
+        '404':
+          description: 404 — the resource does not exist or is not visible to the caller.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Common.ProblemDetails'
+        '409':
+          description: '409 — conflicting state: duplicate, lost concurrency race, request still running or already processed.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Common.ProblemDetails'
+        '422':
+          description: 422 — a business rule rejects the request, or the `Idempotency-Key` was reused.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Common.ProblemDetails'
+      tags:
+        - Foodventory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Foodventory.PutAway'
   /v1/stock/{ingredientId}:consume:
     post:
       operationId: consumeIngredient
@@ -1201,7 +1273,8 @@ paths:
       operationId: restock
       description: |-
         S1: restocks the household with one or more ingredient lines.
-        Errors: `foodventory.ingredientRetired` (422), `foodventory.invalidQuantity` (422).
+        Errors: `foodventory.ingredientRetired` (422), `foodventory.invalidQuantity` (422),
+        `foodventory.occurredOnOutOfRange` (422; `params.occurredOn`).
       parameters:
         - name: Idempotency-Key
           in: header
@@ -1304,6 +1377,7 @@ components:
         - common.idempotencyKeyReused
         - common.requestInProgress
         - common.requestAlreadyProcessed
+        - common.alreadyExists
         - common.unexpected
       description: Stable error codes shared by every context (ADR 0014 §9).
     Common.FieldError:
@@ -1669,6 +1743,7 @@ components:
       type: object
       required:
         - consumed
+        - stock
       properties:
         consumed:
           type: array
@@ -1676,6 +1751,8 @@ components:
             $ref: '#/components/schemas/Foodventory.ConsumedItem'
         shortfall:
           $ref: '#/components/schemas/Foodventory.Quantity'
+        stock:
+          $ref: '#/components/schemas/Foodventory.StockState'
       description: The items a consume touched, and the amount it could not cover.
     Foodventory.ConsumeStockItem:
       type: object
@@ -1727,6 +1804,9 @@ components:
       required:
         - name
       properties:
+        id:
+          $ref: '#/components/schemas/Common.Id'
+          description: Client-generated (UUID v7) for offline replay; generated by the server when absent
         name:
           type: string
         storage:
@@ -1790,22 +1870,29 @@ components:
         - foodventory.unitNotConvertible
         - foodventory.quantityExceedsRemaining
         - foodventory.invalidQuantity
+        - foodventory.occurredOnOutOfRange
       description: Stable error codes of the Foodventory context (`problem.code`), next to `CommonErrorCode`.
     Foodventory.MoveResult:
       type: object
       required:
         - moved
+        - stock
       properties:
         moved:
           $ref: '#/components/schemas/Foodventory.StockItemView'
         remainder:
           $ref: '#/components/schemas/Foodventory.StockItemView'
+        stock:
+          $ref: '#/components/schemas/Foodventory.StockState'
       description: The moved item, and the source item when a split left a remainder.
     Foodventory.MoveStockItem:
       type: object
       required:
         - pantryId
       properties:
+        splitStockItemId:
+          $ref: '#/components/schemas/Common.Id'
+          description: Client-generated (UUID v7) for offline replay; generated by the server when absent; used only when part of the item moves
         pantryId:
           $ref: '#/components/schemas/Common.Id'
         amount:
@@ -1852,6 +1939,42 @@ components:
           type: integer
           format: int64
       description: One Pantry aggregate in the list; `version` is sent back as `If-Match`.
+    Foodventory.PutAway:
+      type: object
+      required:
+        - lines
+      properties:
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/Foodventory.PutAwayLine'
+          minItems: 1
+          maxItems: 50
+      description: Body of a put-away of several stock items.
+    Foodventory.PutAwayLine:
+      type: object
+      required:
+        - stockItemId
+        - pantryId
+      properties:
+        stockItemId:
+          $ref: '#/components/schemas/Common.Id'
+        pantryId:
+          $ref: '#/components/schemas/Common.Id'
+        expiry:
+          type: string
+          format: date
+      description: One stock item put away in a Pantry aggregate.
+    Foodventory.PutAwayResult:
+      type: object
+      required:
+        - stocks
+      properties:
+        stocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Foodventory.StockState'
+      description: The IngredientStock aggregate states after the put-away.
     Foodventory.Quantity:
       type: object
       required:
@@ -1877,6 +2000,10 @@ components:
       required:
         - lines
       properties:
+        occurredOn:
+          type: string
+          format: date
+          description: Day the shopping happened; at most 7 days ago (`foodventory.occurredOnOutOfRange`); absent = today
         lines:
           type: array
           items:
@@ -1890,6 +2017,9 @@ components:
         - amount
         - unit
       properties:
+        stockItemId:
+          $ref: '#/components/schemas/Common.Id'
+          description: Client-generated (UUID v7) for offline replay; generated by the server when absent
         ingredientId:
           $ref: '#/components/schemas/Common.Id'
         amount:
@@ -1988,6 +2118,20 @@ components:
           type: integer
           format: int32
       description: One stock item; `stockVersion` is the IngredientStock aggregate ETag for later `If-Match` writes.
+    Foodventory.StockState:
+      type: object
+      required:
+        - stockVersion
+        - items
+      properties:
+        stockVersion:
+          type: integer
+          format: int32
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Foodventory.StockItemView'
+      description: Every item of the IngredientStock aggregate after the write; `stockVersion` is its new ETag.
     Foodventory.StorageType:
       type: string
       enum:

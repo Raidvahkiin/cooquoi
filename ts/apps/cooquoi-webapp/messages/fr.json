@@ -72,6 +72,7 @@
       "idempotencyKeyReused": "Cette clé de requête a déjà servi pour une autre requête.",
       "requestInProgress": "Cette requête est encore en cours.",
       "requestAlreadyProcessed": "Cette requête a déjà été traitée. Rechargez pour voir le résultat.",
+      "alreadyExists": "{resource} {id} existe déjà.",
       "unexpected": "Une erreur est survenue. Réessayez plus tard."
     },
     "foodpedia": {
@@ -100,7 +101,8 @@
       "ingredientRetired": "L’ingrédient « {code} » est retiré et ne peut pas être réapprovisionné.",
       "unitNotConvertible": "Impossible de convertir « {unit} » pour cet ingrédient ; définissez une conversion et réessayez.",
       "quantityExceedsRemaining": "La quantité dépasse ce qu’il reste.",
-      "invalidQuantity": "La quantité n’est pas valide."
+      "invalidQuantity": "La quantité n’est pas valide.",
+      "occurredOnOutOfRange": "La date {occurredOn} est hors limites : les courses se saisissent jusqu’à 7 jours en arrière."
     },
     "validation": {
       "required": "Ce champ est obligatoire.",

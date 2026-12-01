@@ -37,6 +37,7 @@ const KNOWN_CODES: Record<ErrorCode, true> = {
   'common.idempotencyKeyReused': true,
   'common.requestInProgress': true,
   'common.requestAlreadyProcessed': true,
+  'common.alreadyExists': true,
   'common.unexpected': true,
   'foodpedia.codeTaken': true,
   'foodpedia.invalidCode': true,

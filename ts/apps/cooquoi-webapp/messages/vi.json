@@ -72,6 +72,7 @@
       "idempotencyKeyReused": "Khóa yêu cầu này đã được dùng cho một yêu cầu khác.",
       "requestInProgress": "Yêu cầu này vẫn đang được xử lý.",
       "requestAlreadyProcessed": "Yêu cầu này đã được xử lý. Hãy tải lại để xem kết quả.",
+      "alreadyExists": "{resource} {id} đã tồn tại.",
       "unexpected": "Đã xảy ra lỗi. Hãy thử lại sau."
     },
     "foodpedia": {
@@ -100,7 +101,8 @@
       "ingredientRetired": "Nguyên liệu “{code}” đã ngừng dùng và không thể nhập thêm.",
       "unitNotConvertible": "Không thể quy đổi “{unit}” cho nguyên liệu này; hãy định nghĩa quy đổi rồi thử lại.",
       "quantityExceedsRemaining": "Số lượng vượt quá phần còn lại.",
-      "invalidQuantity": "Số lượng không hợp lệ."
+      "invalidQuantity": "Số lượng không hợp lệ.",
+      "occurredOnOutOfRange": "Ngày {occurredOn} nằm ngoài phạm vi: chỉ ghi nhận đi chợ trong vòng 7 ngày trước."
     },
     "validation": {
       "required": "Trường này là bắt buộc.",

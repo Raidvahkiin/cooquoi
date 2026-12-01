@@ -49,7 +49,8 @@ interface PantryOperations {
 interface StockOperations {
   /**
    * S1: restocks the household with one or more ingredient lines.
-   * Errors: `foodventory.ingredientRetired` (422), `foodventory.invalidQuantity` (422).
+   * Errors: `foodventory.ingredientRetired` (422), `foodventory.invalidQuantity` (422),
+   * `foodventory.occurredOnOutOfRange` (422; `params.occurredOn`).
    */
   @route("/v1/stock:restock")
   @operationId("restock")
@@ -63,6 +64,15 @@ interface StockOperations {
   @route("/v1/stock-items/{stockItemId}:move")
   @operationId("moveStockItem")
   moveStockItem is ActionWithResultOperation<MoveStockItem, MoveResult, StockItemPath>;
+
+  /**
+   * Puts several stock items away at once.
+   * Errors: `foodventory.quantityExceedsRemaining` (422), `foodventory.invalidQuantity` (422),
+   * `foodventory.unitNotConvertible` (422; `params.ingredientId`, `params.unit`).
+   */
+  @route("/v1/stock-items:put-away")
+  @operationId("putAwayStockItems")
+  putAway is ActionWithResultOperation<PutAway, PutAwayResult>;
 
   /**
    * S3: consumes an ingredient across its stock items; the response lists what was touched and any shortfall.
@@ -83,7 +93,7 @@ interface StockOperations {
   /** S5: discards a stock item, with the reason. */
   @route("/v1/stock-items/{stockItemId}:discard")
   @operationId("discardStockItem")
-  discardStockItem is ActionOperation<DiscardStockItem, StockItemPath>;
+  discardStockItem is ActionWithResultOperation<DiscardStockItem, StockState, StockItemPath>;
 
   /**
    * S6: corrects the remaining amount after a stock check; requires `If-Match` (the IngredientStock ETag).
@@ -91,10 +101,10 @@ interface StockOperations {
    */
   @route("/v1/stock-items/{stockItemId}:adjust")
   @operationId("adjustStockItem")
-  adjustStockItem is ReplaceActionOperation<AdjustStockItem, StockItemPath>;
+  adjustStockItem is ReplaceActionWithResultOperation<AdjustStockItem, StockState, StockItemPath>;
 
   /** S7: sets or clears the expiry date; the source becomes `manual`. Requires `If-Match`. */
   @route("/v1/stock-items/{stockItemId}:set-expiry")
   @operationId("setStockItemExpiry")
-  setStockItemExpiry is ReplaceActionOperation<SetStockItemExpiry, StockItemPath>;
+  setStockItemExpiry is ReplaceActionWithResultOperation<SetStockItemExpiry, StockState, StockItemPath>;
 }

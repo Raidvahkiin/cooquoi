@@ -53,8 +53,8 @@ What changes in the commands:
 
 | Id | Title | Status | Depends on | Parallel-safe | Session |
 |---|---|---|---|---|---|
-| [T01](T01-adr-and-rules.md) | ADR 0024 and the four rules | todo | — | yes | |
-| [T02](T02-contract.md) | Contract: client ids, `occurredOn`, `StockState` responses, put-away, new template and errors | todo | — | yes | |
+| [T01](T01-adr-and-rules.md) | ADR 0024 and the four rules | done | — | yes | subagent (sonnet) |
+| [T02](T02-contract.md) | Contract: client ids, `occurredOn`, `StockState` responses, put-away, new template and errors | done | — | yes | subagent (sonnet) |
 | [T03](T03-ids-occurred-on.md) | Backend: client ids, `occurredOn`, empty stock rule in the domain | todo | T02 | no | |
 | [T04](T04-state-responses.md) | Backend: `StockState` on every stock write, `ReplaceActionWithResult` | todo | T03 | no | |
 | [T05](T05-put-away.md) | Backend: batch put-away endpoint | todo | T04 | no | |

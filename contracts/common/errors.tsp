@@ -18,6 +18,7 @@ union CommonErrorCode {
   idempotencyKeyReused: "common.idempotencyKeyReused",
   requestInProgress: "common.requestInProgress",
   requestAlreadyProcessed: "common.requestAlreadyProcessed",
+  alreadyExists: "common.alreadyExists",
   unexpected: "common.unexpected",
 }
 

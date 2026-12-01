@@ -45,11 +45,11 @@ C# changes (T03–T05). Drift stays red until T05; that's expected.
 
 ## Subtasks
 
-- [ ] T02.1 `ReplaceActionWithResultOperation` in `operations.tsp`.
-- [ ] T02.2 Model changes, `StockState`, put-away models.
-- [ ] T02.3 Route changes and the new put-away route.
-- [ ] T02.4 The two error codes and their en, fr and vi messages.
-- [ ] T02.5 Regenerate the OpenAPI file and the client; typecheck the webapp.
+- [x] T02.1 `ReplaceActionWithResultOperation` in `operations.tsp`.
+- [x] T02.2 Model changes, `StockState`, put-away models.
+- [x] T02.3 Route changes and the new put-away route.
+- [x] T02.4 The two error codes and their en, fr and vi messages.
+- [x] T02.5 Regenerate the OpenAPI file and the client; typecheck the webapp.
 
 ## Done when
 
@@ -62,6 +62,10 @@ Then:
 - commit `feat(contracts): offline-ready stock commands (E03.S02.T02)`;
 - stop.
 
-Status: todo
+Status: done
 
 Report:
+- Added `ReplaceActionWithResultOperation`, `StockState`, `PutAway*` models, client ids, `occurredOn`, `stock` on `ConsumeResult`/`MoveResult`, route `putAwayStockItems`; codes `common.alreadyExists`, `foodventory.occurredOnOutOfRange` with en/fr/vi messages (plus `common.alreadyExists` in webapp `to-api-error.ts` KNOWN_CODES, required by typecheck).
+- Regenerated openapi.yaml and client; typecheck lint biome-check knip green (the task's `build` target does not exist for contracts; `compile` green).
+- `drift` cannot run here (no docker for oasdiff); expected red on: createPantry, restock, moveStockItem, consumeIngredient, consumeStockItem, discardStockItem, adjustStockItem, setStockItemExpiry, putAwayStockItems.
+- Not committed (parent commits).

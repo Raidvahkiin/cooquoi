@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AdjustStockItemData, AdjustStockItemErrors, AdjustStockItemResponses, ConsumeIngredientData, ConsumeIngredientErrors, ConsumeIngredientResponses, ConsumeStockItemData, ConsumeStockItemErrors, ConsumeStockItemResponses, CreateIngredientData, CreateIngredientErrors, CreateIngredientResponses, CreatePantryData, CreatePantryErrors, CreatePantryResponses, DefineConversionData, DefineConversionErrors, DefineConversionResponses, DeletePantryData, DeletePantryErrors, DeletePantryResponses, DiscardStockItemData, DiscardStockItemErrors, DiscardStockItemResponses, GetIngredientData, GetIngredientErrors, GetIngredientResponses, GetMeData, GetMeErrors, GetMeResponses, ListPantriesData, ListPantriesErrors, ListPantriesResponses, MoveStockItemData, MoveStockItemErrors, MoveStockItemResponses, RenamePantryData, RenamePantryErrors, RenamePantryResponses, RestockData, RestockErrors, RestockResponses, SearchIngredientsData, SearchIngredientsErrors, SearchIngredientsResponses, SetExpiryKindData, SetExpiryKindErrors, SetExpiryKindResponses, SetPantryStorageData, SetPantryStorageErrors, SetPantryStorageResponses, SetStockItemExpiryData, SetStockItemExpiryErrors, SetStockItemExpiryResponses, SignInData, SignInErrors, SignInResponses } from './types.gen';
+import type { AdjustStockItemData, AdjustStockItemErrors, AdjustStockItemResponses, ConsumeIngredientData, ConsumeIngredientErrors, ConsumeIngredientResponses, ConsumeStockItemData, ConsumeStockItemErrors, ConsumeStockItemResponses, CreateIngredientData, CreateIngredientErrors, CreateIngredientResponses, CreatePantryData, CreatePantryErrors, CreatePantryResponses, DefineConversionData, DefineConversionErrors, DefineConversionResponses, DeletePantryData, DeletePantryErrors, DeletePantryResponses, DiscardStockItemData, DiscardStockItemErrors, DiscardStockItemResponses, GetIngredientData, GetIngredientErrors, GetIngredientResponses, GetMeData, GetMeErrors, GetMeResponses, ListPantriesData, ListPantriesErrors, ListPantriesResponses, MoveStockItemData, MoveStockItemErrors, MoveStockItemResponses, PutAwayStockItemsData, PutAwayStockItemsErrors, PutAwayStockItemsResponses, RenamePantryData, RenamePantryErrors, RenamePantryResponses, RestockData, RestockErrors, RestockResponses, SearchIngredientsData, SearchIngredientsErrors, SearchIngredientsResponses, SetExpiryKindData, SetExpiryKindErrors, SetExpiryKindResponses, SetPantryStorageData, SetPantryStorageErrors, SetPantryStorageResponses, SetStockItemExpiryData, SetStockItemExpiryErrors, SetStockItemExpiryResponses, SignInData, SignInErrors, SignInResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -230,6 +230,21 @@ export const setStockItemExpiry = <ThrowOnError extends boolean = false>(options
 });
 
 /**
+ * Puts several stock items away at once.
+ * Errors: `foodventory.quantityExceedsRemaining` (422), `foodventory.invalidQuantity` (422),
+ * `foodventory.unitNotConvertible` (422; `params.ingredientId`, `params.unit`).
+ */
+export const putAwayStockItems = <ThrowOnError extends boolean = false>(options: Options<PutAwayStockItemsData, ThrowOnError>): RequestResult<PutAwayStockItemsResponses, PutAwayStockItemsErrors, ThrowOnError> => (options.client ?? client).post<PutAwayStockItemsResponses, PutAwayStockItemsErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/stock-items:put-away',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * S3: consumes an ingredient across its stock items; the response lists what was touched and any shortfall.
  * Errors: `foodventory.invalidQuantity` (422), `foodventory.unitNotConvertible` (422; `params.ingredientId`, `params.unit`).
  */
@@ -245,7 +260,8 @@ export const consumeIngredient = <ThrowOnError extends boolean = false>(options:
 
 /**
  * S1: restocks the household with one or more ingredient lines.
- * Errors: `foodventory.ingredientRetired` (422), `foodventory.invalidQuantity` (422).
+ * Errors: `foodventory.ingredientRetired` (422), `foodventory.invalidQuantity` (422),
+ * `foodventory.occurredOnOutOfRange` (422; `params.occurredOn`).
  */
 export const restock = <ThrowOnError extends boolean = false>(options: Options<RestockData, ThrowOnError>): RequestResult<RestockResponses, RestockErrors, ThrowOnError> => (options.client ?? client).post<RestockResponses, RestockErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
