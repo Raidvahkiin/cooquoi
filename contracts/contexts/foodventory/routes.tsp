@@ -144,7 +144,7 @@ interface StockOperations {
 
   /**
    * Q2: lists stock items. `pantryId` is a uuid or the literal `none` (items to put away).
-   * Sort keys: `expiry`, `name`, `added`; default `expiry`.
+   * Sort keys: `expiry` (missing last), `added`; default `expiry`.
    */
   @route("/v1/stock-items")
   @operationId("listStockItems")

@@ -20,7 +20,7 @@
 | # | Use case | Input | Output | Notes |
 |---|---|---|---|---|
 | Q1 | **List pantries** | — | `PantrySummary[]` (id, name, storage, item count) plus the count of items to put away | Small; not paged. |
-| Q2 | **Stock items** | `pantryId` (a Pantry aggregate id, or `none` for "to put away"), `needsExpiry?`, `tags?`, `sort` (`expiry` \| `name` \| `added`), `page` | `Page<StockItemView>` | J2 "what I have"; `pantryId=none` is "what's still to put away"; `needsExpiry=true` lists items with missing expiry (`printed` / `estimated` only). |
+| Q2 | **Stock items** | `pantryId` (a Pantry aggregate id, or `none` for "to put away"), `needsExpiry?`, `tags?`, `sort` (`expiry` \| `added`; names live in Foodpedia's schema), `page` | `Page<StockItemView>` | J2 "what I have"; `pantryId=none` is "what's still to put away"; `needsExpiry=true` lists items with missing expiry (`printed` / `estimated` only). |
 | Q3 | **Stock by ingredient** | `q?`, `tags?`, `pantryId?`, `page` | `Page<IngredientStockView>` (ingredient, base unit, **total**, unnormalized items, earliest expiry, items with missing expiry, low/over state) | Total summed in the base unit, put away or not (FV6, FV12). |
 | Q4 | **Get ingredient stock** | `ingredientId` | Items per pantry (and with none), total, threshold, household conversions, effective expiry kind + override, remembered shelf lives | Detail and editing. |
 | Q5 | **Expiring soon** | `withinDays` (default 3), `includeExpired` (default true), `page` | `Page<StockItemView>` ordered by expiry | J2 "what expires soon"; never `longLife`; missing expiry excluded. |

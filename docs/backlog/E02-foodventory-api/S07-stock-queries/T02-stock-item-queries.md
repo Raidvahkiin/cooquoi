@@ -41,9 +41,9 @@ Q3, Q4, Q6 (T03); the summary (E02.S08)
 
 ## Subtasks
 
-- [ ] T02.1 `StockItemRow` projection and `SortMap`
-- [ ] T02.2 `ListStockItems` endpoint + tests (`pantryId=<id>`, `none` with suggested pantry, `needsExpiry`, sorts, paging, FV2)
-- [ ] T02.3 `ListExpiringStockItems` endpoint + tests (window default 3, expired in/out, longLife excluded, missing expiry excluded; fake `TimeProvider` if the fixture offers one, else dates relative to today)
+- [x] T02.1 `StockItemRow` projection and `SortMap`
+- [x] T02.2 `ListStockItems` endpoint + tests (`pantryId=<id>`, `none` with suggested pantry, `needsExpiry`, sorts, paging, FV2)
+- [x] T02.3 `ListExpiringStockItems` endpoint + tests (window default 3, expired in/out, longLife excluded, missing expiry excluded; fake `TimeProvider` if the fixture offers one, else dates relative to today)
 
 ## Done when
 
@@ -51,6 +51,9 @@ Q3, Q4, Q6 (T03); the summary (E02.S08)
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(foodventory): stock item queries (E02.S07.T02)`), stop.
 
-Status: todo
+Status: done
 
 Report:
+Q2 `GET /v1/stock-items` and Q5 `/v1/stock-items/expiring` added (rows from tables, `StockItemQueries`, one Foodpedia call per page, suggested pantry); `StockItemViews` now has a row overload (aggregate one delegates) and uses the effective expiry kind.
+`name` sort decision: dropped (names are in Foodpedia's schema); contract docs and use-cases Q2 fixed. `q` is accepted and ignored (the shared list contract declares it); `-expiry` puts missing dates first (Postgres).
+Verified: Foodventory tests 126 green (solution 422), build 0 warnings, format clean, drift lists only listStock, getIngredientStock, listLowStock. Platform operation-id test updated.

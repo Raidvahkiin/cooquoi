@@ -264,7 +264,7 @@ model RemoveHouseholdConversion {
   unit: Unit;
 }
 
-/** Typed filters of the stock item list (Q2). Sort keys: `expiry`, `name`, `added`; default `expiry`. */
+/** Typed filters of the stock item list (Q2). Sort keys: `expiry` (missing last), `added`; default `expiry`. */
 model StockItemFilter {
   /** A Pantry aggregate id, or the literal `none` for the items still to put away. */
   @query pantryId?: string;

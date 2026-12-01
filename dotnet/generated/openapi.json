@@ -1849,6 +1849,107 @@
         }
       }
     },
+    "/v1/stock-items": {
+      "get": {
+        "tags": [
+          "Cooquoi.Context.Foodventory.Features.ListStockItems.ListStockItemsEndpoint"
+        ],
+        "summary": "Q2: the caller's household's stock items, by pantry or still to put away; names in the `Accept-Language` locale.",
+        "description": "GET_v1_stock_items",
+        "operationId": "listStockItems",
+        "parameters": [
+          {
+            "name": "pantryId",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "needsExpiry",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedOfStockItemView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/pantries": {
       "get": {
         "tags": [
@@ -1973,6 +2074,112 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock-items/expiring": {
+      "get": {
+        "tags": [
+          "Cooquoi.Context.Foodventory.Features.ListExpiringStockItems.ListExpiringStockItemsEndpoint"
+        ],
+        "summary": "Q5: items expiring within `withinDays` (expired ones too by default), never long-life ones, by expiry then date added.",
+        "description": "GET_v1_stock_items_expiring",
+        "operationId": "listExpiringStockItems",
+        "parameters": [
+          {
+            "name": "withinDays",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "maximum": 60,
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32",
+              "default": 3
+            }
+          },
+          {
+            "name": "includeExpired",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedOfStockItemView"
                 }
               }
             }
@@ -3826,6 +4033,36 @@
         },
         "description": "One page of a list query, with the total count of matching items (contract `Page&lt;T&gt;`)."
       },
+      "PagedOfStockItemView": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockItemView"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "description": "One page of a list query, with the total count of matching items (contract `Page&lt;T&gt;`)."
+      },
       "PantryList": {
         "required": [
           "pantries",
@@ -4433,10 +4670,16 @@
       "name": "Cooquoi.Context.Foodventory.Features.MoveStockItem.MoveStockItemEndpoint"
     },
     {
+      "name": "Cooquoi.Context.Foodventory.Features.ListStockItems.ListStockItemsEndpoint"
+    },
+    {
       "name": "Cooquoi.Context.Foodventory.Features.ListPantries.ListPantriesEndpoint"
     },
     {
       "name": "Cooquoi.Context.Foodventory.Features.CreatePantry.CreatePantryEndpoint"
+    },
+    {
+      "name": "Cooquoi.Context.Foodventory.Features.ListExpiringStockItems.ListExpiringStockItemsEndpoint"
     },
     {
       "name": "Cooquoi.Context.Foodventory.Features.DiscardStockItem.DiscardStockItemEndpoint"

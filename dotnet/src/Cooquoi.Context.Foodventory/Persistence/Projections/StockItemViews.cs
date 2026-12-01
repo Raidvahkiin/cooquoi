@@ -35,27 +35,31 @@ public static class StockItemViews
     /// <paramref name="pantries"/> are the household's, in suggestion order.
     /// </summary>
     internal static StockItemView From(
-        StockItemEntity item, IngredientStockAggregate stock, FoodpediaFacts facts, IReadOnlyList<PantryAggregate> pantries, int stockVersion)
+        StockItemEntity item, IngredientStockAggregate stock, FoodpediaFacts facts, IReadOnlyList<PantryAggregate> pantries, int stockVersion) =>
+        From(StockItemRow.From(item, stock, stockVersion), facts, pantries);
+
+    /// <summary>The one place a <see cref="StockItemView"/> is built: writes (from the aggregate) and reads (from table rows) agree (R2).</summary>
+    internal static StockItemView From(StockItemRow row, FoodpediaFacts facts, IReadOnlyList<PantryAggregate> pantries)
     {
-        var unit = item.Entered.Unit.Code;
+        var unit = row.EnteredUnit.Code;
         return new StockItemView(
-            item.Id.Value,
-            stock.IngredientId,
+            row.Id.Value,
+            row.IngredientId,
             facts.Name,
-            new QuantityView(item.Entered.Amount, unit),
-            new QuantityView(item.Remaining, unit),
-            ContractEnumNames.ToCode(stock.ExpiryKind),
-            item.Expiry is null && stock.ExpiryKind != ExpiryKind.LongLife,
+            new QuantityView(row.EnteredAmount, unit),
+            new QuantityView(row.Remaining, unit),
+            ContractEnumNames.ToCode(row.ExpiryKind),
+            row.ExpiresOn is null && row.ExpiryKind != ExpiryKind.LongLife,
             // shortcut: the unusual-date hint (Q8) is not computed yet, so never set
             ExpiryUnusual: false,
             !facts.Active,
-            item.AddedOn,
-            stockVersion,
-            item.PantryId?.Value,
-            item.Normalized is { } normalized ? new QuantityView(normalized, stock.BaseUnit.Code) : null,
-            item.Expiry is { } expiry ? new ExpiryView(expiry.Date, ContractEnumNames.ToCode(expiry.Source)) : null,
+            row.AddedOn,
+            (int)row.StockVersion,
+            row.PantryId?.Value,
+            row.Normalized is { } normalized ? new QuantityView(normalized, row.BaseUnit.Code) : null,
+            row is { ExpiresOn: { } date, ExpirySource: { } source } ? new ExpiryView(date, ContractEnumNames.ToCode(source)) : null,
             // the household's first Pantry aggregate whose storage is the recommended one
-            item.PantryId is null && facts.RecommendedStorage is { } storage
+            row.PantryId is null && facts.RecommendedStorage is { } storage
                 ? pantries.FirstOrDefault(pantry => pantry.Storage == storage)?.Id.Value
                 : null);
     }
