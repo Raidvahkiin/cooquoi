@@ -2081,6 +2081,193 @@
         }
       }
     },
+    "/v1/stock/low": {
+      "get": {
+        "tags": [
+          "Cooquoi.Context.Foodventory.Features.ListLowStock.ListLowStockEndpoint"
+        ],
+        "summary": "Q6: ingredients whose stored level is low, plus over with `includeOverstock`; the level is the aggregate's, never recomputed here (R2).",
+        "description": "GET_v1_stock_low",
+        "operationId": "listLowStock",
+        "parameters": [
+          {
+            "name": "includeOverstock",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedOfIngredientStockView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock": {
+      "get": {
+        "tags": [
+          "Cooquoi.Context.Foodventory.Features.ListIngredientStocks.ListIngredientStocksEndpoint"
+        ],
+        "summary": "Q3: the caller's household's ingredients with stock, totals and state over the whole IngredientStock aggregate; names in the `Accept-Language` locale.",
+        "description": "GET_v1_stock",
+        "operationId": "listStock",
+        "parameters": [
+          {
+            "name": "pantryId",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedOfIngredientStockView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/stock-items/expiring": {
       "get": {
         "tags": [
@@ -2180,6 +2367,67 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PagedOfStockItemView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stock/{ingredientId}": {
+      "get": {
+        "tags": [
+          "Cooquoi.Context.Foodventory.Features.GetIngredientStock.GetIngredientStockEndpoint"
+        ],
+        "summary": "Q4: the caller's household's stock of one ingredient; `ETag` = version. A literal route such as `/v1/stock/low` wins over `{ingredientId}`.",
+        "description": "GET_v1_stock_ingredientId",
+        "operationId": "getIngredientStock",
+        "parameters": [
+          {
+            "name": "ingredientId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngredientStockDetail"
                 }
               }
             }
@@ -3482,6 +3730,45 @@
           }
         }
       },
+      "HouseholdConversionView": {
+        "required": [
+          "unit",
+          "unitAmount",
+          "baseAmount"
+        ],
+        "type": "object",
+        "properties": {
+          "unit": {
+            "enum": [
+              "g",
+              "kg",
+              "ml",
+              "l",
+              "tsp",
+              "tbsp",
+              "cup",
+              "piece",
+              "pack",
+              "can",
+              "bottle",
+              "slice",
+              "fillet",
+              "clove",
+              "bunch",
+              "pinch"
+            ],
+            "type": "string"
+          },
+          "unitAmount": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "baseAmount": {
+            "type": "number",
+            "format": "decimal"
+          }
+        }
+      },
       "IngredientDetail": {
         "required": [
           "id",
@@ -3592,6 +3879,146 @@
           }
         },
         "description": "Q2: one ingredient in the requested locale; long IngredientDetail.Version is sent back as `If-Match`."
+      },
+      "IngredientStockDetail": {
+        "required": [
+          "items",
+          "total",
+          "conversions",
+          "expiryKind",
+          "rememberedShelfLives",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockItemView"
+            }
+          },
+          "total": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "conversions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HouseholdConversionView"
+            }
+          },
+          "expiryKind": {
+            "enum": [
+              "printed",
+              "estimated",
+              "longLife"
+            ],
+            "type": "string"
+          },
+          "rememberedShelfLives": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RememberedShelfLifeView"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "threshold": {
+            "type": "object",
+            "properties": {
+              "low": {
+                "type": "number",
+                "format": "decimal"
+              },
+              "over": {
+                "type": "number",
+                "format": "decimal"
+              }
+            },
+            "description": "S8: body of `POST /v1/stock/{ingredientId}:set-threshold`; both levels absent clears the threshold (FV10: 422 `foodventory.invalidThreshold`)."
+          },
+          "expiryKindOverride": {
+            "enum": [
+              "printed",
+              "estimated",
+              "longLife"
+            ],
+            "type": "string"
+          }
+        },
+        "description": "Q4: one ingredient's whole IngredientStock aggregate; Version is the ETag."
+      },
+      "IngredientStockView": {
+        "required": [
+          "ingredientId",
+          "ingredientName",
+          "baseUnit",
+          "total",
+          "unnormalized",
+          "missingExpiryCount",
+          "state",
+          "expiryKind",
+          "ingredientRetired"
+        ],
+        "type": "object",
+        "properties": {
+          "ingredientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ingredientName": {
+            "type": "string"
+          },
+          "baseUnit": {
+            "enum": [
+              "g",
+              "ml",
+              "piece"
+            ],
+            "type": "string"
+          },
+          "total": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "unnormalized": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuantityView"
+            }
+          },
+          "missingExpiryCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "state": {
+            "enum": [
+              "noThreshold",
+              "ok",
+              "low",
+              "over"
+            ],
+            "type": "string"
+          },
+          "expiryKind": {
+            "enum": [
+              "printed",
+              "estimated",
+              "longLife"
+            ],
+            "type": "string"
+          },
+          "ingredientRetired": {
+            "type": "boolean"
+          },
+          "earliestExpiry": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "description": "One ingredient with stock, summarised over its whole IngredientStock aggregate (Q3, Q6)."
       },
       "IngredientSummary": {
         "required": [
@@ -4003,6 +4430,36 @@
         },
         "description": "S9: body of `POST /v1/stock/{ingredientId}:override-expiry-kind`; `null` goes back to the Foodpedia kind."
       },
+      "PagedOfIngredientStockView": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IngredientStockView"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "description": "One page of a list query, with the total count of matching items (contract `Page&lt;T&gt;`)."
+      },
       "PagedOfIngredientSummary": {
         "required": [
           "items",
@@ -4261,6 +4718,27 @@
               "pinch"
             ],
             "type": "string"
+          }
+        }
+      },
+      "RememberedShelfLifeView": {
+        "required": [
+          "storage",
+          "days"
+        ],
+        "type": "object",
+        "properties": {
+          "storage": {
+            "enum": [
+              "fridge",
+              "freezer",
+              "room"
+            ],
+            "type": "string"
+          },
+          "days": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -4679,7 +5157,16 @@
       "name": "Cooquoi.Context.Foodventory.Features.CreatePantry.CreatePantryEndpoint"
     },
     {
+      "name": "Cooquoi.Context.Foodventory.Features.ListLowStock.ListLowStockEndpoint"
+    },
+    {
+      "name": "Cooquoi.Context.Foodventory.Features.ListIngredientStocks.ListIngredientStocksEndpoint"
+    },
+    {
       "name": "Cooquoi.Context.Foodventory.Features.ListExpiringStockItems.ListExpiringStockItemsEndpoint"
+    },
+    {
+      "name": "Cooquoi.Context.Foodventory.Features.GetIngredientStock.GetIngredientStockEndpoint"
     },
     {
       "name": "Cooquoi.Context.Foodventory.Features.DiscardStockItem.DiscardStockItemEndpoint"

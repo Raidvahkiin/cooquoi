@@ -61,6 +61,19 @@ public static class StockCalls
             s.StatusCodeShouldBe(status);
         })).ReadAsJsonAsync<Paged<StockItemView>>())!;
 
+    public static async Task<T> GetJsonAsync<T>(this ApiFixture api, string subject, string url, string? locale = null, int status = 200) =>
+        (await (await api.Host.Scenario(s =>
+        {
+            s.AsUser(subject);
+            if (locale is not null)
+            {
+                s.WithRequestHeader("Accept-Language", locale);
+            }
+
+            s.Get.Url(url);
+            s.StatusCodeShouldBe(status);
+        })).ReadAsJsonAsync<T>())!;
+
     public static async Task<string?> GetPantryStorageAsync(this ApiFixture api, string subject, Guid pantry) =>
         (await (await api.Host.Scenario(s =>
         {

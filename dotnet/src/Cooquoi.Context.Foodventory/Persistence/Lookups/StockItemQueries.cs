@@ -1,3 +1,4 @@
+using Cooquoi.Context.Foodventory.Domain.IngredientStocks;
 using Cooquoi.Context.Foodventory.Integration;
 using Cooquoi.Context.Foodventory.Persistence.Projections;
 using Cooquoi.SharedKernel;
@@ -46,6 +47,13 @@ internal static class StockItemQueries
         var paged = await Sorts.Apply(rows, sort, row => row.Id).ToPageAsync(page, cancellationToken);
         var facts = await context.Foodpedia.GetAsync([.. paged.Items.Select(row => row.IngredientId).Distinct()], [], cancellationToken, context.Locale);
         var pantries = await context.Db.Pantries.ListForHouseholdAsync(context.HouseholdId, cancellationToken);
-        return paged.Map(row => StockItemViews.From(row, facts[row.IngredientId], pantries));
+        return paged.Map(row => StockItemViews.From(row, FactsOrRetired(facts, row.IngredientId, row.BaseUnit, row.ExpiryKind), pantries));
     }
+
+    /// <summary>An ingredient Foodpedia no longer knows reads as retired, named by its id, instead of failing the page.</summary>
+    internal static FoodpediaFacts FactsOrRetired(
+        IReadOnlyDictionary<Guid, FoodpediaFacts> facts, Guid ingredientId, Unit baseUnit, ExpiryKind expiryKind) =>
+        facts.TryGetValue(ingredientId, out var known)
+            ? known
+            : new FoodpediaFacts(ingredientId, Active: false, baseUnit, expiryKind, null, null, new Dictionary<Unit, decimal>(), ingredientId.ToString());
 }

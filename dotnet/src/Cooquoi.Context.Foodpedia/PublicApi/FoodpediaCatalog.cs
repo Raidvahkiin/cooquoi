@@ -1,5 +1,6 @@
 using Cooquoi.Context.Foodpedia.Domain.Ingredients;
 using Cooquoi.Context.Foodpedia.Persistence;
+using Cooquoi.Context.Foodpedia.Features.SearchIngredients;
 using Cooquoi.Platform.OpenApi;
 using Cooquoi.SharedKernel;
 using Microsoft.EntityFrameworkCore;
@@ -43,6 +44,20 @@ public sealed class FoodpediaCatalog(FoodpediaDbContext db) : IFoodpediaCatalog
                 .Select(unit => (Unit: unit, Factor: row.Conversions.Normalize(1m, unit, row.BaseUnit)))
                 .Where(pair => pair.Factor is not null)
                 .ToDictionary(pair => pair.Unit, pair => pair.Factor!.Value));
+    }
+
+    public async Task<IReadOnlyList<Guid>> SearchIngredientIdsAsync(string text, Locale locale, int limit, CancellationToken cancellationToken)
+    {
+        var normalized = IngredientSearch.NormalizeText(text);
+        if (normalized is null)
+        {
+            return [];
+        }
+
+        var rows = IngredientSearch.Rows(db, new SearchCriteria(normalized, [], IngredientStatus.Active, locale));
+        var ids = await IngredientSearch.Sorts.Apply(rows, ["-relevance"], row => row.Id)
+            .Select(row => row.Id).Take(limit).ToListAsync(cancellationToken);
+        return [.. ids.Select(id => id.Value)];
     }
 
     private sealed record IngredientRow(

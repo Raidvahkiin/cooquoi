@@ -42,11 +42,11 @@ The summary (E02.S08); Q2/Q5 (T02)
 
 ## Subtasks
 
-- [ ] T03.1 `IngredientStockRows` projection
-- [ ] T03.2 `ListIngredientStocks` (Q3) + tests (total sums put away and not, unnormalized listed not summed, `q` in fr, `pantryId` filter, state)
-- [ ] T03.3 `GetIngredientStock` (Q4) + tests (ETag = version, 404 other household)
-- [ ] T03.4 `ListLowStock` (Q6) + tests (no threshold excluded, `includeOverstock`)
-- [ ] T03.5 Drift `none`, catalogue green
+- [x] T03.1 `IngredientStockRows` projection
+- [x] T03.2 `ListIngredientStocks` (Q3) + tests (total sums put away and not, unnormalized listed not summed, `q` in fr, `pantryId` filter, state)
+- [x] T03.3 `GetIngredientStock` (Q4) + tests (ETag = version, 404 other household)
+- [x] T03.4 `ListLowStock` (Q6) + tests (no threshold excluded, `includeOverstock`)
+- [x] T03.5 Drift `none`, catalogue green
 
 ## Done when
 
@@ -54,6 +54,8 @@ The summary (E02.S08); Q2/Q5 (T02)
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(foodventory): ingredient stock queries (E02.S07.T03)`), stop.
 
-Status: todo
+Status: done
 
-Report:
+Report: Q3 `GET /v1/stock`, Q4 `GET /v1/stock/{ingredientId}` (ETag = version, 404 `common.notFound`) and Q6 `GET /v1/stock/low` on `IngredientStockRows` (SQL sums, stored `level`); `IFoodpediaCatalog.SearchIngredientIdsAsync` (P3, active ingredients only, cap 200) serves `q`; `StockItemQueries.FactsOrRetired` replaces `facts[id]` (unknown ingredient reads as retired).
+Verified: 431 tests green (13 new), drift none, build 0 warnings, format clean.
+Left: Q3 has no `name` sort (SQL cannot sort by Foodpedia names): keys `total`, `expiry` (default `expiry`); a stock with no items is not listed by Q3 but is by Q6; malformed `pantryId` is rejected in the endpoint (binder yields null).

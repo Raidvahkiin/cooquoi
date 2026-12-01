@@ -13,6 +13,10 @@ public sealed class FoodpediaFactsProvider(IFoodpediaCatalog catalog)
     public async Task<FoodpediaFacts> GetOneAsync(Guid ingredientId, Unit unit, Locale locale, CancellationToken cancellationToken) =>
         (await GetAsync([ingredientId], [unit], cancellationToken, locale))[ingredientId];
 
+    /// <summary>P3: ids of the ingredients matching <paramref name="text"/> by name or synonym.</summary>
+    public Task<IReadOnlyList<Guid>> SearchAsync(string text, Locale locale, int limit, CancellationToken cancellationToken) =>
+        catalog.SearchIngredientIdsAsync(text, locale, limit, cancellationToken);
+
     /// <summary>Facts of the known ingredients (unknown ids are left out), with the default factor of each of <paramref name="units"/> that does not convert universally.</summary>
     public async Task<IReadOnlyDictionary<Guid, FoodpediaFacts>> GetAsync(
         IReadOnlyCollection<Guid> ingredientIds, IReadOnlyCollection<Unit> units, CancellationToken cancellationToken, Locale? locale = null)

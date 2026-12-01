@@ -18,4 +18,7 @@ public interface IFoodpediaCatalog
     /// </summary>
     Task<IReadOnlyDictionary<Guid, IReadOnlyDictionary<Unit, decimal>>> GetDefaultFactorsAsync(
         IReadOnlyCollection<Guid> ingredientIds, IReadOnlyCollection<Unit> units, CancellationToken cancellationToken);
+
+    /// <summary>P3: ids of the active ingredients whose name or synonym in any locale matches <paramref name="text"/> (accent-insensitive, typo-tolerant), best first, at most <paramref name="limit"/>.</summary>
+    Task<IReadOnlyList<Guid>> SearchIngredientIdsAsync(string text, Locale locale, int limit, CancellationToken cancellationToken);
 }
