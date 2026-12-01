@@ -2,25 +2,27 @@
 
 ## Goal
 
-The new IngredientStock state is persisted (threshold, household conversions, override, remembered shelf lives, `ingredient_retired`), and `:set-threshold`, `:override-expiry-kind`, `:define-conversion` and `:remove-conversion` work. On an ingredient with no stock data yet, the first write creates the IngredientStock aggregate (Q6).
+The new IngredientStock state is persisted (threshold, level, household conversions, override, remembered shelf lives, `ingredient_retired`), and `:set-threshold`, `:override-expiry-kind`, `:define-conversion` and `:remove-conversion` work and return `StockState`. On an ingredient with no IngredientStock aggregate yet, the first write creates it (Q6).
 
 ## Read only
 
-- `dotnet/AGENTS.md` "Persistence" (mapping table), "Responses and HTTP semantics"
-- `dotnet/src/Cooquoi.Context.Foodventory/Persistence/Configurations/IngredientStockConfiguration.cs` (from E02.S04.T03)
-- `dotnet/src/Cooquoi.Context.Foodpedia/Persistence/Configurations/IngredientConfiguration.cs:41-43` (OwnsOne) and its conversions jsonb converter
-- `dotnet/src/Cooquoi.Context.Foodventory/Features/AdjustStockItem/` (replace action, from E02.S05.T04)
+- `dotnet/AGENTS.md` "Use cases" (R1), "Responses and HTTP semantics", "Persistence" (mapping table), "Domain" (R4)
+- `dotnet/src/Cooquoi.Context.Foodventory/Persistence/Configurations/IngredientStockConfiguration.cs`
+- `dotnet/src/Cooquoi.Context.Foodpedia/Persistence/Configurations/IngredientConfiguration.cs` (OwnsOne, and its conversions jsonb converter)
+- `dotnet/src/Cooquoi.Context.Foodventory/Features/AdjustStockItem/` (`OperationContract.ReplaceActionWithResult`, `StockState` response: the pattern to copy)
+- `dotnet/src/Cooquoi.Context.Foodventory/Features/Restock/RestockEndpoint.cs:50-60` (create-on-the-fly with `IngredientStockAggregate.Create`)
 - `contracts/contexts/foodventory/routes.tsp` (the four routes from T01)
 - Open question Q6 ([epic](../epic.md#open-questions))
 
 ## Reference
 
-- Mapping: threshold `OwnsOne` columns (`threshold_low`, `threshold_over`); household conversions as jsonb (like Foodpedia's conversions); remembered shelf lives as jsonb; `expiry_kind_override` string; `ingredient_retired` bool. Migration `AddIngredientStockSettings`.
-- Endpoints `Features/SetThreshold/`, `OverrideExpiryKind/`, `DefineHouseholdConversion/`, `RemoveHouseholdConversion/`:
-  - `LoadAsync` by `(household, ingredientId)`. When it is absent, create it with facts from `FoodpediaFactsProvider`; a retired ingredient → 422 `foodventory.ingredientRetired`.
+- Mapping: threshold `OwnsOne` columns (`threshold_low`, `threshold_over`); the level as a code column; household conversions as jsonb (like Foodpedia's conversions); remembered shelf lives as jsonb; `expiry_kind_override` code column; `ingredient_retired` bool. Code columns use the shared code-length constant. Regenerate the single `InitialFoodventory` migration (no extra migration files; keep the hand-written unaccent SQL).
+- Endpoints `Features/SetThreshold/`, `OverrideExpiryKind/`, `DefineHouseholdConversion/`, `RemoveHouseholdConversion/`, each copying `AdjustStockItem`:
+  - `Configure` → `OperationContract.ReplaceActionWithResult(chain)`; response `StockState` (`StockState.From(…, StockState.VersionAfterSave(stock))`) + ETag via `IfMatch.SetETagAfterSave`.
+  - `LoadAsync` by `(household, ingredientId)`, returning null when absent. When absent, create it like `RestockEndpoint` does (`IngredientStockId.New()` in the endpoint, facts from `FoodpediaFactsProvider`); a retired ingredient → 422 `foodventory.ingredientRetired`, raised by the domain, not the endpoint.
   - `IfMatch.Require` only when the aggregate already existed (Q6).
-  - 204 + ETag.
-- Restock proposals (E02.S04.T04) now also consult household conversions: check that `RestockEndpoint` passes them, and adjust it if not.
+  - R1: the endpoint does HTTP, If-Match/ETag, loading and the household scope, then one domain call. R4: validators check shape only (enum values, required fields); FV10/FV11 errors come from the domain.
+- Restock proposals and consumption use household conversions: check that `RestockEndpoint` and the consume endpoints pass the aggregate's conversions through (they should already, via the aggregate after T02), and adjust only if not.
 
 ## Skills
 
@@ -32,20 +34,20 @@ sonnet
 
 ## Out of scope
 
-Handlers (T05); queries (E02.S07)
+Handlers (T05); queries (E02.S07); exposing the level in `StockState`
 
 ## Subtasks
 
 - [ ] T04.1 Mapping and regenerated `InitialFoodventory` migration
-- [ ] T04.2 `SetThreshold` endpoint + tests (204, FV10 422, `StockRunningLow` after consume below low, tracked)
+- [ ] T04.2 `SetThreshold` endpoint + tests (200 `StockState` + ETag, FV10 422, created on the fly without If-Match, 428 without If-Match once it exists, `StockRunningLowDomainEvent` after consume below low, tracked)
 - [ ] T04.3 `OverrideExpiryKind` endpoint + tests (printed override on an estimated ingredient: next restock has no proposal)
-- [ ] T04.4 Define/remove conversion endpoints + tests (unnormalized item becomes normalized; remove falls back; `conversion-not-needed` for `kg` on a `g` ingredient; consume in the new unit works)
+- [ ] T04.4 Define/remove conversion endpoints + tests (unnormalized item becomes normalized; remove falls back; `conversionNotNeeded` for `kg` on a `g` ingredient; consume in the new unit works)
 - [ ] T04.5 FV15 end to end: put away with a typed date into the fridge, next restock + put-away proposes the remembered days
 - [ ] T04.6 Drift `none`, catalogue green
 
 ## Done when
 
-`dotnet test --solution dotnet/Cooquoi.slnx -v q --no-progress && pnpm nx run @cooquoi/contracts:drift 2>&1 | tail -3` passes and prints `drift: none`.
+`dotnet test --solution dotnet/Cooquoi.slnx -v q --no-progress && pnpm nx run @cooquoi/contracts:drift 2>&1 | tail -3` passes and prints `drift: none`; `dotnet build dotnet/Cooquoi.slnx -v q` has 0 warnings.
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(foodventory): thresholds, override and household conversions endpoints (E02.S06.T04)`), stop.
 

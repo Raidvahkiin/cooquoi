@@ -3,22 +3,23 @@
 ## Goal
 
 The Foodventory context consumes the Foodpedia integration events from E02.S01.T04:
-- `ConversionDefinedEvent` re-normalizes every household's IngredientStock for that ingredient (FV6).
+- `ConversionDefinedEvent` re-normalizes every household's IngredientStock aggregate for that ingredient (FV6).
 - `IngredientExpiryKindChangedEvent` updates the copied kind (dates untouched).
 - `IngredientRetiredEvent` flags the items (FV3).
 
 ## Read only
 
 - [Foodventory use cases](../../../contexts/foodventory/use-cases.md) "Events consumed"
-- `dotnet/AGENTS.md` "Hard rules" (handler naming), "Audit and actors"
-- `dotnet/src/Cooquoi.Context.Foodpedia/PublicApi/Events/` (from E02.S01.T04)
-- `dotnet/src/Cooquoi.Context.Foodventory/Integration/HouseholdCreatedHandler.cs` (from E02.S02.T04)
+- `dotnet/AGENTS.md` "Hard rules" (handler naming), "Domain" (R2, R3), "Audit and actors"
+- `dotnet/src/Cooquoi.Context.Foodpedia/PublicApi/Events/`
+- `dotnet/src/Cooquoi.Context.Foodventory/Integration/HouseholdCreatedHandler.cs`
 - `dotnet/tests/Cooquoi.Context.Foodventory.Tests/Integration/HouseholdCreatedHandlerTests.cs` (tracked-session test)
 - Open question Q9 ([epic](../epic.md#open-questions))
 
 ## Reference
 
-- One `…Handler` per event in `Integration/`, copying `HouseholdCreatedHandler`. Load every IngredientStock with that `ingredient_id` (all households; a system actor), then call `ApplyFoodpediaConversions` / `ChangeFoodpediaExpiryKind` / `MarkIngredientRetired` with fresh facts from `FoodpediaFactsProvider`. Wolverine saves once.
+- One `…Handler` per event in `Integration/`, copying `HouseholdCreatedHandler`. Load every IngredientStock aggregate with that `ingredient_id` (all households; a system actor) and fresh facts from `FoodpediaFactsProvider`, then make one domain call per aggregate: `ApplyFoodpediaConversions` / `ChangeFoodpediaExpiryKind` / `MarkIngredientRetired`. Wolverine saves once.
+- R3: the handler only maps the event's fields to that one domain call; no business logic, no branching on state. R2: re-normalization and level changes happen inside the aggregate.
 - Idempotent by state: applying the same facts twice changes nothing and raises nothing.
 - No handlers for `BaseUnitChanged`, `ConversionRemoved` or `IngredientRestored` (Q9: the Foodpedia events do not exist yet).
 
@@ -43,7 +44,7 @@ sonnet
 
 ## Done when
 
-`dotnet test --solution dotnet/Cooquoi.slnx -v q --no-progress` is green.
+`dotnet test --solution dotnet/Cooquoi.slnx -v q --no-progress` is green and `dotnet build dotnet/Cooquoi.slnx -v q` has 0 warnings.
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(foodventory): react to Foodpedia ingredient changes (E02.S06.T05)`), stop.
 
