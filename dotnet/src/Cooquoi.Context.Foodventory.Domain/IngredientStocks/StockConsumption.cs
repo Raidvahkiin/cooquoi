@@ -15,10 +15,10 @@ internal static class StockConsumption
     }
 
     /// <summary>FV4, FV9: <paramref name="amount"/> in the entered unit of <paramref name="item"/>, to 3 decimals; rejected when it has no path or rounds to 0.</summary>
-    internal static decimal ToEnteredUnit(Guid ingredientId, StockItemEntity item, Quantity amount, FoodpediaFacts facts)
+    internal static decimal ToEnteredUnit(Guid ingredientId, StockItemEntity item, Quantity amount, FoodpediaFacts facts, HouseholdConversionTable household)
     {
         var rounded = decimal.Round(
-            StockNormalizer.Convert(amount, item.Entered.Unit, facts)
+            StockNormalizer.Convert(amount, item.Entered.Unit, facts, household)
                 ?? throw IngredientStockError.UnitNotConvertible.ToException(("ingredientId", ingredientId), ("unit", amount.Unit.Code)),
             3);
         Ensure.That(rounded > 0, IngredientStockError.InvalidQuantity, ("amount", amount.Amount), ("unit", amount.Unit.Code));
@@ -26,9 +26,9 @@ internal static class StockConsumption
     }
 
     /// <summary>The plan, or <c>null</c> when the unit has no conversion path and an item not held in it as entered is reached before the request is met.</summary>
-    internal static Plan? Prepare(IEnumerable<StockItemEntity> candidates, Quantity request, FoodpediaFacts facts)
+    internal static Plan? Prepare(IEnumerable<StockItemEntity> candidates, Quantity request, FoodpediaFacts facts, HouseholdConversionTable household)
     {
-        var requestBase = StockNormalizer.Normalize(request.Amount, request.Unit, facts);
+        var requestBase = StockNormalizer.Normalize(request.Amount, request.Unit, facts, household);
         var ordered = candidates.OrderBy(item => item.Expiry?.Date ?? DateOnly.MaxValue).ThenBy(item => item.AddedOn).ToList();
         var left = request.Amount;
         var steps = new List<Step>();

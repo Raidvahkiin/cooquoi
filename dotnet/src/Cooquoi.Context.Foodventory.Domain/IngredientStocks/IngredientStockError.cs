@@ -21,4 +21,13 @@ public static class IngredientStockError
 
     public static readonly DomainError QuantityExceedsRemaining = new(
         "foodventory.quantityExceedsRemaining", ErrorKind.BusinessRule, "{amount} {unit} is more than the {remaining} {unit} remaining.");
+
+    public static readonly DomainError InvalidThreshold = new(
+        "foodventory.invalidThreshold", ErrorKind.BusinessRule, "Low '{low}' and over '{over}' must be 0 or more, with over above low.");
+
+    public static readonly DomainError InvalidConversionAmount = new(
+        "foodventory.invalidConversionAmount", ErrorKind.BusinessRule, "Both amounts of the conversion of '{unit}' must be more than 0.");
+
+    public static readonly DomainError ConversionNotNeeded = new(
+        "foodventory.conversionNotNeeded", ErrorKind.BusinessRule, "'{unit}' converts to '{baseUnit}' universally and needs no conversion.");
 }

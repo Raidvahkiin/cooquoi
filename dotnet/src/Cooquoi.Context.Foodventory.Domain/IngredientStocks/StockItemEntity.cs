@@ -56,5 +56,7 @@ public sealed class StockItemEntity : Entity<StockItemId>
         Normalized = normalized;
     }
 
+    internal void Renormalize(decimal? normalized) => Normalized = normalized;
+
     internal void SetExpiry(Expiry? expiry) => Expiry = expiry;
 }

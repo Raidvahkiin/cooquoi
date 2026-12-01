@@ -17,6 +17,14 @@ public sealed class IngredientStockAggregate : AggregateRoot<IngredientStockId>
     public Unit BaseUnit { get; private set; } = null!;
     public ExpiryKind ExpiryKind { get; private set; }
 
+    /// <summary>The household's own ratios, applied before Foodpedia defaults (FV6, FV11).</summary>
+    public HouseholdConversionTable Conversions { get; private set; } = HouseholdConversionTable.Empty;
+
+    public Threshold? Threshold { get; private set; }
+
+    /// <summary>The total against the threshold, re-evaluated after every change of either (FV12).</summary>
+    public StockLevel Level { get; private set; }
+
     /// <summary>Items currently held (remaining &gt; 0).</summary>
     public IReadOnlyList<StockItemEntity> Items => _items;
 
@@ -50,7 +58,7 @@ public sealed class IngredientStockAggregate : AggregateRoot<IngredientStockId>
                 line.Id,
                 pantryId: null,
                 line.Quantity,
-                StockNormalizer.Normalize(line.Quantity.Amount, line.Quantity.Unit, facts),
+                StockNormalizer.Normalize(line.Quantity.Amount, line.Quantity.Unit, facts, Conversions),
                 line.Expiry is { } date
                     ? new Expiry(date, ExpirySource.Manual)
                     : ExpiryProposer.Propose(current: null, ExpiryKind, storage: null, occurredOn, facts),
@@ -59,6 +67,7 @@ public sealed class IngredientStockAggregate : AggregateRoot<IngredientStockId>
             .ToList();
         _items.AddRange(items);
         Raise(new ItemsRestockedDomainEvent(Id, [.. items.Select(item => item.Id)]));
+        AfterTotalChanged();
         return items;
     }
 
@@ -70,7 +79,7 @@ public sealed class IngredientStockAggregate : AggregateRoot<IngredientStockId>
         StockItemId itemId, PantryTarget target, Quantity? amount, DateOnly? expiry, FoodpediaFacts facts, StockItemId splitId)
     {
         var item = Find(itemId);
-        var moved = amount is null ? item.Remaining : StockConsumption.ToEnteredUnit(IngredientId, item, amount, facts);
+        var moved = amount is null ? item.Remaining : StockConsumption.ToEnteredUnit(IngredientId, item, amount, facts, Conversions);
         // FV9
         Ensure.That(
             moved <= item.Remaining,
@@ -103,11 +112,11 @@ public sealed class IngredientStockAggregate : AggregateRoot<IngredientStockId>
             splitId,
             target.PantryId,
             new Quantity(moved, unit),
-            StockNormalizer.Normalize(moved, unit, facts),
+            StockNormalizer.Normalize(moved, unit, facts, Conversions),
             newExpiry,
             item.AddedOn,
             item.Source);
-        item.Reduce(moved, StockNormalizer.Normalize(item.Remaining - moved, unit, facts));
+        item.Reduce(moved, StockNormalizer.Normalize(item.Remaining - moved, unit, facts, Conversions));
         _items.Add(split);
         Raise(new StockItemMovedDomainEvent(Id, item.Id, from, target.PantryId, moved, unit, split.Id));
     }
@@ -134,6 +143,7 @@ public sealed class IngredientStockAggregate : AggregateRoot<IngredientStockId>
         var item = Find(itemId);
         _items.Remove(item);
         Raise(new StockItemDiscardedDomainEvent(Id, item.Id, reason, item.Remaining, item.Entered.Unit));
+        AfterTotalChanged();
     }
 
     /// <summary>Corrects what remains, in the entered unit (FV4, FV5): 0 depletes the item, more than entered is allowed.</summary>
@@ -155,10 +165,11 @@ public sealed class IngredientStockAggregate : AggregateRoot<IngredientStockId>
         }
         else
         {
-            item.Adjust(remaining, StockNormalizer.Normalize(remaining, unit, facts));
+            item.Adjust(remaining, StockNormalizer.Normalize(remaining, unit, facts, Conversions));
         }
 
         Raise(new StockItemAdjustedDomainEvent(Id, item.Id, remaining, unit));
+        AfterTotalChanged();
     }
 
     /// <summary>FV8: a typed date is manual and may be in the past; none clears the expiry.</summary>
@@ -175,6 +186,89 @@ public sealed class IngredientStockAggregate : AggregateRoot<IngredientStockId>
         Raise(new StockItemExpiryChangedDomainEvent(Id, item.Id, expiry));
     }
 
+    /// <summary>FV10: sets the threshold; none (or no level at all) clears it.</summary>
+    public void SetThreshold(Threshold? threshold)
+    {
+        threshold = threshold is { Low: null, Over: null } ? null : threshold;
+        if (threshold == Threshold)
+        {
+            return;
+        }
+
+        Threshold = threshold;
+        Raise(new StockThresholdSetDomainEvent(Id, threshold?.Low, threshold?.Over));
+        AfterTotalChanged();
+    }
+
+    /// <summary>
+    /// FV11: defines or replaces the household conversion of its unit, then re-normalizes every item (FV6).
+    /// <paramref name="facts"/> carries the Foodpedia defaults of every unit the items were entered in.
+    /// </summary>
+    public void DefineConversion(HouseholdConversion conversion, FoodpediaFacts facts)
+    {
+        var table = Conversions.Define(conversion, BaseUnit);
+        if (Conversions.Items.Contains(conversion))
+        {
+            return;
+        }
+
+        Conversions = table;
+        Renormalize(facts);
+        Raise(new HouseholdConversionDefinedDomainEvent(Id, conversion.Unit, conversion.UnitAmount, conversion.BaseAmount));
+        AfterTotalChanged();
+    }
+
+    /// <summary>Removes the household conversion of <paramref name="unit"/>, if any, and re-normalizes (FV6): Foodpedia defaults apply again.</summary>
+    public void RemoveConversion(Unit unit, FoodpediaFacts facts)
+    {
+        if (Conversions.Items.All(item => item.Unit != unit))
+        {
+            return;
+        }
+
+        Conversions = Conversions.Remove(unit);
+        Renormalize(facts);
+        Raise(new HouseholdConversionRemovedDomainEvent(Id, unit));
+        AfterTotalChanged();
+    }
+
+    /// <summary>FV6: re-normalizes after a Foodpedia conversion change, with defaults for every unit the items were entered in.</summary>
+    public void ApplyFoodpediaConversions(FoodpediaFacts facts)
+    {
+        Renormalize(facts);
+        AfterTotalChanged();
+    }
+
+    /// <summary>FV6: recomputed from what remains in the entered unit, so it is exact.</summary>
+    private void Renormalize(FoodpediaFacts facts)
+    {
+        foreach (var item in _items)
+        {
+            item.Renormalize(StockNormalizer.Normalize(item.Remaining, item.Entered.Unit, facts, Conversions));
+        }
+    }
+
+    /// <summary>FV12: re-evaluates the level; raises only when it changes, so a no-op raises nothing.</summary>
+    private void AfterTotalChanged()
+    {
+        var was = Level;
+        Level = Threshold?.LevelOf(Total) ?? StockLevel.NoThreshold;
+        if (Level == was)
+        {
+            return;
+        }
+
+        if (was == StockLevel.Low || Level == StockLevel.Low)
+        {
+            Raise(new StockRunningLowDomainEvent(Id, IngredientId, Level, Total));
+        }
+
+        if (was == StockLevel.Over || Level == StockLevel.Over)
+        {
+            Raise(new StockOverstockedDomainEvent(Id, IngredientId, Level, Total));
+        }
+    }
+
     /// <summary>R1: a client-supplied id already held by this stock (or repeated) is 409; other stocks' ids are caught by the primary key.</summary>
     private void EnsureIdsFree(IReadOnlyList<StockItemId> ids)
     {
@@ -187,7 +281,7 @@ public sealed class IngredientStockAggregate : AggregateRoot<IngredientStockId>
 
     private ConsumptionResult ConsumeFrom(IEnumerable<StockItemEntity> candidates, Quantity amount, FoodpediaFacts facts)
     {
-        var plan = StockConsumption.Prepare(candidates, amount, facts)
+        var plan = StockConsumption.Prepare(candidates, amount, facts, Conversions)
             ?? throw IngredientStockError.UnitNotConvertible.ToException(("ingredientId", IngredientId), ("unit", amount.Unit.Code));
 
         foreach (var (step, index) in plan.Steps.Select((step, index) => (step, index)))
@@ -200,13 +294,14 @@ public sealed class IngredientStockAggregate : AggregateRoot<IngredientStockId>
             }
             else
             {
-                item.Reduce(step.Taken, StockNormalizer.Normalize(item.Remaining - step.Taken, item.Entered.Unit, facts));
+                item.Reduce(step.Taken, StockNormalizer.Normalize(item.Remaining - step.Taken, item.Entered.Unit, facts, Conversions));
             }
 
             var shortfall = index == plan.Steps.Count - 1 ? plan.Shortfall : null;
             Raise(new StockItemConsumedDomainEvent(Id, item.Id, step.Taken, item.Entered.Unit, shortfall));
         }
 
+        AfterTotalChanged();
         return plan.ToResult();
     }
 

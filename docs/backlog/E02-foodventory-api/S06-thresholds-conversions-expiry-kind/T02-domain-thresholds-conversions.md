@@ -40,11 +40,11 @@ Override and FV15 (T03); persistence and endpoints (T04); handlers (T05); exposi
 
 ## Subtasks
 
-- [ ] T02.1 `Threshold` + tests `FV10_…`
-- [ ] T02.2 Level evaluation + tests `FV12_…` (restock crosses over, consume crosses low, raised once, items with no pantry count, unnormalized ignored)
-- [ ] T02.3 `HouseholdConversionTable` + tests `FV11_…`
-- [ ] T02.4 Define/remove conversion with re-normalization + tests `FV6_…` (household before Foodpedia, removal falls back, unnormalized becomes normalized)
-- [ ] T02.5 `ApplyFoodpediaConversions` + test (same facts twice: nothing raised)
+- [x] T02.1 `Threshold` + tests `FV10_…`
+- [x] T02.2 Level evaluation + tests `FV12_…` (restock crosses over, consume crosses low, raised once, items with no pantry count, unnormalized ignored)
+- [x] T02.3 `HouseholdConversionTable` + tests `FV11_…`
+- [x] T02.4 Define/remove conversion with re-normalization + tests `FV6_…` (household before Foodpedia, removal falls back, unnormalized becomes normalized)
+- [x] T02.5 `ApplyFoodpediaConversions` + test (same facts twice: nothing raised)
 
 ## Done when
 
@@ -52,6 +52,10 @@ Override and FV15 (T03); persistence and endpoints (T04); handlers (T05); exposi
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit only your files (`git commit -m … -- <paths>`; T01 runs at the same time in this checkout) as `feat(foodventory): thresholds and household conversions in the domain (E02.S06.T02)`, stop.
 
-Status: todo
+Status: done
 
 Report:
+- Added `Threshold`, `StockLevel`, `HouseholdConversion(Table)`, 5 events (incl. `StockThresholdSetDomainEvent`), 3 errors; IngredientStock aggregate gains `SetThreshold`, `DefineConversion`, `RemoveConversion`, `ApplyFoodpediaConversions`, private `AfterTotalChanged` (low→over raises both events; level carried is the new one).
+- `StockNormalizer`/`StockConsumption` take the `HouseholdConversionTable` (step 2). Re-normalizing callers must pass `FoodpediaFacts.DefaultFactors` for every entered unit of the stock (T04/T05).
+- Verified: domain tests 99/99, solution build 0 warnings, `dotnet format` clean; mutations of FV10, FV12 and step-2 order turn tests red.
+- Left: `IngredientStockAggregate.cs` is now 314 lines (convention ≤ 200, was 219 already); `HouseholdConversionTable.Restore` unused until T04 mapping. Removing an absent conversion is a no-op, not 404.
