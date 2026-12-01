@@ -29,9 +29,13 @@ Prepare the backend for an offline-capable mobile app without deciding its UI st
 | Id | Title | Status | Depends on |
 |---|---|---|---|
 | [E03.S01](S01-domain-assemblies/story.md) | Domain-only assemblies per context | done | E02.S05 |
-| E03.S02 | Offline-ready contract: client-generated ids, `occurredOn`, batch put-away, writes return state, stock snapshot with ETag | todo (to plan) | E03.S01 |
+| [E03.S02](S02-offline-commands/story.md) | Command conventions for offline replay: ADR 0024, rules R1–R4, client ids, `occurredOn`, `StockState` responses, batch put-away | todo | E03.S01 |
+| E03.S03 | Hydrate: H1 household snapshot (ETag = `stateHash`), H2 ingredient catalogue, decimals as strings in the contract | todo (to plan) | E02.S08 |
+| E03.S04 | Phone application layer: snapshot rehydration (D3), portable integration events, dispatcher, in-memory store, `cq_*` entry points, native proof on Android | todo (to plan, with mobile work) | E03.S03 |
 
-E02.S06 depends on E03.S01: S06 grows the IngredientStock aggregate, and moving files under a story in progress causes conflicts.
+E02.S06 depends on E03.S01 and E03.S02:
+- S01: S06 grows the IngredientStock aggregate, and moving files under a story in progress causes conflicts.
+- S02: S06's new commands should follow the command conventions and rules R1–R4 from the start.
 
 ## Open questions
 
