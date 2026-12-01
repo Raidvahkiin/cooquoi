@@ -37,10 +37,10 @@ sonnet
 
 ## Subtasks
 
-- [ ] T05.1 `FoodpediaConversionDefinedHandler` + test (curator defines `piece` on onion: an unnormalized `piece` item gets normalized)
-- [ ] T05.2 `FoodpediaExpiryKindChangedHandler` + test (estimated → printed: proposed date kept, `expiryMissing` logic follows)
-- [ ] T05.3 `FoodpediaIngredientRetiredHandler` + test (flag set; restock now 422)
-- [ ] T05.4 Redelivery of each event changes nothing
+- [x] T05.1 `FoodpediaConversionDefinedHandler` + test (curator defines `piece` on onion: an unnormalized `piece` item gets normalized)
+- [x] T05.2 `FoodpediaExpiryKindChangedHandler` + test (estimated → printed: proposed date kept, `expiryMissing` logic follows)
+- [x] T05.3 `FoodpediaIngredientRetiredHandler` + test (flag set; restock now 422)
+- [x] T05.4 Redelivery of each event changes nothing
 
 ## Done when
 
@@ -48,6 +48,9 @@ sonnet
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(foodventory): react to Foodpedia ingredient changes (E02.S06.T05)`), stop.
 
-Status: todo
+Status: done
 
 Report:
+Added three `Integration/Foodpedia…Handler`s (conversion defined, expiry kind changed, ingredient retired): each loads the IngredientStock aggregates of the ingredient (all households) and makes one domain call per aggregate; the conversion one reads facts once via `FoodpediaFactsProvider.GetAsync` for all entered units.
+Conversion handler needs `[Transactional(typeof(FoodventoryDbContext))]`: the facts provider also reaches the Foodpedia DbContext, so Wolverine cannot pick one and the host failed to start.
+Tests (`FoodpediaIngredientHandlersTests`, fresh Foodpedia ingredient per test): normalizes `pack` items, kind copied, flag set and restock 422; redelivery leaves the version unchanged. Solution 403 tests green, build 0 warnings, format clean.
