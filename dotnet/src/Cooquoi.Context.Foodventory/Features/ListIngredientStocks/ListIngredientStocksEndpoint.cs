@@ -6,7 +6,6 @@ using Cooquoi.Platform.OpenApi;
 using Cooquoi.SharedKernel;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
-using Raidvahkiin.Ddd;
 using Raidvahkiin.Ddd.EntityFrameworkCore.Paging;
 using Wolverine.Attributes;
 using Wolverine.Http;
@@ -36,15 +35,9 @@ public static class ListIngredientStocksEndpoint
         var householdId = await household.GetIdAsync(cancellationToken);
         var locale = Locale.FromTagOrDefault(request.Headers.AcceptLanguage.FirstOrDefault());
         var stocks = IngredientStockRows.Scope(db, householdId).Where(stock => stock.Items.Any());
-        // the binder turns a malformed uuid into null: reject it instead of listing everything
-        if (query.PantryId is null && request.Query.ContainsKey("pantryId"))
-        {
-            throw CommonError.Validation.ToException(("pantryId", "must be a uuid"));
-        }
-
         if (query.PantryId is { } pantry)
         {
-            var pantryId = new PantryId(pantry);
+            var pantryId = new PantryId(Guid.Parse(pantry));
             stocks = stocks.Where(stock => stock.Items.Any(item => item.PantryId == pantryId));
         }
 

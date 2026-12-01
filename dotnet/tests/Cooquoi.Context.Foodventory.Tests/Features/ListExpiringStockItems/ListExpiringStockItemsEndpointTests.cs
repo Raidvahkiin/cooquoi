@@ -73,4 +73,15 @@ public sealed class ListExpiringStockItemsEndpointTests(ApiFixture api)
         (await api.GetItemsAsync(owner, "/v1/stock-items/expiring")).Items.Select(i => i.Id).ShouldBe([item.Id]);
         (await api.GetItemsAsync(stranger, "/v1/stock-items/expiring")).TotalCount.ShouldBe(0);
     }
+
+    [Fact]
+    public async Task Without_a_token_the_request_is_unauthorized()
+    {
+        await api.Host.Scenario(s =>
+        {
+            s.Get.Url("/v1/stock-items/expiring");
+            s.RemoveRequestHeader("Authorization");
+            s.StatusCodeShouldBe(401);
+        });
+    }
 }

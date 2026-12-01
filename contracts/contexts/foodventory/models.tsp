@@ -284,8 +284,8 @@ model ExpiringFilter {
 
 /** Typed filters of the stock list (Q3). `q` is at most 100 characters. */
 model IngredientStockFilter {
-  /** Lists the ingredients with an item in this Pantry aggregate; totals and states stay the whole IngredientStock aggregate's. */
-  @query pantryId?: Id;
+  /** Lists the ingredients with an item in this Pantry aggregate; totals and states stay the whole IngredientStock aggregate's. A uuid; a string so the backend can reject a malformed one itself. */
+  @query pantryId?: string;
 }
 
 /** Typed filters of the low stock list (Q6). */
@@ -343,7 +343,10 @@ model IngredientStockDetail {
   total: decimal;
   threshold?: SetThreshold;
   conversions: HouseholdConversionView[];
+  /** Effective kind. */
   expiryKind: ExpiryKind;
+
+  /** The household's override; absent when it follows Foodpedia. */
   expiryKindOverride?: ExpiryKind;
   rememberedShelfLives: RememberedShelfLife[];
   version: int32;

@@ -351,7 +351,13 @@ export type FoodventoryIngredientStockDetail = {
     total: number;
     threshold?: FoodventorySetThreshold;
     conversions: Array<FoodventoryHouseholdConversionView>;
+    /**
+     * Effective kind.
+     */
     expiryKind: FoodventoryExpiryKind;
+    /**
+     * The household's override; absent when it follows Foodpedia.
+     */
     expiryKindOverride?: FoodventoryExpiryKind;
     rememberedShelfLives: Array<FoodventoryRememberedShelfLife>;
     version: number;
@@ -641,9 +647,9 @@ export type FoodventoryExpiringFilterIncludeExpired = boolean;
 export type FoodventoryExpiringFilterWithinDays = number;
 
 /**
- * Lists the ingredients with an item in this Pantry aggregate; totals and states stay the whole IngredientStock aggregate's.
+ * Lists the ingredients with an item in this Pantry aggregate; totals and states stay the whole IngredientStock aggregate's. A uuid; a string so the backend can reject a malformed one itself.
  */
-export type FoodventoryIngredientStockFilter = CommonId;
+export type FoodventoryIngredientStockFilter = string;
 
 /**
  * Also lists the ingredients over their upper threshold; default false.
@@ -1223,9 +1229,9 @@ export type ListStockData = {
     path?: never;
     query?: {
         /**
-         * Lists the ingredients with an item in this Pantry aggregate; totals and states stay the whole IngredientStock aggregate's.
+         * Lists the ingredients with an item in this Pantry aggregate; totals and states stay the whole IngredientStock aggregate's. A uuid; a string so the backend can reject a malformed one itself.
          */
-        pantryId?: CommonId;
+        pantryId?: string;
         /**
          * Free-text search.
          */

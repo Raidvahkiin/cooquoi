@@ -54,7 +54,7 @@ public sealed class FoodpediaCatalog(FoodpediaDbContext db) : IFoodpediaCatalog
             return [];
         }
 
-        var rows = IngredientSearch.Rows(db, new SearchCriteria(normalized, [], IngredientStatus.Active, locale));
+        var rows = IngredientSearch.Rows(db, new SearchCriteria(normalized, [], null, locale));
         var ids = await IngredientSearch.Sorts.Apply(rows, ["-relevance"], row => row.Id)
             .Select(row => row.Id).Take(limit).ToListAsync(cancellationToken);
         return [.. ids.Select(id => id.Value)];

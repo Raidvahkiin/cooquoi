@@ -2188,8 +2188,7 @@
             "in": "query",
             "explode": false,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           },
           {

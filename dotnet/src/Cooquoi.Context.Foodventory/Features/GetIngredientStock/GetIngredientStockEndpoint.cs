@@ -84,7 +84,7 @@ public static class GetIngredientStockEndpoint
             [.. rows.Select(row => StockItemViews.From(row, known, pantries))],
             stock.Total,
             [.. stock.Conversions.Items.Select(item => new HouseholdConversionView(item.Unit.Code, item.UnitAmount, item.BaseAmount))],
-            ContractEnumNames.ToCode(stock.ExpiryKind),
+            ContractEnumNames.ToCode(stock.ExpiryKindOverride ?? stock.ExpiryKind),
             [.. stock.RememberedShelfLives.Items.Select(item => new RememberedShelfLifeView(ContractEnumNames.ToCode(item.Storage), item.Days))],
             (int)stock.Version,
             stock is { ThresholdLow: null, ThresholdOver: null } ? null : new SetThreshold.SetThreshold(stock.ThresholdLow, stock.ThresholdOver),

@@ -29,7 +29,7 @@ internal static class IngredientSearch
 
     public static IQueryable<IngredientRow> Rows(FoodpediaDbContext db, SearchCriteria criteria)
     {
-        var ingredients = db.Ingredients.Where(ingredient => ingredient.Status == criteria.Status);
+        var ingredients = db.Ingredients.Where(ingredient => criteria.Status == null || ingredient.Status == criteria.Status);
         foreach (var tag in criteria.Tags)
         {
             ingredients = ingredients.Where(ingredient => ingredient.Tags.Contains(tag));
@@ -62,4 +62,4 @@ internal static class IngredientSearch
     }
 }
 
-internal sealed record SearchCriteria(string? Text, IReadOnlyList<TagCode> Tags, IngredientStatus Status, Locale Locale);
+internal sealed record SearchCriteria(string? Text, IReadOnlyList<TagCode> Tags, IngredientStatus? Status, Locale Locale);

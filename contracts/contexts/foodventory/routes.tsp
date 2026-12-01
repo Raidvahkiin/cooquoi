@@ -144,7 +144,7 @@ interface StockOperations {
 
   /**
    * Q2: lists stock items. `pantryId` is a uuid or the literal `none` (items to put away).
-   * Sort keys: `expiry` (missing last), `added`; default `expiry`.
+   * `q` is ignored (names live in Foodpedia). Sort keys: `expiry` (missing last), `added`; default `expiry`.
    */
   @route("/v1/stock-items")
   @operationId("listStockItems")
@@ -152,6 +152,7 @@ interface StockOperations {
 
   /**
    * Q5: stock items expiring within `withinDays` (default 3, 0 to 60), expired ones included by default.
+   * `q` is ignored. Sort keys: `expiry` (missing last), `added`; default `expiry` then `added`.
    * Backend: `/v1/stock-items/expiring` must not match a stock item id route.
    */
   @route("/v1/stock-items/expiring")
@@ -159,7 +160,8 @@ interface StockOperations {
   listExpiringStockItems is ListOperation<ExpiringFilter, StockItemView>;
 
   /**
-   * Q3: lists the ingredients with stock; `q` is at most 100 characters.
+   * Q3: lists the ingredients with stock; `q` is at most 100 characters and matches at most the 200 best-ranked ingredients.
+   * Sort keys: `total`, `expiry` (earliest, missing last); default `expiry`.
    * `pantryId` selects the ingredients with an item in that Pantry aggregate; `total` and `state` stay the whole IngredientStock aggregate's.
    */
   @route("/v1/stock")
@@ -174,7 +176,10 @@ interface StockOperations {
   @operationId("getIngredientStock")
   getIngredientStock is ReadOperation<IngredientStockDetail, IngredientStockPath>;
 
-  /** Q6: ingredients under their lower threshold, plus those over the upper one with `includeOverstock`. */
+  /**
+   * Q6: ingredients under their lower threshold, plus those over the upper one with `includeOverstock`.
+   * `q` is ignored. Sort keys: `total`, `expiry`; default `total`.
+   */
   @route("/v1/stock/low")
   @operationId("listLowStock")
   listLowStock is ListOperation<LowStockFilter, IngredientStockView>;

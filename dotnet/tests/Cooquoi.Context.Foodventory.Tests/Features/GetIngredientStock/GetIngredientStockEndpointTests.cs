@@ -33,6 +33,7 @@ public sealed class GetIngredientStockEndpointTests(ApiFixture api)
         detail.Threshold.ShouldNotBeNull().Low.ShouldBe(100m);
         detail.Threshold.Over.ShouldBeNull();
         detail.Conversions.ShouldHaveSingleItem().ShouldBe(new HouseholdConversionView("pack", 1, 250));
+        detail.ExpiryKind.ShouldBe("longLife");
         detail.ExpiryKindOverride.ShouldBe("longLife");
         detail.RememberedShelfLives.ShouldBeEmpty();
     }
@@ -52,5 +53,29 @@ public sealed class GetIngredientStockEndpointTests(ApiFixture api)
             s.StatusCodeShouldBe(404);
         })).ShouldBeProblemAsync(404, "common.notFound");
         await api.GetJsonAsync<IngredientStockDetail>(owner, $"/v1/stock/{Guid.NewGuid()}", status: 404);
+    }
+
+    [Fact]
+    public async Task Without_a_token_the_request_is_unauthorized()
+    {
+        await api.Host.Scenario(s =>
+        {
+            s.Get.Url($"/v1/stock/{Guid.NewGuid()}");
+            s.RemoveRequestHeader("Authorization");
+            s.StatusCodeShouldBe(401);
+        });
+    }
+
+    [Fact]
+    public async Task A_malformed_ingredient_id_is_not_found()
+    {
+        var subject = await api.NewUserAsync();
+
+        await api.Host.Scenario(s =>
+        {
+            s.AsUser(subject);
+            s.Get.Url("/v1/stock/nope");
+            s.StatusCodeShouldBe(404);
+        });
     }
 }

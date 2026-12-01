@@ -1,5 +1,11 @@
+using Cooquoi.Context.Foodpedia.Domain.Ingredients;
+using Cooquoi.Context.Foodpedia.Features.CreateIngredient;
+using Cooquoi.Context.Foodpedia.Persistence;
 using Cooquoi.Context.Foodventory.Persistence.Projections;
 using Cooquoi.Context.Foodventory.Tests.Support;
+using Cooquoi.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Raidvahkiin.Ddd.EntityFrameworkCore.Paging;
 
 namespace Cooquoi.Context.Foodventory.Tests.Features.ListIngredientStocks;
@@ -92,5 +98,49 @@ public sealed class ListIngredientStocksEndpointTests(ApiFixture api)
         (await api.GetJsonAsync<Paged<IngredientStockView>>(owner, "/v1/stock")).Items.Single().IngredientId.ShouldBe(egg);
         (await api.GetJsonAsync<Paged<IngredientStockView>>(stranger, "/v1/stock")).TotalCount.ShouldBe(0);
         (await api.GetJsonAsync<Paged<IngredientStockView>>(stranger, "/v1/stock?q=egg")).TotalCount.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task A_query_over_100_characters_is_rejected()
+    {
+        var subject = await api.NewUserAsync();
+
+        await api.GetJsonAsync<Paged<IngredientStockView>>(subject, $"/v1/stock?q={new string('a', 101)}", status: 400);
+    }
+
+    [Fact]
+    public async Task A_retired_ingredient_that_still_has_stock_is_found_by_name()
+    {
+        var subject = await api.NewUserAsync();
+        var name = $"Zanderfish {Guid.NewGuid():N}";
+        var created = await api.Host.Scenario(s =>
+        {
+            s.AsCurator().WithIdempotencyKey();
+            s.Post.Json(new CreateIngredient($"test-{Guid.NewGuid():N}"[..20], [new("en", name)], "g", ["category:fish-seafood"], "estimated", null, new(2, "fridge"))).ToUrl("/v1/ingredients");
+            s.StatusCodeShouldBe(201);
+        });
+        var id = (await created.ReadAsJsonAsync<CreatedIngredient>())!.Id;
+        await api.RestockAsync(subject, id, 100, "g");
+        await using (var scope = api.Host.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<FoodpediaDbContext>();
+            (await db.Ingredients.SingleAsync(i => i.Id == new IngredientId(id), TestContext.Current.CancellationToken)).Retire();
+            await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+        }
+
+        var page = await api.GetJsonAsync<Paged<IngredientStockView>>(subject, $"/v1/stock?q={Uri.EscapeDataString(name)}");
+
+        page.Items.ShouldHaveSingleItem().IngredientId.ShouldBe(id);
+    }
+
+    [Fact]
+    public async Task Without_a_token_the_request_is_unauthorized()
+    {
+        await api.Host.Scenario(s =>
+        {
+            s.Get.Url("/v1/stock");
+            s.RemoveRequestHeader("Authorization");
+            s.StatusCodeShouldBe(401);
+        });
     }
 }

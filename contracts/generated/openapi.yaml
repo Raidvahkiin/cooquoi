@@ -752,7 +752,8 @@ paths:
     get:
       operationId: listStock
       description: |-
-        Q3: lists the ingredients with stock; `q` is at most 100 characters.
+        Q3: lists the ingredients with stock; `q` is at most 100 characters and matches at most the 200 best-ranked ingredients.
+        Sort keys: `total`, `expiry` (earliest, missing last); default `expiry`.
         `pantryId` selects the ingredients with an item in that Pantry aggregate; `total` and `state` stay the whole IngredientStock aggregate's.
       parameters:
         - $ref: '#/components/parameters/Foodventory.IngredientStockFilter'
@@ -838,7 +839,7 @@ paths:
       operationId: listStockItems
       description: |-
         Q2: lists stock items. `pantryId` is a uuid or the literal `none` (items to put away).
-        Sort keys: `expiry` (missing last), `added`; default `expiry`.
+        `q` is ignored (names live in Foodpedia). Sort keys: `expiry` (missing last), `added`; default `expiry`.
       parameters:
         - $ref: '#/components/parameters/Foodventory.StockItemFilter.pantryId'
         - $ref: '#/components/parameters/Foodventory.StockItemFilter.needsExpiry'
@@ -924,6 +925,7 @@ paths:
       operationId: listExpiringStockItems
       description: |-
         Q5: stock items expiring within `withinDays` (default 3, 0 to 60), expired ones included by default.
+        `q` is ignored. Sort keys: `expiry` (missing last), `added`; default `expiry` then `added`.
         Backend: `/v1/stock-items/expiring` must not match a stock item id route.
       parameters:
         - $ref: '#/components/parameters/Foodventory.ExpiringFilter.withinDays'
@@ -1459,7 +1461,9 @@ paths:
   /v1/stock/low:
     get:
       operationId: listLowStock
-      description: 'Q6: ingredients under their lower threshold, plus those over the upper one with `includeOverstock`.'
+      description: |-
+        Q6: ingredients under their lower threshold, plus those over the upper one with `includeOverstock`.
+        `q` is ignored. Sort keys: `total`, `expiry`; default `total`.
       parameters:
         - $ref: '#/components/parameters/Foodventory.LowStockFilter'
         - name: q
@@ -2123,9 +2127,9 @@ components:
       name: pantryId
       in: query
       required: false
-      description: Lists the ingredients with an item in this Pantry aggregate; totals and states stay the whole IngredientStock aggregate's.
+      description: Lists the ingredients with an item in this Pantry aggregate; totals and states stay the whole IngredientStock aggregate's. A uuid; a string so the backend can reject a malformed one itself.
       schema:
-        $ref: '#/components/schemas/Common.Id'
+        type: string
       explode: false
     Foodventory.LowStockFilter:
       name: includeOverstock
@@ -2730,8 +2734,10 @@ components:
             $ref: '#/components/schemas/Foodventory.HouseholdConversionView'
         expiryKind:
           $ref: '#/components/schemas/Foodventory.ExpiryKind'
+          description: Effective kind.
         expiryKindOverride:
           $ref: '#/components/schemas/Foodventory.ExpiryKind'
+          description: The household's override; absent when it follows Foodpedia.
         rememberedShelfLives:
           type: array
           items:

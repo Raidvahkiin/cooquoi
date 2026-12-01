@@ -32,6 +32,7 @@ public static class ListExpiringStockItemsEndpoint
         CancellationToken cancellationToken)
     {
         var householdId = await household.GetIdAsync(cancellationToken);
+        // shortcut: today is the UTC day, not the household's; upgrade when households get a time zone
         var today = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
         var last = today.AddDays(query.WithinDays ?? ListExpiringStockItems.DefaultWithinDays);
         var rows = StockItemQueries.Rows(db, householdId)

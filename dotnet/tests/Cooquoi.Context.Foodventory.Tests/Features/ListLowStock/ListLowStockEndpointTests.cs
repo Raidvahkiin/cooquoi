@@ -39,4 +39,15 @@ public sealed class ListLowStockEndpointTests(ApiFixture api)
         (await api.GetJsonAsync<Paged<IngredientStockView>>(owner, "/v1/stock/low")).Items.Single().Total.ShouldBe(0m);
         (await api.GetJsonAsync<Paged<IngredientStockView>>(stranger, "/v1/stock/low")).TotalCount.ShouldBe(0);
     }
+
+    [Fact]
+    public async Task Without_a_token_the_request_is_unauthorized()
+    {
+        await api.Host.Scenario(s =>
+        {
+            s.Get.Url("/v1/stock/low");
+            s.RemoveRequestHeader("Authorization");
+            s.StatusCodeShouldBe(401);
+        });
+    }
 }

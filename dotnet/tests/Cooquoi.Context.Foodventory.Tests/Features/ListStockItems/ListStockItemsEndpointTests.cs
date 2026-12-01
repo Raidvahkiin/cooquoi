@@ -114,6 +114,9 @@ public sealed class ListStockItemsEndpointTests(ApiFixture api)
         (await api.GetItemsAsync(owner, "/v1/stock-items")).Items.Select(i => i.Id).ShouldBe([item.Id]);
         (await api.GetItemsAsync(stranger, "/v1/stock-items")).TotalCount.ShouldBe(0);
         (await api.GetItemsAsync(stranger, "/v1/stock-items?pantryId=none")).TotalCount.ShouldBe(0);
+        var pantry = await api.CreatePantryAsync(owner, "fridge");
+        await api.PutAwayAsync(owner, item, pantry);
+        (await api.GetItemsAsync(stranger, $"/v1/stock-items?pantryId={pantry}")).TotalCount.ShouldBe(0);
     }
 
     [Fact]

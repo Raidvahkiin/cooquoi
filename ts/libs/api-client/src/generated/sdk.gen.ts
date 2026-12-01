@@ -161,7 +161,8 @@ export const setPantryStorage = <ThrowOnError extends boolean = false>(options: 
 });
 
 /**
- * Q3: lists the ingredients with stock; `q` is at most 100 characters.
+ * Q3: lists the ingredients with stock; `q` is at most 100 characters and matches at most the 200 best-ranked ingredients.
+ * Sort keys: `total`, `expiry` (earliest, missing last); default `expiry`.
  * `pantryId` selects the ingredients with an item in that Pantry aggregate; `total` and `state` stay the whole IngredientStock aggregate's.
  */
 export const listStock = <ThrowOnError extends boolean = false>(options?: Options<ListStockData, ThrowOnError>): RequestResult<ListStockResponses, ListStockErrors, ThrowOnError> => (options?.client ?? client).get<ListStockResponses, ListStockErrors, ThrowOnError>({
@@ -172,7 +173,7 @@ export const listStock = <ThrowOnError extends boolean = false>(options?: Option
 
 /**
  * Q2: lists stock items. `pantryId` is a uuid or the literal `none` (items to put away).
- * Sort keys: `expiry`, `name`, `added`; default `expiry`.
+ * `q` is ignored (names live in Foodpedia). Sort keys: `expiry` (missing last), `added`; default `expiry`.
  */
 export const listStockItems = <ThrowOnError extends boolean = false>(options?: Options<ListStockItemsData, ThrowOnError>): RequestResult<ListStockItemsResponses, ListStockItemsErrors, ThrowOnError> => (options?.client ?? client).get<ListStockItemsResponses, ListStockItemsErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -182,6 +183,7 @@ export const listStockItems = <ThrowOnError extends boolean = false>(options?: O
 
 /**
  * Q5: stock items expiring within `withinDays` (default 3, 0 to 60), expired ones included by default.
+ * `q` is ignored. Sort keys: `expiry` (missing last), `added`; default `expiry` then `added`.
  * Backend: `/v1/stock-items/expiring` must not match a stock item id route.
  */
 export const listExpiringStockItems = <ThrowOnError extends boolean = false>(options?: Options<ListExpiringStockItemsData, ThrowOnError>): RequestResult<ListExpiringStockItemsResponses, ListExpiringStockItemsErrors, ThrowOnError> => (options?.client ?? client).get<ListExpiringStockItemsResponses, ListExpiringStockItemsErrors, ThrowOnError>({
@@ -276,6 +278,7 @@ export const putAwayStockItems = <ThrowOnError extends boolean = false>(options:
 
 /**
  * Q6: ingredients under their lower threshold, plus those over the upper one with `includeOverstock`.
+ * `q` is ignored. Sort keys: `total`, `expiry`; default `total`.
  */
 export const listLowStock = <ThrowOnError extends boolean = false>(options?: Options<ListLowStockData, ThrowOnError>): RequestResult<ListLowStockResponses, ListLowStockErrors, ThrowOnError> => (options?.client ?? client).get<ListLowStockResponses, ListLowStockErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
