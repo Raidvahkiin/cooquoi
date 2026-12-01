@@ -44,10 +44,10 @@ Partial put-away (split) in batch: use `:move` for that. Webapp screens.
 
 ## Subtasks
 
-- [ ] T05.1 Request and validator.
-- [ ] T05.2 Endpoint and response.
-- [ ] T05.3 Integration tests.
-- [ ] T05.4 Full verification.
+- [x] T05.1 Request and validator.
+- [x] T05.2 Endpoint and response.
+- [x] T05.3 Integration tests.
+- [x] T05.4 Full verification.
 
 ## Done when
 
@@ -63,6 +63,9 @@ Then:
 - commit `feat(foodventory): batch put-away (E03.S02.T05)`;
 - stop.
 
-Status: todo
+Status: done
 
 Report:
+Added `PutAwayStockItems` (request, validator: 1–50 lines via MinLength/MaxLength so the OpenAPI doc matches, no duplicate item ids as `validation.invalid`; endpoint loads stocks and pantries household-scoped, one `MoveItem` per line, returns `PutAwayResult` of `StockState`s). 5 integration tests; also added `putAwayStockItems` to `OperationContractTests`.
+Verified: dotnet build 0 warnings, format clean, `dotnet test` 340/340 green, nx run-many green, drift `none`.
+Note: duplicate ids reuse `validation.invalid` (no new code, no contract change); not committed.
