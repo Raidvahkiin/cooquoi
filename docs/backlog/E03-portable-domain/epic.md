@@ -30,7 +30,7 @@ Prepare the backend for an offline-capable mobile app without deciding its UI st
 |---|---|---|---|
 | [E03.S01](S01-domain-assemblies/story.md) | Domain-only assemblies per context | done | E02.S05 |
 | [E03.S02](S02-offline-commands/story.md) | Command conventions for offline replay: ADR 0024, rules R1–R4, client ids, `occurredOn`, `StockState` responses, batch put-away | done | E03.S01 |
-| E03.S03 | Hydrate: H1 household snapshot (ETag = `stateHash`), H2 ingredient catalogue, decimals as strings in the contract | todo (to plan) | E02.S08 |
+| E03.S03 | Hydrate: H1 household snapshot (ETag = `stateHash`), H2 ingredient catalogue, decimals as strings in the contract | deferred (with mobile work; webapp first, decided 2026-12-08) | E02.S08 |
 | E03.S04 | Phone application layer: snapshot rehydration (D3), portable integration events, dispatcher, in-memory store, `cq_*` entry points, native proof on Android | todo (to plan, with mobile work) | E03.S03 |
 
 E02.S06 depends on E03.S01 and E03.S02:
