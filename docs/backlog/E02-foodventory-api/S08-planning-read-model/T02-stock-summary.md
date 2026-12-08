@@ -20,6 +20,7 @@
 - `code` comes from Foodpedia P1 (one call for all ids).
 - `stateHash`: SHA-256 over the ordered `(ingredient_stock_id, version)` pairs of the household, hex. Any write bumps a version, so the hash follows (`AggregateSaveInterceptor`).
 - In-process records are `PublicApi` types (primitives + SharedKernel). The HTTP endpoint `Features/GetStockSummary/` maps them 1:1 to the contract DTO with `asOf` = today (`TimeProvider`).
+- `state` is the stored `Level` of the IngredientStock aggregate (ADR 0024 R2): never recompute it in the query. The query stays in the application project, not in `Cooquoi.Context.Foodventory.Domain` (ADR 0023).
 - Planning does not exist yet, so the published API is tested directly and through the endpoint.
 
 ## Skills
@@ -36,10 +37,10 @@ Planning & Suggestion code; the cache itself; verification (T03)
 
 ## Subtasks
 
-- [ ] T02.1 `PublicApi` records, `GetStockSummary`, `GetStock`, registration
-- [ ] T02.2 Tests: totals with items in and out of pantries; expiring vs unknown vs longLife; unnormalized listed not summed; threshold-only ingredient listed with total 0; `stateHash` stable on read and changed after a consume; `GetStock` subset; FV2
-- [ ] T02.3 `GetStockSummary` endpoint + test (same JSON as in-process for the caller)
-- [ ] T02.4 Drift `none`, catalogue green; `dotnet format`
+- [x] T02.1 `PublicApi` records, `GetStockSummary`, `GetStock`, registration
+- [x] T02.2 Tests: totals with items in and out of pantries; expiring vs unknown vs longLife; unnormalized listed not summed; threshold-only ingredient listed with total 0; `stateHash` stable on read and changed after a consume; `GetStock` subset; FV2
+- [x] T02.3 `GetStockSummary` endpoint + test (same JSON as in-process for the caller)
+- [x] T02.4 Drift `none`, catalogue green; `dotnet format`
 
 ## Done when
 
@@ -47,6 +48,9 @@ Planning & Suggestion code; the cache itself; verification (T03)
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(foodventory): stock summary for Planning (E02.S08.T02)`), stop.
 
-Status: todo
+Status: done
 
 Report:
+Added `PublicApi/` (`IFoodventoryStock`, `FoodventoryStock`, `StockSummary*` records, scoped in the module) and `Features/GetStockSummary/` (`GET /v1/stock/summary`, returns the in-process record as is); `FoodpediaFactsProvider.GetCodesAsync` for P1 codes.
+`GetStockAsync` also takes `asOf` and the window (the entry carries `expiringAmount`). Entries cover stocks with items or a threshold; `stateHash` = SHA-256 over all household `(stock id, version)`.
+Verified: `dotnet test` 444 green, `dotnet format` clean, drift none; `OperationContractTests` expected ids gained `getStockSummary`.

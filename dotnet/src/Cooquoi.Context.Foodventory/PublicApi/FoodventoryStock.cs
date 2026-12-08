@@ -1,0 +1,76 @@
+using System.Security.Cryptography;
+using System.Text;
+using Cooquoi.Context.Foodventory.Domain.IngredientStocks;
+using Cooquoi.Context.Foodventory.Integration;
+using Cooquoi.Context.Foodventory.Persistence;
+using Cooquoi.Context.Foodventory.Persistence.Lookups;
+using Cooquoi.Context.Foodventory.Persistence.Projections;
+using Cooquoi.Platform.OpenApi;
+using Microsoft.EntityFrameworkCore;
+
+namespace Cooquoi.Context.Foodventory.PublicApi;
+
+/// <summary>Reads project from the Foodventory database (no tracking), scoped to the household (FV2); <c>state</c> is the stored level, never recomputed (R2).</summary>
+public sealed class FoodventoryStock(FoodventoryDbContext db, FoodpediaFactsProvider foodpedia) : IFoodventoryStock
+{
+    public async Task<StockSummary> GetStockSummaryAsync(
+        Guid householdId, DateOnly asOf, int expiringWithinDays, CancellationToken cancellationToken)
+    {
+        var ingredients = await EntriesAsync(householdId, null, asOf, expiringWithinDays, cancellationToken);
+        // any write bumps the version of its IngredientStock aggregate (AggregateSaveInterceptor), so the hash follows
+        var versions = await db.IngredientStocks.AsNoTracking()
+            .Where(stock => stock.HouseholdId == householdId)
+            .OrderBy(stock => stock.Id)
+            .Select(stock => new { stock.Id, stock.Version })
+            .ToListAsync(cancellationToken);
+        var text = string.Join(';', versions.Select(stock => $"{stock.Id.Value}:{stock.Version}"));
+        return new StockSummary(Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text))), asOf, ingredients);
+    }
+
+    public Task<IReadOnlyList<StockSummaryEntry>> GetStockAsync(
+        Guid householdId, IReadOnlyCollection<Guid> ingredientIds, DateOnly asOf, int expiringWithinDays, CancellationToken cancellationToken) =>
+        EntriesAsync(householdId, ingredientIds, asOf, expiringWithinDays, cancellationToken);
+
+    private async Task<IReadOnlyList<StockSummaryEntry>> EntriesAsync(
+        Guid householdId, IReadOnlyCollection<Guid>? ingredientIds, DateOnly asOf, int expiringWithinDays, CancellationToken cancellationToken)
+    {
+        var last = asOf.AddDays(expiringWithinDays);
+        var stocks = IngredientStockRows.Scope(db, householdId).Where(stock => stock.Items.Any() || stock.Threshold != null);
+        var items = StockItemQueries.Rows(db, householdId);
+        if (ingredientIds is not null)
+        {
+            stocks = stocks.Where(stock => ingredientIds.Contains(stock.IngredientId));
+            items = items.Where(row => ingredientIds.Contains(row.IngredientId));
+        }
+
+        var rows = await stocks.Project().OrderBy(row => row.IngredientId).ToListAsync(cancellationToken);
+        var amounts = (await items
+                .Where(row => row.ExpiryKind != ExpiryKind.LongLife)
+                .GroupBy(row => row.IngredientId)
+                .Select(group => new
+                {
+                    IngredientId = group.Key,
+                    Expiring = group.Sum(row => row.ExpiresOn <= last ? row.Normalized ?? 0m : 0m),
+                    Unknown = group.Sum(row => row.ExpiresOn == null ? row.Normalized ?? 0m : 0m),
+                })
+                .ToListAsync(cancellationToken))
+            .ToDictionary(amount => amount.IngredientId);
+        var unnormalized = (await items
+                .Where(row => row.Normalized == null)
+                .Select(row => new { row.IngredientId, row.Remaining, row.EnteredUnit, row.ExpiresOn })
+                .ToListAsync(cancellationToken))
+            .ToLookup(row => row.IngredientId, row => new StockSummaryUnnormalized(row.Remaining, row.EnteredUnit.Code, row.ExpiresOn));
+        var codes = await foodpedia.GetCodesAsync([.. rows.Select(row => row.IngredientId)], cancellationToken);
+        return [.. rows.Select(row => new StockSummaryEntry(
+            row.IngredientId,
+            codes.GetValueOrDefault(row.IngredientId) ?? row.IngredientId.ToString(),
+            row.BaseUnit.Code,
+            ContractEnumNames.ToCode(row.ExpiryKind),
+            row.Total,
+            amounts.TryGetValue(row.IngredientId, out var sums) ? sums.Expiring : 0m,
+            sums?.Unknown ?? 0m,
+            [.. unnormalized[row.IngredientId]],
+            ContractEnumNames.ToCode(row.Level),
+            row.EarliestExpiry))];
+    }
+}

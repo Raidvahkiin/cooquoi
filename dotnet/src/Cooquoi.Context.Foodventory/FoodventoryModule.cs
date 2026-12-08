@@ -4,6 +4,7 @@ using Cooquoi.Context.Foodventory.Integration;
 using Cooquoi.Context.Foodventory.Persistence;
 using Cooquoi.Context.Foodventory.Persistence.Configurations;
 using Cooquoi.Context.Foodventory.Persistence.Interceptors;
+using Cooquoi.Context.Foodventory.PublicApi;
 using Cooquoi.Platform;
 using Cooquoi.Platform.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -43,6 +44,7 @@ public static class FoodventoryModule
             wolverineSchema);
         builder.Services.AddScoped<CurrentHousehold>();
         builder.Services.AddScoped<FoodpediaFactsProvider>();
+        builder.Services.AddScoped<IFoodventoryStock, FoodventoryStock>();
         return builder;
     }
 

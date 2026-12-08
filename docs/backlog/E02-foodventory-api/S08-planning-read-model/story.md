@@ -36,8 +36,8 @@ The Foodventory context publishes `GetStockSummary(householdId, asOf, expiringWi
 
 | Id | Title | Status | Depends on | Parallel-safe | Session |
 |---|---|---|---|---|---|
-| [T01](T01-contract-summary.md) | Contract: stock summary | todo | E02.S07 | yes | |
-| [T02](T02-stock-summary.md) | `GetStockSummary` / `GetStock` in-process and over HTTP | todo | T01 | no | |
+| [T01](T01-contract-summary.md) | Contract: stock summary | done | E02.S07 | yes | |
+| [T02](T02-stock-summary.md) | `GetStockSummary` / `GetStock` in-process and over HTTP | doing | T01 | no | |
 | [T03](T03-verify-and-findings.md) | Verify under Aspire through the API, findings | todo | T02 | no | |
 
 The story review runs after T03, followed by the epic close (`backlog-run`).

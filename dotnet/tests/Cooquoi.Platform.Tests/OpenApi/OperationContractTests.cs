@@ -25,7 +25,7 @@ public sealed class OperationContractTests(ApiFixture api)
             .Select(operation => operation.Value.GetProperty("operationId").GetString());
 
         operationIds.ShouldBe(
-            ["getMe", "signIn", "searchIngredients", "createIngredient", "getIngredient", "defineConversion", "setExpiryKind", "createPantry", "renamePantry", "setPantryStorage", "deletePantry", "listPantries", "restock", "moveStockItem", "putAwayStockItems", "consumeIngredient", "consumeStockItem", "discardStockItem", "adjustStockItem", "setStockItemExpiry", "setThreshold", "overrideExpiryKind", "defineHouseholdConversion", "removeHouseholdConversion", "listStockItems", "listExpiringStockItems", "listStock", "getIngredientStock", "listLowStock"],
+            ["getMe", "signIn", "searchIngredients", "createIngredient", "getIngredient", "defineConversion", "setExpiryKind", "createPantry", "renamePantry", "setPantryStorage", "deletePantry", "listPantries", "restock", "moveStockItem", "putAwayStockItems", "consumeIngredient", "consumeStockItem", "discardStockItem", "adjustStockItem", "setStockItemExpiry", "setThreshold", "overrideExpiryKind", "defineHouseholdConversion", "removeHouseholdConversion", "listStockItems", "listExpiringStockItems", "listStock", "getIngredientStock", "listLowStock", "getStockSummary"],
             ignoreOrder: true);
     }
 

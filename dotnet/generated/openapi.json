@@ -2373,6 +2373,62 @@
         }
       }
     },
+    "/v1/stock/summary": {
+      "get": {
+        "tags": [
+          "Cooquoi.Context.Foodventory.Features.GetStockSummary.GetStockSummaryEndpoint"
+        ],
+        "summary": "Q11: the in-process stock summary of the caller's household, as of today.",
+        "description": "GET_v1_stock_summary",
+        "operationId": "getStockSummary",
+        "parameters": [
+          {
+            "name": "expiringWithinDays",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "maximum": 60,
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32",
+              "default": 3
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/stock/{ingredientId}": {
       "get": {
         "tags": [
@@ -5083,6 +5139,140 @@
           }
         },
         "description": "An IngredientStock aggregate after a write: its version (the ETag) and every item (R2: computed from the aggregate)."
+      },
+      "StockSummary": {
+        "required": [
+          "stateHash",
+          "asOf",
+          "ingredients"
+        ],
+        "type": "object",
+        "properties": {
+          "stateHash": {
+            "type": "string"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date"
+          },
+          "ingredients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockSummaryEntry"
+            }
+          }
+        },
+        "description": "The household's stock as Planning reads it (Q11). StateHash is the stock part of the suggestion cache key."
+      },
+      "StockSummaryEntry": {
+        "required": [
+          "ingredientId",
+          "code",
+          "baseUnit",
+          "expiryKind",
+          "total",
+          "expiringAmount",
+          "unknownExpiryAmount",
+          "unnormalized",
+          "state"
+        ],
+        "type": "object",
+        "properties": {
+          "ingredientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "baseUnit": {
+            "enum": [
+              "g",
+              "ml",
+              "piece"
+            ],
+            "type": "string"
+          },
+          "expiryKind": {
+            "enum": [
+              "printed",
+              "estimated",
+              "longLife"
+            ],
+            "type": "string"
+          },
+          "total": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "expiringAmount": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "unknownExpiryAmount": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "unnormalized": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockSummaryUnnormalized"
+            }
+          },
+          "state": {
+            "enum": [
+              "noThreshold",
+              "ok",
+              "low",
+              "over"
+            ],
+            "type": "string"
+          },
+          "earliestExpiry": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "description": "One ingredient with stock or a threshold. Amounts are in the base unit; State is the stored level (ADR 0024 R2).\nExpiringAmount and UnknownExpiryAmount never count `longLife` stock."
+      },
+      "StockSummaryUnnormalized": {
+        "required": [
+          "amount",
+          "unit"
+        ],
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "unit": {
+            "enum": [
+              "g",
+              "kg",
+              "ml",
+              "l",
+              "tsp",
+              "tbsp",
+              "cup",
+              "piece",
+              "pack",
+              "can",
+              "bottle",
+              "slice",
+              "fillet",
+              "clove",
+              "bunch",
+              "pinch"
+            ],
+            "type": "string"
+          },
+          "expiry": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "description": "An amount without a conversion to the base unit: flagged, never summed."
       }
     },
     "securitySchemes": {
@@ -5163,6 +5353,9 @@
     },
     {
       "name": "Cooquoi.Context.Foodventory.Features.ListExpiringStockItems.ListExpiringStockItemsEndpoint"
+    },
+    {
+      "name": "Cooquoi.Context.Foodventory.Features.GetStockSummary.GetStockSummaryEndpoint"
     },
     {
       "name": "Cooquoi.Context.Foodventory.Features.GetIngredientStock.GetIngredientStockEndpoint"
