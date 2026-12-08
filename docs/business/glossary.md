@@ -60,7 +60,10 @@ Terms used identically in code, docs and conversations. When a new concept appea
 |---|---|
 | **Vendor** | A shop or market where food is bought. No location in MVP. |
 | **Preferred vendor** | A vendor a household usually buys from; suggestions only use prices from preferred vendors. |
-| **Product** | A specific purchasable item ("Super Salmon 200 g"), linked to an ingredient and a pack size. |
+| **Product** | A specific purchasable item ("Super Salmon 200 g"), linked to an ingredient and a pack size when it is food for cooking. A product with no ingredient (snack, non-food) never reaches stock. |
+| **Pack size** | The amount of the ingredient in one unit of a product ("1 L", "4 × 125 g"); unknown → the line is added as `1 pack`. |
+| **Product alias** | A text people type for a product ("lait entier Auchan 1L"), learned when a user confirms a resolution. |
+| **Product history** | The products a household added, with when and how often; drives "add again". |
 | **Price observation** | The price of a product at a vendor at a given date. |
 
 ## Cookbook & Planning
@@ -77,4 +80,4 @@ Terms used identically in code, docs and conversations. When a new concept appea
 
 ## Domain events (first pass)
 
-`HouseholdCreated` · `IngredientAdded` · `ConversionDefined` · `ItemsRestocked` · `StockItemMoved` · `IngredientExpiryKindChanged` · `StockItemConsumed` · `StockItemDiscarded` · `StockItemExpiringSoon` · `StockRunningLow` · `StockOverstocked` · `PricePaidRecorded` · `RecipeRegistered` · `MealPlanned` · `MealCooked` · `ShoppingListGenerated` · `ReceiptScanned`
+`HouseholdCreated` · `IngredientAdded` · `ConversionDefined` · `ItemsRestocked` · `StockItemMoved` · `IngredientExpiryKindChanged` · `StockItemConsumed` · `StockItemDiscarded` · `StockItemExpiringSoon` · `StockRunningLow` · `StockOverstocked` · `PricePaidRecorded` · `RecipeRegistered` · `MealPlanned` · `MealCooked` · `ShoppingListGenerated` · `IngredientsAcquired`

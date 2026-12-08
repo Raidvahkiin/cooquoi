@@ -17,10 +17,10 @@ Deep dives per context will live in `contexts/<name>/` (domain model, invariants
 |---|---|
 | [Foodpedia](contexts/foodpedia/domain-model.md) | Reviewed ([use cases](contexts/foodpedia/use-cases.md)) |
 | [Foodventory](contexts/foodventory/domain-model.md) | Draft ([use cases](contexts/foodventory/use-cases.md)) |
-| Market | Exists in legacy NestJS — to be revised |
+| [Market](contexts/market/domain-model.md) | Draft ([use cases](contexts/market/use-cases.md)); products first, vendors and prices later |
 | Cookbook | Later |
 | Planning & Suggestion | Later |
-| Receipt Scanning | Later |
+| Receipt Scanning | Later (an input of the Market context) |
 | Identity & Household | Foundation (minimal) |
 
 ## Architecture decisions
@@ -51,6 +51,7 @@ Deep dives per context will live in `contexts/<name>/` (domain model, invariants
 | [0022](architecture/adr/0022-property-names-camel-case.md) | Property names are camelCase outside the process | Accepted |
 | [0023](architecture/adr/0023-domain-only-assemblies.md) | One portable, domain-only assembly per bounded context | Accepted |
 | [0024](architecture/adr/0024-offline-server-authority.md) | Offline: the server stays the authority and replays the phone's commands | Accepted |
+| [0025](architecture/adr/0025-market-feeds-foodventory-with-ingredients.md) | Market owns products and feeds the Foodventory context with ingredient lines only | Accepted |
 
 ## Work
 

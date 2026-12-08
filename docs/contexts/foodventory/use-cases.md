@@ -10,7 +10,7 @@
 |---|---|
 | **Household member** (any signed-in user, in MVP the sole member) | Everything below for their own household |
 | **Planning & Suggestion** | Read the published read model; publish `MealCooked` (*later*) |
-| **Receipt Scanning** *(later)* | Publish `ReceiptScanned` |
+| **Market context** | Publish `IngredientsAcquired` (ingredient lines from products the user added) |
 | **Foodpedia context** | Publish ingredient changes that trigger re-normalization or new expiry flags |
 
 ## Queries
@@ -84,7 +84,7 @@ Planning computes coverage and "uses expiring" from this in code; only its one-l
 | `IngredientExpiryKindChanged` | Foodpedia context | Update the copied kind; flags and warnings follow, dates untouched | MVP |
 | `IngredientRetired` / `IngredientRestored` | Foodpedia context | Flag / unflag items | MVP |
 | `MealCooked` | Planning | Consume each recipe ingredient as S3 (clamped, shortfall reported), once per meal (FV14) | *later* |
-| `ReceiptScanned` | Receipt Scanning | Restock as S1 with `source = receipt`, once per receipt line (FV14); unknown products arrive unnormalized | *later* |
+| `IngredientsAcquired` | Market | Restock as S1 with `source = market`, once per event (FV14; item ids from `eventId` + line index); a unit with no conversion stays unnormalized ([ADR 0025](../../architecture/adr/0025-market-feeds-foodventory-with-ingredients.md)) | E04 |
 
 ### Events published
 
@@ -92,7 +92,7 @@ Planning computes coverage and "uses expiring" from this in code; only its one-l
 
 ## Out of scope for MVP (later)
 
-- Receipt and product (barcode) scanning; AI conversion proposals.
+- Products, barcodes and receipts: the Market context ([ADR 0025](../../architecture/adr/0025-market-feeds-foodventory-with-ingredients.md)); AI conversion proposals.
 - Reading the printed date from a photo (the generic AI service).
 - Suggesting an expiry-kind override when the user often corrects a pre-filled date.
 - Prices paid (Market).
