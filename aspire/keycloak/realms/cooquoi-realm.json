@@ -70,6 +70,29 @@
           }
         }
       ]
+    },
+    {
+      "clientId": "cooquoi-dev-cli",
+      "name": "Cooquoi dev CLI",
+      "description": "Dev-only password grant for API verification scripts; enabled only when the AppHost sets COOQUOI_DEV_CLI_ENABLED (development)",
+      "enabled": "${COOQUOI_DEV_CLI_ENABLED:false}",
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "protocolMappers": [
+        {
+          "name": "cooquoi-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "cooquoi-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
     }
   ],
   "identityProviders": [

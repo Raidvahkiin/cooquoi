@@ -35,7 +35,7 @@ Receipt or product scan (`ReceiptScanned`), `MealCooked` consumption (no stub), 
 | [E02.S05](S05-consume-correct/story.md) | Consume, discard, adjust, set expiry | done | E02.S04 |
 | [E02.S06](S06-thresholds-conversions-expiry-kind/story.md) | Thresholds, household conversions, expiry kind override, remembered shelf life | done | E02.S05, E03.S01, E03.S02 |
 | [E02.S07](S07-stock-queries/story.md) | Stock queries | done | E02.S06 |
-| [E02.S08](S08-planning-read-model/story.md) | Planning read model and verification under Aspire | todo | E02.S07 |
+| [E02.S08](S08-planning-read-model/story.md) | Planning read model and verification under Aspire | done | E02.S07 |
 
 Requested steps (6) and (7) are merged into S06: they change the same aggregate methods and the same contract file, so splitting them would mean two sessions editing the same code one after the other. S01.T01–T03 can run while S02.T01 runs (Household context only).
 

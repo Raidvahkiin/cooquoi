@@ -24,7 +24,8 @@ internal static class Identity
             var devUserPassword = builder.AddParameter("dev-user-password", "cooquoi-dev", secret: true);
             keycloak
                 .WithRealmImport(KeycloakFile(builder, "dev-users/cooquoi-users-0.json"))
-                .WithEnvironment("COOQUOI_DEV_USER_PASSWORD", devUserPassword);
+                .WithEnvironment("COOQUOI_DEV_USER_PASSWORD", devUserPassword)
+                .WithEnvironment("COOQUOI_DEV_CLI_ENABLED", "true"); // dev-only password-grant client for verify scripts
         }
 
         return keycloak;

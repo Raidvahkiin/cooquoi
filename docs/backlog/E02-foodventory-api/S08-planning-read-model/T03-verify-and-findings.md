@@ -41,11 +41,11 @@ Any UI; Planning code; changing endpoints (fix bugs found here in a follow-up ta
 
 ## Subtasks
 
-- [ ] T03.1 Token path per Q1 (realm import change, if any, development only)
-- [ ] T03.2 The script with assertions
-- [ ] T03.3 `aspire start`; run the script; capture output (scratchpad, not committed)
-- [ ] T03.4 `findings.md` (worked / surprised / open); story Summary; epic table; `docs/backlog/README.md` E02 status
-- [ ] T03.5 Stop Aspire
+- [x] T03.1 Token path per Q1 (realm import change, if any, development only)
+- [x] T03.2 The script with assertions
+- [x] T03.3 `aspire start`; run the script; capture output (scratchpad, not committed)
+- [x] T03.4 `findings.md` (worked / surprised / open); story Summary; epic table; `docs/backlog/README.md` E02 status
+- [x] T03.5 Stop Aspire
 
 ## Done when
 
@@ -53,6 +53,8 @@ The script exits 0 under `aspire start` and prints each step's check. `dotnet bu
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`docs(backlog): E02 verified through the API, findings (E02.S08.T03)`), stop.
 
-Status: todo
+Status: done
 
 Report:
+
+`scripts/verify-foodventory.sh` exits 0 under `aspire start` (clean database after a user-approved volume reset, and on reruns). Dev client `cooquoi-dev-cli` added to the realm file, enabled only in development. Findings in `E02-foodventory-api/findings.md`: split item loses its proposed expiry, pantries appear after sign-in, uncatalogued 400 for bad JSON.
