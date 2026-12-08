@@ -183,4 +183,16 @@ interface StockOperations {
   @route("/v1/stock/low")
   @operationId("listLowStock")
   listLowStock is ListOperation<LowStockFilter, IngredientStockView>;
+
+  /**
+   * Q11: the stock summary for planning, `expiringWithinDays` 0 to 60 (default 3). No `ETag`: `stateHash` plays that role.
+   * Inline, not a template: a query-only read with no path id and no ETag.
+   * Backend: `/v1/stock/summary` must not match `{ingredientId}`: order the route first or constrain it to a guid.
+   */
+  @route("/v1/stock/summary")
+  @operationId("getStockSummary")
+  @get
+  op getStockSummary(...StockSummaryFilter): {
+    @body body: StockSummary;
+  } | BadRequestProblem | UnauthorizedProblem;
 }

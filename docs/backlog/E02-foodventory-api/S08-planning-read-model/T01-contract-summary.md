@@ -35,8 +35,8 @@ C# (T02); verification (T03)
 
 ## Subtasks
 
-- [ ] T01.1 Models and route
-- [ ] T01.2 `pnpm nx run @cooquoi/api-client:generate`; commit
+- [x] T01.1 Models and route
+- [x] T01.2 `pnpm nx run @cooquoi/api-client:generate`; commit
 
 ## Done when
 
@@ -44,6 +44,6 @@ C# (T02); verification (T03)
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(contracts): Foodventory stock summary (E02.S08.T01)`), stop.
 
-Status: todo
+Status: done
 
 Report:

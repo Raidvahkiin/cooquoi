@@ -351,3 +351,47 @@ model IngredientStockDetail {
   rememberedShelfLives: RememberedShelfLife[];
   version: int32;
 }
+
+/** Typed filters of the stock summary (Q11). */
+model StockSummaryFilter {
+  /** Horizon in days, 0 to 60; default 3. */
+  @query @minValue(0) @maxValue(60) expiringWithinDays?: int32 = 3;
+}
+
+/** An amount without conversion, flagged and never summed. */
+model StockSummaryUnnormalized {
+  ...Quantity;
+  expiry?: plainDate;
+}
+
+/** One ingredient's summary; `code` is what goes into the compact LLM line. */
+model StockSummaryEntry {
+  ingredientId: Id;
+  code: string;
+  baseUnit: BaseUnit;
+
+  /** Effective kind. */
+  expiryKind: ExpiryKind;
+
+  /** In the base unit, put away or not. */
+  total: decimal;
+
+  earliestExpiry?: plainDate;
+
+  /** In the base unit, never `longLife`. */
+  expiringAmount: decimal;
+
+  /** In the base unit; unknown, never counted as expiring. */
+  unknownExpiryAmount: decimal;
+
+  unnormalized: StockSummaryUnnormalized[];
+  state: StockLevel;
+}
+
+/** The household's stock summary (Q11): the HTTP view of the in-process read model, for trying suggestions before any UI. */
+model StockSummary {
+  /** Hash of the household's stock versions; the stock part of the suggestion cache key. */
+  stateHash: string;
+  asOf: plainDate;
+  ingredients: StockSummaryEntry[];
+}

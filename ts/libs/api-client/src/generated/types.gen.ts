@@ -586,6 +586,55 @@ export type FoodventoryStockState = {
 };
 
 /**
+ * The household's stock summary (Q11): the HTTP view of the in-process read model, for trying suggestions before any UI.
+ */
+export type FoodventoryStockSummary = {
+    /**
+     * Hash of the household's stock versions; the stock part of the suggestion cache key.
+     */
+    stateHash: string;
+    asOf: string;
+    ingredients: Array<FoodventoryStockSummaryEntry>;
+};
+
+/**
+ * One ingredient's summary; `code` is what goes into the compact LLM line.
+ */
+export type FoodventoryStockSummaryEntry = {
+    ingredientId: CommonId;
+    code: string;
+    baseUnit: CommonBaseUnit;
+    /**
+     * Effective kind.
+     */
+    expiryKind: FoodventoryExpiryKind;
+    /**
+     * In the base unit, put away or not.
+     */
+    total: number;
+    earliestExpiry?: string;
+    /**
+     * In the base unit, never `longLife`.
+     */
+    expiringAmount: number;
+    /**
+     * In the base unit; unknown, never counted as expiring.
+     */
+    unknownExpiryAmount: number;
+    unnormalized: Array<FoodventoryStockSummaryUnnormalized>;
+    state: FoodventoryStockLevel;
+};
+
+/**
+ * An amount without conversion, flagged and never summed.
+ */
+export type FoodventoryStockSummaryUnnormalized = {
+    amount: number;
+    unit: CommonUnit;
+    expiry?: string;
+};
+
+/**
  * Where a Pantry aggregate keeps its stock.
  */
 export type FoodventoryStorageType = 'fridge' | 'freezer' | 'room';
@@ -665,6 +714,11 @@ export type FoodventoryStockItemFilterNeedsExpiry = boolean;
  * A Pantry aggregate id, or the literal `none` for the items still to put away.
  */
 export type FoodventoryStockItemFilterPantryId = string;
+
+/**
+ * Horizon in days, 0 to 60; default 3.
+ */
+export type FoodventoryStockSummaryFilter = number;
 
 export type SearchIngredientsData = {
     body?: never;
@@ -1767,6 +1821,40 @@ export type ListLowStockResponses = {
 };
 
 export type ListLowStockResponse = ListLowStockResponses[keyof ListLowStockResponses];
+
+export type GetStockSummaryData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Horizon in days, 0 to 60; default 3.
+         */
+        expiringWithinDays?: number;
+    };
+    url: '/v1/stock/summary';
+};
+
+export type GetStockSummaryErrors = {
+    /**
+     * 400 — invalid request: field errors, bad sort, missing `Idempotency-Key`.
+     */
+    400: CommonProblemDetails;
+    /**
+     * 401 — missing or invalid access token.
+     */
+    401: CommonProblemDetails;
+};
+
+export type GetStockSummaryError = GetStockSummaryErrors[keyof GetStockSummaryErrors];
+
+export type GetStockSummaryResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: FoodventoryStockSummary;
+};
+
+export type GetStockSummaryResponse = GetStockSummaryResponses[keyof GetStockSummaryResponses];
 
 export type GetIngredientStockData = {
     body?: never;

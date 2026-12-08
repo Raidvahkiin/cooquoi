@@ -1543,6 +1543,36 @@ paths:
                 $ref: '#/components/schemas/Common.ProblemDetails'
       tags:
         - Foodventory
+  /v1/stock/summary:
+    get:
+      operationId: getStockSummary
+      description: |-
+        Q11: the stock summary for planning, `expiringWithinDays` 0 to 60 (default 3). No `ETag`: `stateHash` plays that role.
+        Inline, not a template: a query-only read with no path id and no ETag.
+        Backend: `/v1/stock/summary` must not match `{ingredientId}`: order the route first or constrain it to a guid.
+      parameters:
+        - $ref: '#/components/parameters/Foodventory.StockSummaryFilter'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Foodventory.StockSummary'
+        '400':
+          description: '400 — invalid request: field errors, bad sort, missing `Idempotency-Key`.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Common.ProblemDetails'
+        '401':
+          description: 401 — missing or invalid access token.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Common.ProblemDetails'
+      tags:
+        - Foodventory
   /v1/stock/{ingredientId}:
     get:
       operationId: getIngredientStock
@@ -2154,6 +2184,18 @@ components:
       description: A Pantry aggregate id, or the literal `none` for the items still to put away.
       schema:
         type: string
+      explode: false
+    Foodventory.StockSummaryFilter:
+      name: expiringWithinDays
+      in: query
+      required: false
+      description: Horizon in days, 0 to 60; default 3.
+      schema:
+        type: integer
+        format: int32
+        minimum: 0
+        maximum: 60
+        default: 3
       explode: false
   schemas:
     Common.BaseUnit:
@@ -3095,6 +3137,83 @@ components:
           items:
             $ref: '#/components/schemas/Foodventory.StockItemView'
       description: Every item of the IngredientStock aggregate after the write; `stockVersion` is its new ETag.
+    Foodventory.StockSummary:
+      type: object
+      required:
+        - stateHash
+        - asOf
+        - ingredients
+      properties:
+        stateHash:
+          type: string
+          description: Hash of the household's stock versions; the stock part of the suggestion cache key.
+        asOf:
+          type: string
+          format: date
+        ingredients:
+          type: array
+          items:
+            $ref: '#/components/schemas/Foodventory.StockSummaryEntry'
+      description: "The household's stock summary (Q11): the HTTP view of the in-process read model, for trying suggestions before any UI."
+    Foodventory.StockSummaryEntry:
+      type: object
+      required:
+        - ingredientId
+        - code
+        - baseUnit
+        - expiryKind
+        - total
+        - expiringAmount
+        - unknownExpiryAmount
+        - unnormalized
+        - state
+      properties:
+        ingredientId:
+          $ref: '#/components/schemas/Common.Id'
+        code:
+          type: string
+        baseUnit:
+          $ref: '#/components/schemas/Common.BaseUnit'
+        expiryKind:
+          $ref: '#/components/schemas/Foodventory.ExpiryKind'
+          description: Effective kind.
+        total:
+          type: number
+          format: decimal
+          description: In the base unit, put away or not.
+        earliestExpiry:
+          type: string
+          format: date
+        expiringAmount:
+          type: number
+          format: decimal
+          description: In the base unit, never `longLife`.
+        unknownExpiryAmount:
+          type: number
+          format: decimal
+          description: In the base unit; unknown, never counted as expiring.
+        unnormalized:
+          type: array
+          items:
+            $ref: '#/components/schemas/Foodventory.StockSummaryUnnormalized'
+        state:
+          $ref: '#/components/schemas/Foodventory.StockLevel'
+      description: One ingredient's summary; `code` is what goes into the compact LLM line.
+    Foodventory.StockSummaryUnnormalized:
+      type: object
+      required:
+        - amount
+        - unit
+      properties:
+        amount:
+          type: number
+          format: decimal
+        unit:
+          $ref: '#/components/schemas/Common.Unit'
+        expiry:
+          type: string
+          format: date
+      description: An amount without conversion, flagged and never summed.
     Foodventory.StorageType:
       type: string
       enum:
