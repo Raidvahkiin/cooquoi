@@ -13,8 +13,8 @@ Written by the cleanup pass after each story (`.agents/prompts/cleanup-pass.md`)
 | `Cooquoi.Context.Foodventory/Features/ListExpiringStockItems/ListExpiringStockItemsEndpoint.cs:35` | "Today" is the UTC day, not the household's | story | waits for household time zones |
 | `Cooquoi.Context.Foodventory/Features/GetStockSummary/GetStockSummary.cs:9` | `[Range]` duplicates the validator 0-60 rule but OpenAPI generation needs it (drift fails without); keep | quick | wontfix |
 | `aspire/keycloak/realms/cooquoi-realm.json:76` | `enabled` is a quoted placeholder string: verify the client is disabled without `COOQUOI_DEV_CLI_ENABLED` (needs Aspire) | quick | todo |
-| `docs/backlog/E02-foodventory-api/findings.md` #1 | Default pantries appear after sign-in (`HouseholdCreated` event), not with it: `GET /v1/pantries` right after the first `me:sign-in` is empty | story | behaviour change |
+| `docs/backlog/E02-foodventory-api/findings.md` #1 | Default pantries appear after sign-in (`HouseholdCreated` event), not with it: `GET /v1/pantries` right after the first `me:sign-in` is empty | story | todo (E04.S05) |
 | `docs/backlog/E02-foodventory-api/findings.md` #2 | A split-off stock item loses its proposed expiry date (`MoveItem` split path) | story | behaviour change |
-| `docs/backlog/E02-foodventory-api/findings.md` #4 | Malformed JSON body returns 400 `httpstatuses.com/400` without an error `code`; map to a catalogued validation error | story | behaviour change |
+| `docs/backlog/E02-foodventory-api/findings.md` #4 | Malformed JSON body returns 400 `httpstatuses.com/400` without an error `code`; map to a catalogued validation error | story | todo (E04.S05) |
 | `docs/backlog/E02-foodventory-api/findings.md` #6 | Wolverine `RejectUnparseableQueryValues` is false: a bad `?page=abc` binds the default; set it to true (changes responses) | story | behaviour change |
 | `dotnet/AGENTS.md` | Says API `:5281`; under Aspire it is `https://localhost:7281` (findings #7) | quick | done |

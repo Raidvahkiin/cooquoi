@@ -32,13 +32,14 @@ Status: `todo` · `doing` · `done` · `blocked (<why>)` · `dropped`.
 | [E01](E01-spike-walking-skeleton/epic.md) | Spike walking skeleton | done (S06 deferred) |
 | [E02](E02-foodventory-api/epic.md) | Foodventory API: manual stock (roadmap step 1) | done |
 | [E03](E03-portable-domain/epic.md) | Portable domain and offline-ready API (before E02.S06) | S01–S02 done; S03–S04 deferred until mobile work (webapp first) |
+| [E04](E04-easy-manual-add/epic.md) | Easy manual add: Market products → Foodventory (roadmap step 2) | todo |
 
 ## Roadmap after E01
 
 Decided 2026-11-22: **API first, suggestions before UI.** The goal is the core domain (Planning & Suggestion) answering "what can I cook?" through the API, fed by real stock, before any new screen is built.
 
 1. **Foodventory**: model ([docs/contexts/foodventory](../contexts/foodventory/)), then the API with manual stock entry
-2. **Product scan / receipt input** into Foodventory (at least the API), or manual add only if scan waits
+2. **Manual add through Market products; scan later** ([ADR 0025](../architecture/adr/0025-market-feeds-foodventory-with-ingredients.md), [E04](E04-easy-manual-add/epic.md)): the Market context resolves a typed list to products and publishes `IngredientsAcquired`; the Foodventory context restocks. Barcode scan and receipts become Market inputs later
 3. **Cookbook and Market**: the minimum suggestions need (recipes with quantities; prices at preferred vendors)
 4. **Planning & Suggestion API**: ranked suggestions ([ADR 0005](../architecture/adr/0005-ai-suggestions-token-strategy.md))
 5. **UI** for the above, once the API is ready

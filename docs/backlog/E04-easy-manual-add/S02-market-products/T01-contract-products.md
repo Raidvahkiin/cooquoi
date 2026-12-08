@@ -1,0 +1,47 @@
+# E04.S02.T01 — Contract: Market context, Product routes, models, errors
+
+## Goal
+
+The TypeSpec contract declares the Market context with C2, C3, Q2 and Q3, the `Product` models and the `market.*` error codes, and the client is regenerated.
+
+## Read only
+
+- [Market use cases](../../../contexts/market/use-cases.md) Q2, Q3, C2, C3; [domain model](../../../contexts/market/domain-model.md) "Product (aggregate root)", MK1, MK3, MK6
+- `contracts/contexts/foodventory/{main,models,errors,routes}.tsp` (layout to copy)
+- `contracts/main.tsp:3-6` (context imports)
+- `contracts/common/operations.tsp` (templates: List `:18`, Read `:25`, Create `:35`, ReplaceAction `:88`)
+
+## Reference
+
+- New folder `contracts/contexts/market/` mirroring `contracts/contexts/foodventory/`; import it in `contracts/main.tsp`.
+- Routes: `createProduct` = `Create` (`POST /v1/products`, body has client `id?`); `editProduct` = `ReplaceAction` (`POST /v1/products/{id}:edit`, If-Match); `searchProducts` = `List` (`GET /v1/products?q=&page=&pageSize=`); `getProduct` = `Read`.
+- Models: `Product` (id, scope `shared|household`, name, brand?, barcode?, ingredientId?, ingredientName?, packSize? `{ amount, unit }`, source `curated|household|ai`, ingredientRetired, version), `ProductSummary` for the list.
+- Errors (`contracts/contexts/market/errors.tsp`): `market.packSizeNeedsIngredient`, `market.unitNotKnownForIngredient` (params ingredient, unit), `market.productNotEditable` (shared product), `market.ingredientRetired`. Name lengths are validation (`common.validation`).
+
+## Skills
+
+`contract`
+
+## Model
+
+sonnet
+
+## Out of scope
+
+C1, Q4 (E04.S03.T01); Q1 resolve (E04.S04.T01); C# (T02–T04).
+
+## Subtasks
+
+- [ ] T01.1 `models.tsp`, `errors.tsp`
+- [ ] T01.2 `routes.tsp`, `main.tsp`, root import
+- [ ] T01.3 Regenerate the client and the OpenAPI file per the `contract` skill; webapp still typechecks
+
+## Done when
+
+`pnpm nx run-many -t build typecheck -p @cooquoi/contracts @cooquoi/api-client @cooquoi/webapp 2>&1 | tail -5` passes, and `pnpm nx run @cooquoi/contracts:drift 2>&1 | tail -8` lists exactly the four new operations as missing.
+
+Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(contracts): Market products (E04.S02.T01)`), stop.
+
+Status: todo
+
+Report:

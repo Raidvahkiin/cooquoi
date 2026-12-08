@@ -1,0 +1,55 @@
+# E04 — Easy manual add (Market products → Foodventory)
+
+## Goal
+
+A household member types a list of what they bought ("lait entier 1L, Danette x4, 3 tomates") in one free-text input, checks the resolved products as editable chips, and confirms: the Market context records the addition and publishes `IngredientsAcquired`, and the Foodventory context restocks the ingredients (`source = market`). Roadmap step 2, manual add first; scan later. Webapp first.
+
+## Source
+
+- [ADR 0025](../../architecture/adr/0025-market-feeds-foodventory-with-ingredients.md) Decision
+- [Market domain model](../../contexts/market/domain-model.md) (MK1–MK9, domain services, persistence notes) and [use cases](../../contexts/market/use-cases.md) (Q1–Q4, C1–C3)
+- [Foodventory use cases](../../contexts/foodventory/use-cases.md) "Events consumed" (`IngredientsAcquired`), S1
+- [ADR 0023](../../architecture/adr/0023-domain-only-assemblies.md) (`Cooquoi.Context.Market.Domain` + `.Domain.Tests`) and [ADR 0024](../../architecture/adr/0024-offline-server-authority.md) Decision §7–§8 (client ids, `occurredOn`, R1–R4)
+- [debt.md](../debt.md) findings #1 and #4; [direction.md](../direction.md) 2026-12-08
+
+## Rules for every story
+
+- Every new command follows ADR 0024 §7–§8: client-supplied ids, `occurredOn` where the date drives rules, R1 (one domain call per endpoint), R3 (a reaction handler maps the event to one domain call), R4 (validators check shape only).
+- Contract first (`contract` skill), drift `none` at the end of each story, error-catalogue test green.
+- No external search engine: Postgres `pg_trgm` + `unaccent`, the Foodpedia search pattern.
+- Naming: "Market context" vs "Product aggregate", "Foodventory context" vs "IngredientStock aggregate", never bare.
+
+## Out of scope
+
+- Barcode scan, Open Food Facts (Market OQ4), receipts.
+- Vendors and prices (roadmap step 3).
+- Curator flows (shared products, promotion).
+- Put away from the webapp (moving items into a Pantry aggregate); debt finding #2 (split loses the proposed expiry) comes with it.
+- Phone-only E03.S03/S04 (deferred).
+
+## Stories
+
+| Id | Title | Status | Depends on |
+|---|---|---|---|
+| [E04.S01](S01-foodpedia-catalogue/story.md) | Foodpedia catalogue coverage: ~1,000 ingredients with French names and synonyms | todo | — |
+| [E04.S02](S02-market-products/story.md) | Market context skeleton and Product aggregate (C2, C3, Q2, Q3) | todo | — |
+| [E04.S03](S03-add-to-stock/story.md) | Add to stock: StockAddition, `IngredientsAcquired`, Foodventory restock (C1, Q4) | todo | E04.S02 |
+| [E04.S04](S04-resolver/story.md) | Text resolver: normalizer, aliases, Q1 resolve, alias learning | todo | E04.S03 |
+| [E04.S05](S05-behaviour-fixes/story.md) | Behaviour fixes the webapp flow hits (debt #1 pantries after sign-in, #4 uncoded 400) | todo | — |
+| [E04.S06](S06-webapp-add/story.md) | Webapp: magic input, chips, add again, direct add, to put away | todo | E04.S04, E04.S05 |
+| [E04.S07](S07-ai-fallback/story.md) | AI fallback for the resolver | blocked (OQ2 decision) | E04.S04 |
+
+S01, S02 and S05 can start in parallel (Foodpedia seed, new Market projects, Household/Platform files). S01 is not a hard dependency of S04, but the resolver's Foodpedia step is only useful with the catalogue loaded.
+
+## Open questions
+
+| # | Question | Default (**Decided** when confirmed) |
+|---|---|---|
+| OQ1 | Catalogue source and licence: CIQUAL (ANSES, data.gouv.fr) or Wikidata? | E04.S01.T01 confirms the licence before any download: CIQUAL (Licence Ouverte / Etalab, attribution) for the French food list, Wikidata (CC0) for en/vi labels. Attribution line in `docs/` if CIQUAL is used |
+| OQ2 | AI fallback for the resolver: provider, cost cap per household, privacy note (= Market OQ2) | Small model, one call per list, cache through aliases, daily cap per household, ADR 0005's provider. **Blocks E04.S07** |
+| OQ3 | One-shot AI fill of missing catalogue fields (expiry kind, shelf life, storage, conversions, en/vi names, synonyms): who pays, who reviews? | The worker session fills them itself in batches (no API key, no runtime cost); the user reviews a summary file before the commit |
+| OQ4 | A product whose ingredient is not in the Foodpedia catalogue (= Market OQ1) | Allowed with no ingredient: `notStocked` (MK4); pending-ingredient proposals come later |
+| OQ5 | Seed shared products, or start empty and learn (= Market OQ3)? | Start empty; S01's catalogue coverage matters more |
+| OQ6 | Foodpedia `IngredientRestored`: Foodpedia C10 (restore) is not built, so the event does not exist | E04 reacts to `IngredientRetired` only; Market and Foodventory react to `IngredientRestored` when Foodpedia C10 is built |
+| OQ7 | Resolver candidate "new product for ingredient X": C1 creates a household Product aggregate per typed text ("tomates" → product for Tomato) | Yes, as in Market Q1/C1; the alias makes the next add exact. Revisit if household catalogues grow noisy |
+| OQ8 | List splitting in the magic input | The webapp splits on new lines, commas and semicolons; everything else (quantities, "x4", units) is the resolver's job (MK5). No strict format |

@@ -1,0 +1,35 @@
+# E04.S02 — Market context skeleton and Product aggregate
+
+## Goal
+
+The Market context exists as a module with its own schema, a domain-only project and mirrored tests (ADR 0023). A household member creates a household Product aggregate (C2), edits it (C3), searches products (Q2) and reads one (Q3). Products linked to a retired Foodpedia ingredient are flagged.
+
+## Acceptance
+
+- [ ] Projects `Cooquoi.Context.Market`, `Cooquoi.Context.Market.Domain`, `tests/Cooquoi.Context.Market.Tests`, `tests/Cooquoi.Context.Market.Domain.Tests` in `Cooquoi.slnx`; architecture tests cover them; schema `market`.
+- [ ] Domain tests `MK1_…`, `MK3_…`, `MK6_…`: name 1–120, brand ≤ 60; pack size needs an ingredient, amount > 0, unit known for that ingredient or `pack`.
+- [ ] C2 `POST /v1/products` (client id, Idempotency-Key) → 201 + `Location`; `ProductCreated`.
+- [ ] C3 `POST /v1/products/{id}:edit` (If-Match) on a household product → 204 + ETag; a shared product → 422; another household's → 404 (MK6); `ProductRenamed` / `ProductLinked`.
+- [ ] Q2 `GET /v1/products?q=` trigram + unaccent on names, household first, paged; Q3 `GET /v1/products/{id}` with ETag.
+- [ ] Foodpedia `IngredientRetired` flags linked products (`ingredientRetired = true`), tracked-session test. `IngredientRestored` waits for Foodpedia C10 (E04-OQ6).
+- [ ] Drift `none`; error-catalogue test green.
+
+## Context
+
+- [Market domain model](../../../contexts/market/domain-model.md) "Product (aggregate root)", "Invariants", "Persistence notes"
+- [Market use cases](../../../contexts/market/use-cases.md) Q2, Q3, C2, C3
+- `dotnet/AGENTS.md` "Layout", "Hard rules", "Domain"
+- [ADR 0023](../../../architecture/adr/0023-domain-only-assemblies.md) Decision
+
+## Tasks
+
+| Id | Title | Status | Depends on | Parallel-safe | Session |
+|---|---|---|---|---|---|
+| [T01](T01-contract-products.md) | Contract: Market context, Product routes, models, errors | todo | — | yes | |
+| [T02](T02-product-domain.md) | Market domain project: Product aggregate (MK1, MK3, MK6) | todo | — | yes | |
+| [T03](T03-context-skeleton.md) | Market module, schema, persistence, Foodpedia adapter, retired reaction | todo | T02 | no | |
+| [T04](T04-product-endpoints.md) | Endpoints C2, C3, Q2, Q3 | todo | T01, T03 | no | |
+
+T01 (`contracts/`) and T02 (`dotnet/src/Cooquoi.Context.Market.Domain/`, its tests) touch disjoint files. MK2 (barcode uniqueness) is only the unique index in T03: no command sets a barcode before the scan epic.
+
+## Summary
