@@ -1,4 +1,3 @@
-using Cooquoi.Context.Foodventory.Domain.IngredientStocks;
 using Cooquoi.Context.Foodventory.Integration;
 using Cooquoi.Context.Foodventory.Persistence;
 using Cooquoi.Context.Foodventory.Persistence.Lookups;
@@ -35,8 +34,7 @@ public static class ListExpiringStockItemsEndpoint
         // shortcut: today is the UTC day, not the household's; upgrade when households get a time zone
         var today = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
         var last = today.AddDays(query.WithinDays ?? ListExpiringStockItems.DefaultWithinDays);
-        var rows = StockItemQueries.Rows(db, householdId)
-            .Where(row => row.ExpiresOn <= last && row.ExpiryKind != ExpiryKind.LongLife);
+        var rows = StockItemQueries.Rows(db, householdId).ExpiringBy(last);
         if (query.IncludeExpired == false)
         {
             rows = rows.Where(row => row.ExpiresOn >= today);

@@ -20,7 +20,7 @@ A household member reads their stock five ways: by pantry (including "to put awa
 - [Foodventory use cases](../../../contexts/foodventory/use-cases.md) "Queries"
 - [Foodventory domain model](../../../contexts/foodventory/domain-model.md) "Expiry" (suggested pantry), "Threshold", "Persistence notes" (indexes)
 - `dotnet/src/Cooquoi.Context.Foodpedia/Features/SearchIngredients/` (`IngredientSearch.cs:19`, `SearchIngredientsEndpoint.cs:20-39`, `SearchIngredients.cs:13`)
-- Open questions Q5, Q7, Q8 ([epic](../epic.md#open-questions))
+- Open questions E02-OQ5, E02-OQ7, E02-OQ8 ([epic](../epic.md#open-questions))
 
 ## Tasks
 
@@ -37,4 +37,4 @@ T02 and T03 share the name lookup and `dotnet/generated/openapi.json`, so they r
 Q2–Q6 are live, household-scoped (FV2), projected from the tables with `AsNoTracking`, `SortMap`, `ToPageAsync` (ADR 0024). R2: `total` = SUM(`normalized_amount`) like `IngredientStockAggregate.Total`, `state` = the stored `level`, effective kind = override ?? kind; reads and write responses share the row-based `StockItemViews.From`.
 No `name` sort (names live in Foodpedia); `q` on Q3 uses the new `IFoodpediaCatalog.SearchIngredientIdsAsync` (all statuses, best 200). `q` is ignored on Q2/Q5/Q6 (shared `ListOperation` template).
 Review fixes (7a2b8cf): Q4 effective kind, Q3 `pantryId` validator, sort-key docs, retired ingredients searchable, 401/FV2 tests.
-Left: Q5 "today" is the UTC day (shortcut comment); no test pins the `FactsOrRetired` fallback; `expiryUnusual` (Q8) still false.
+Left: Q5 "today" is the UTC day (shortcut comment); no test pins the `FactsOrRetired` fallback; `expiryUnusual` (E02-OQ8) still false.

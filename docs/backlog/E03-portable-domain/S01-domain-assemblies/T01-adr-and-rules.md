@@ -19,7 +19,7 @@ These are the facts to put in ADR 0023. Do not re-derive them.
 **Context:**
 - The user wants an offline-capable mobile app later. ADR 0007 names Flutter, and Avalonia is being considered.
 - The domain is already pure by namespace (`DependencyRulesTests.cs:11`), but it lives in the same project as EF Core, Wolverine and ASP.NET, so nothing can reference it alone.
-- A spike (branch `claude/spike-flutter-native-domain-1dc352`, `docs/architecture/spike-flutter-native-domain.md`) compiled the Foodventory domain with Native AOT and got 0 trim or AOT warnings. FV7 passed through an exported C entry point.
+- A spike (branch `claude/spike-flutter-native-domain-1dc352`) compiled the Foodventory domain with Native AOT and got 0 trim or AOT warnings. FV7 passed through an exported C entry point.
 
 **Decision:**
 1. One project per context, `Cooquoi.Context.<Name>.Domain`, in a sibling folder `src/Cooquoi.Context.<Name>.Domain/`.

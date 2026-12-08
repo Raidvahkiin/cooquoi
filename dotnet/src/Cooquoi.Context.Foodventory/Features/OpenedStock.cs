@@ -12,7 +12,7 @@ using Raidvahkiin.Ddd;
 namespace Cooquoi.Context.Foodventory.Features;
 
 /// <summary>
-/// The IngredientStock aggregate a replace-style write on <c>/v1/stock/{ingredientId}:…</c> works on (Q6): the household's
+/// The IngredientStock aggregate a replace-style write on <c>/v1/stock/{ingredientId}:…</c> works on (E02-OQ6): the household's
 /// stock when it exists (<c>If-Match</c> required), a new one otherwise (no precondition, created on the fly).
 /// </summary>
 internal sealed record OpenedStock(IngredientStockAggregate Stock, FoodpediaFacts Facts, bool Existed)

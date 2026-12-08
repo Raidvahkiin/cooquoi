@@ -14,14 +14,14 @@ The Foodventory context consumes the Foodpedia integration events from E02.S01.T
 - `dotnet/src/Cooquoi.Context.Foodpedia/PublicApi/Events/`
 - `dotnet/src/Cooquoi.Context.Foodventory/Integration/HouseholdCreatedHandler.cs`
 - `dotnet/tests/Cooquoi.Context.Foodventory.Tests/Integration/HouseholdCreatedHandlerTests.cs` (tracked-session test)
-- Open question Q9 ([epic](../epic.md#open-questions))
+- Open question E02-OQ9 ([epic](../epic.md#open-questions))
 
 ## Reference
 
 - One `…Handler` per event in `Integration/`, copying `HouseholdCreatedHandler`. Load every IngredientStock aggregate with that `ingredient_id` (all households; a system actor) and fresh facts from `FoodpediaFactsProvider`, then make one domain call per aggregate: `ApplyFoodpediaConversions` / `ChangeFoodpediaExpiryKind` / `MarkIngredientRetired`. Wolverine saves once.
 - R3: the handler only maps the event's fields to that one domain call; no business logic, no branching on state. R2: re-normalization and level changes happen inside the aggregate.
 - Idempotent by state: applying the same facts twice changes nothing and raises nothing.
-- No handlers for `BaseUnitChanged`, `ConversionRemoved` or `IngredientRestored` (Q9: the Foodpedia events do not exist yet).
+- No handlers for `BaseUnitChanged`, `ConversionRemoved` or `IngredientRestored` (E02-OQ9: the Foodpedia events do not exist yet).
 
 ## Skills
 

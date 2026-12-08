@@ -45,7 +45,7 @@ The summary (E02.S08); Q2/Q5 (T02)
 - [x] T03.1 `IngredientStockRows` projection
 - [x] T03.2 `ListIngredientStocks` (Q3) + tests (total sums put away and not, unnormalized listed not summed, `q` in fr, `pantryId` filter, state)
 - [x] T03.3 `GetIngredientStock` (Q4) + tests (ETag = version, 404 other household)
-- [x] T03.4 `ListLowStock` (Q6) + tests (no threshold excluded, `includeOverstock`)
+- [x] T03.4 `ListLowStock` (E02-OQ6) + tests (no threshold excluded, `includeOverstock`)
 - [x] T03.5 Drift `none`, catalogue green
 
 ## Done when

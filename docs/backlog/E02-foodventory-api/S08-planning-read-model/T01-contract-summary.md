@@ -10,7 +10,7 @@ The contract declares `GET /v1/stock/summary` with the `StockSummary` model, fie
 - [Foodventory use cases](../../../contexts/foodventory/use-cases.md) "Read model (in-process query)"
 - `contracts/common/operations.tsp` (`CollectionReadOperation` from E02.S02.T03, `ReadOperation`)
 - `contracts/contexts/foodventory/{models,routes}.tsp`
-- Open question Q11 ([epic](../epic.md#open-questions))
+- Open question E02-OQ11 ([epic](../epic.md#open-questions))
 
 ## Reference
 

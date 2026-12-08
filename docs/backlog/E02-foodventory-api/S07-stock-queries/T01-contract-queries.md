@@ -11,7 +11,7 @@ The contract declares the five read operations with their filters, sort keys and
 - `contracts/contexts/foodpedia/routes.tsp:12-26` (`ListOperation` with filter, `ReadOperation`), the `IngredientFilter` model in `models.tsp`
 - `contracts/common/operations.tsp:18-34`
 - `contracts/contexts/foodventory/models.tsp` (`StockItemView`, `StockState`, `Quantity`, `ExpiryKind`, `IngredientStockPath`, `SetThreshold`, `DefineHouseholdConversion`)
-- Open questions Q5, Q7 ([epic](../epic.md#open-questions))
+- Open questions E02-OQ5, E02-OQ7 ([epic](../epic.md#open-questions))
 
 ## Reference
 

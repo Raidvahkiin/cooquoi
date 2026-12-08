@@ -19,7 +19,7 @@ The `Domain/` folder of each bounded context (Foodventory, Foodpedia, Household)
 
 ## Context
 
-- [Spike](../../../architecture/spike-flutter-native-domain.md) §1 "Dependencies" and "What would have to move or change", on branch `claude/spike-flutter-native-domain-1dc352`. The facts needed here are copied into the task files.
+- Spike §1 "Dependencies" and "What would have to move or change", on branch `claude/spike-flutter-native-domain-1dc352`. The facts needed here are copied into the task files.
 - [ADR 0014](../../../architecture/adr/0014-backend-structure.md) §1 "Solution layout", §5 "Dependency rules"
 - `dotnet/AGENTS.md` "Layout", "Hard rules", "Domain"
 - `dotnet/tests/Cooquoi.Architecture.Tests/CooquoiArchitecture.cs:17-28` (`OwnAssemblies`), `DependencyRulesTests.cs:11-16`, `MirroredTestRulesTests.cs:51-57` (`MirroredPath`)

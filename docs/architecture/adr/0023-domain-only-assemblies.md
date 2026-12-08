@@ -9,7 +9,7 @@ An offline-capable mobile app is planned. [ADR 0007](0007-mobile-strategy.md) na
 
 The domain is already pure by namespace (`DependencyRulesTests`: `Domain/` uses only `Raidvahkiin.Ddd` and `Cooquoi.SharedKernel`), but it lives in the same project as EF Core, Wolverine and ASP.NET, so nothing can reference it alone, and the compiler cannot enforce its purity.
 
-A spike (branch `claude/spike-flutter-native-domain-1dc352`, `docs/architecture/spike-flutter-native-domain.md`) compiled the Foodventory context's domain with Native AOT and got 0 trim or AOT warnings. Rule FV7 passed through an exported C entry point.
+A spike (branch `claude/spike-flutter-native-domain-1dc352`) compiled the Foodventory context's domain with Native AOT and got 0 trim or AOT warnings. Rule FV7 passed through an exported C entry point.
 
 | Option | Verdict |
 |---|---|

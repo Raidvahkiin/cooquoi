@@ -160,7 +160,7 @@ dotnet build dotnet/Cooquoi.slnx -v q -nologo -clp:ErrorsOnly
 dotnet test --solution dotnet/Cooquoi.slnx -v q --no-progress        # Microsoft Testing Platform
 dotnet test --project dotnet/tests/<Project> -v q --no-progress
 dotnet format dotnet/Cooquoi.slnx --verify-no-changes
-aspire start                                           # from aspire/Cooquoi.AppHost; dashboard :15149, API :5281, webapp :3000
+aspire start                                           # from aspire/Cooquoi.AppHost; dashboard :15149, API https://localhost:7281, webapp :3000
 ```
 
 CI runs these as its `dotnet` job (build, test, format), not through Nx. The build writes `dotnet/generated/openapi.json`; commit it with any endpoint change, because CI fails on `git diff --exit-code dotnet/generated` and the contract drift check (`pnpm nx run @cooquoi/contracts:drift`) reads that committed file.

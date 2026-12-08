@@ -11,7 +11,7 @@
 - `contracts/main.tsp:3-15`, `contracts/contexts/foodpedia/{main,errors,routes}.tsp` (structure), `models.tsp:16` (union)
 - `contracts/common/operations.tsp:18-90` (List, Read, Create, Action, ReplaceAction)
 - `ts/apps/cooquoi-webapp/messages/en.json` `errors` (shape of an error message entry)
-- Open questions Q4, Q5 ([epic](../epic.md#open-questions))
+- Open questions E02-OQ4, E02-OQ5 ([epic](../epic.md#open-questions))
 
 ## Reference
 

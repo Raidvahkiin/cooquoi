@@ -13,7 +13,7 @@ public static class GetStockSummaryEndpoint
     /// <summary>OpenAPI responses: 200, 400, 401 as the list template (the literal route wins over <c>/v1/stock/{ingredientId}</c>).</summary>
     public static void Configure(HttpChain chain) => OperationContract.List(chain);
 
-    /// <summary>Q11: the in-process stock summary of the caller's household, as of today.</summary>
+    /// <summary>E02-OQ11: the in-process stock summary of the caller's household, as of today.</summary>
     [WolverineGet("/v1/stock/summary", OperationId = "getStockSummary")]
     [Authorize]
     [NonTransactional]

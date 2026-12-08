@@ -16,6 +16,13 @@ internal static class StockItemQueries
         .Add("expiry", row => row.ExpiresOn)
         .Add("added", row => row.AddedOn);
 
+    /// <summary>Long-life items never expire in the sense of Q5 and the stock summary.</summary>
+    public static IQueryable<StockItemRow> NotLongLife(this IQueryable<StockItemRow> rows) =>
+        rows.Where(row => row.ExpiryKind != ExpiryKind.LongLife);
+
+    public static IQueryable<StockItemRow> ExpiringBy(this IQueryable<StockItemRow> rows, DateOnly last) =>
+        rows.NotLongLife().Where(row => row.ExpiresOn <= last);
+
     public static IQueryable<StockItemRow> Rows(FoodventoryDbContext db, Guid householdId) =>
         db.IngredientStocks.AsNoTracking()
             .Where(stock => stock.HouseholdId == householdId)

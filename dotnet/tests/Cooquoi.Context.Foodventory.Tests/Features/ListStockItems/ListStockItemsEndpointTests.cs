@@ -1,4 +1,10 @@
+using Cooquoi.Context.Foodpedia.Domain.Ingredients;
+using Cooquoi.Context.Foodpedia.Features.CreateIngredient;
+using Cooquoi.Context.Foodpedia.Persistence;
 using Cooquoi.Context.Foodventory.Tests.Support;
+using Cooquoi.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Cooquoi.Context.Foodventory.Tests.Features.ListStockItems;
 
@@ -20,6 +26,30 @@ public sealed class ListStockItemsEndpointTests(ApiFixture api)
         item.PantryId.ShouldBeNull();
         item.SuggestedPantryId.ShouldNotBeNull();
         (await api.GetPantryStorageAsync(subject, item.SuggestedPantryId!.Value)).ShouldBe("fridge");
+    }
+
+    [Fact]
+    public async Task An_ingredient_Foodpedia_no_longer_knows_is_still_listed_named_by_its_id()
+    {
+        var subject = await api.NewUserAsync();
+        var created = await api.Host.Scenario(s =>
+        {
+            s.AsCurator().WithIdempotencyKey();
+            s.Post.Json(new CreateIngredient($"test-{Guid.NewGuid():N}"[..20], [new("en", $"Vanished {Guid.NewGuid():N}")], "g", ["category:fish-seafood"], "estimated", null, new(2, "fridge"))).ToUrl("/v1/ingredients");
+            s.StatusCodeShouldBe(201);
+        });
+        var id = (await created.ReadAsJsonAsync<CreatedIngredient>())!.Id;
+        await api.RestockAsync(subject, id, 100, "g");
+        await using (var scope = api.Host.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<FoodpediaDbContext>();
+            db.Ingredients.Remove(await db.Ingredients.SingleAsync(i => i.Id == new IngredientId(id), TestContext.Current.CancellationToken));
+            await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+        }
+
+        var page = await api.GetItemsAsync(subject, "/v1/stock-items?pantryId=none");
+
+        page.Items.ShouldHaveSingleItem().IngredientName.ShouldBe(id.ToString());
     }
 
     [Fact]

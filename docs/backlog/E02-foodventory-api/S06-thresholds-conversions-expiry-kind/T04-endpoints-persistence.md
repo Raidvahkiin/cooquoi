@@ -2,7 +2,7 @@
 
 ## Goal
 
-The new IngredientStock state is persisted (threshold, level, household conversions, override, remembered shelf lives, `ingredient_retired`), and `:set-threshold`, `:override-expiry-kind`, `:define-conversion` and `:remove-conversion` work and return `StockState`. On an ingredient with no IngredientStock aggregate yet, the first write creates it (Q6).
+The new IngredientStock state is persisted (threshold, level, household conversions, override, remembered shelf lives, `ingredient_retired`), and `:set-threshold`, `:override-expiry-kind`, `:define-conversion` and `:remove-conversion` work and return `StockState`. On an ingredient with no IngredientStock aggregate yet, the first write creates it (E02-OQ6).
 
 ## Read only
 
@@ -12,7 +12,7 @@ The new IngredientStock state is persisted (threshold, level, household conversi
 - `dotnet/src/Cooquoi.Context.Foodventory/Features/AdjustStockItem/` (`OperationContract.ReplaceActionWithResult`, `StockState` response: the pattern to copy)
 - `dotnet/src/Cooquoi.Context.Foodventory/Features/Restock/RestockEndpoint.cs:50-60` (create-on-the-fly with `IngredientStockAggregate.Create`)
 - `contracts/contexts/foodventory/routes.tsp` (the four routes from T01)
-- Open question Q6 ([epic](../epic.md#open-questions))
+- Open question E02-OQ6 ([epic](../epic.md#open-questions))
 
 ## Reference
 
@@ -20,7 +20,7 @@ The new IngredientStock state is persisted (threshold, level, household conversi
 - Endpoints `Features/SetThreshold/`, `OverrideExpiryKind/`, `DefineHouseholdConversion/`, `RemoveHouseholdConversion/`, each copying `AdjustStockItem`:
   - `Configure` → `OperationContract.ReplaceActionWithResult(chain)`; response `StockState` (`StockState.From(…, StockState.VersionAfterSave(stock))`) + ETag via `IfMatch.SetETagAfterSave`.
   - `LoadAsync` by `(household, ingredientId)`, returning null when absent. When absent, create it like `RestockEndpoint` does (`IngredientStockId.New()` in the endpoint, facts from `FoodpediaFactsProvider`); a retired ingredient → 422 `foodventory.ingredientRetired`, raised by the domain, not the endpoint.
-  - `IfMatch.Require` only when the aggregate already existed (Q6).
+  - `IfMatch.Require` only when the aggregate already existed (E02-OQ6).
   - R1: the endpoint does HTTP, If-Match/ETag, loading and the household scope, then one domain call. R4: validators check shape only (enum values, required fields); FV10/FV11 errors come from the domain.
 - Restock proposals and consumption use household conversions: check that `RestockEndpoint` and the consume endpoints pass the aggregate's conversions through (they should already, via the aggregate after T02), and adjust only if not.
 

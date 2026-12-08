@@ -11,7 +11,7 @@ The contract declares S1 `restock` and S2 `moveStockItem`, both returning a body
 - `contracts/common/operations.tsp:52-90` (Action, ReplaceAction: 204, no body)
 - `contracts/contexts/foodventory/{models,routes,errors}.tsp` (from E02.S02.T03)
 - `contracts/contexts/foodpedia/models.tsp:53` (ShelfLife: a date and storage shape)
-- Open questions Q4, Q8 ([epic](../epic.md#open-questions))
+- Open questions E02-OQ4, E02-OQ8 ([epic](../epic.md#open-questions))
 
 ## Reference
 
@@ -23,7 +23,7 @@ The contract declares S1 `restock` and S2 `moveStockItem`, both returning a body
   - `id`, `ingredientId`, `ingredientName`, `pantryId?`.
   - `entered: Quantity`, `remaining: Quantity`, `normalized?: Quantity` (base unit; absent = unnormalized).
   - `expiry?: { date: plainDate, source: "proposed" | "manual" }`, `expiryKind: ExpiryKind` (effective).
-  - `expiryMissing: boolean`, `expiryUnusual: boolean` (Q8), `ingredientRetired: boolean`, `addedOn: plainDate`.
+  - `expiryMissing: boolean`, `expiryUnusual: boolean` (E02-OQ8), `ingredientRetired: boolean`, `addedOn: plainDate`.
   - `suggestedPantryId?`, `stockVersion: int32` (the IngredientStock ETag for later If-Match writes).
 - `ExpiryKind` is the Foodventory context's own union (same values as Foodpedia's).
 - Errors: add the four codes to `FoodventoryErrorCode`. Each route's doc comment lists its rules (FV2–FV9) and codes; `unit-not-convertible` names `params.ingredientId` and `params.unit`.

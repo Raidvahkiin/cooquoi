@@ -40,7 +40,7 @@ sonnet
 
 ## Out of scope
 
-- A native publish in CI (Q3).
+- A native publish in CI (E03-OQ3).
 
 ## Subtasks
 

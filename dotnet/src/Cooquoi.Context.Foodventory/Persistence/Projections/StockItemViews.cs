@@ -50,7 +50,7 @@ public static class StockItemViews
             new QuantityView(row.Remaining, unit),
             ContractEnumNames.ToCode(row.ExpiryKind),
             row.ExpiresOn is null && row.ExpiryKind != ExpiryKind.LongLife,
-            // shortcut: the unusual-date hint (Q8) is not computed yet, so never set
+            // shortcut: the unusual-date hint is not computed yet, so never set; upgrade when open question E02-OQ8 (`expiryUnusual`) is decided
             ExpiryUnusual: false,
             !facts.Active,
             row.AddedOn,

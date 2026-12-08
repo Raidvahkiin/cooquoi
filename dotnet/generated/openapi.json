@@ -662,7 +662,7 @@
         "tags": [
           "Cooquoi.Context.Foodventory.Features.SetThreshold.SetThresholdEndpoint"
         ],
-        "summary": "S8: sets or clears the household's threshold of one ingredient (replace-style: If-Match once the stock exists, Q6).",
+        "summary": "S8: sets or clears the household's threshold of one ingredient (replace-style: If-Match once the stock exists, E02-OQ6).",
         "description": "POST_v1_stock_ingredientId_abaf4ee0",
         "operationId": "setThreshold",
         "parameters": [
@@ -1343,7 +1343,7 @@
         "tags": [
           "Cooquoi.Context.Foodventory.Features.RemoveHouseholdConversion.RemoveHouseholdConversionEndpoint"
         ],
-        "summary": "S11: removes the household conversion of one unit; the items are re-normalized (If-Match once the stock exists, Q6).",
+        "summary": "S11: removes the household conversion of one unit; the items are re-normalized (If-Match once the stock exists, E02-OQ6).",
         "description": "POST_v1_stock_ingredientId_6595bd4b",
         "operationId": "removeHouseholdConversion",
         "parameters": [
@@ -1594,7 +1594,7 @@
         "tags": [
           "Cooquoi.Context.Foodventory.Features.OverrideExpiryKind.OverrideExpiryKindEndpoint"
         ],
-        "summary": "S9: overrides the expiry kind for the household, or clears the override with `null` (If-Match once the stock exists, Q6).",
+        "summary": "S9: overrides the expiry kind for the household, or clears the override with `null` (If-Match once the stock exists, E02-OQ6).",
         "description": "POST_v1_stock_ingredientId_603ec1db",
         "operationId": "overrideExpiryKind",
         "parameters": [
@@ -2378,7 +2378,7 @@
         "tags": [
           "Cooquoi.Context.Foodventory.Features.GetStockSummary.GetStockSummaryEndpoint"
         ],
-        "summary": "Q11: the in-process stock summary of the caller's household, as of today.",
+        "summary": "E02-OQ11: the in-process stock summary of the caller's household, as of today.",
         "description": "GET_v1_stock_summary",
         "operationId": "getStockSummary",
         "parameters": [
@@ -2711,7 +2711,7 @@
         "tags": [
           "Cooquoi.Context.Foodventory.Features.DefineHouseholdConversion.DefineHouseholdConversionEndpoint"
         ],
-        "summary": "S10: defines or replaces the household conversion of one unit; the items are re-normalized (If-Match once the stock exists, Q6).",
+        "summary": "S10: defines or replaces the household conversion of one unit; the items are re-normalized (If-Match once the stock exists, E02-OQ6).",
         "description": "POST_v1_stock_ingredientId_551d0376",
         "operationId": "defineHouseholdConversion",
         "parameters": [
@@ -5162,7 +5162,7 @@
             }
           }
         },
-        "description": "The household's stock as Planning reads it (Q11). StateHash is the stock part of the suggestion cache key."
+        "description": "The household's stock as Planning reads it (E02-OQ11). StateHash is the stock part of the suggestion cache key."
       },
       "StockSummaryEntry": {
         "required": [

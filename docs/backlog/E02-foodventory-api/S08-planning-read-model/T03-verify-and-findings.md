@@ -11,7 +11,7 @@ Under `aspire start`, a committed script signs in as dev@cooquoi.local and exerc
 - [ADR 0004](../../../architecture/adr/0004-keycloak-identity.md) and [ADR 0011](../../../architecture/adr/0011-webapp-api-auth.md) "Decision" (does a dev-only password-grant client conflict?)
 - `docs/backlog/E01-spike-walking-skeleton/S04-foodpedia-webapp/T07-verify-and-findings.md` Subtasks and Report (how E01 verified with curl)
 - `docs/backlog/E01-spike-walking-skeleton/S07-redis-session-store/findings.md` (shape)
-- Open questions Q1, Q2, Q3 ([epic](../epic.md#open-questions))
+- Open questions E02-OQ1, E02-OQ2, E02-OQ3 ([epic](../epic.md#open-questions))
 
 ## Reference
 

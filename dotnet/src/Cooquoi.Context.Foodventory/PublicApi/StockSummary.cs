@@ -5,7 +5,7 @@ using Cooquoi.SharedKernel;
 
 namespace Cooquoi.Context.Foodventory.PublicApi;
 
-/// <summary>The household's stock as Planning reads it (Q11). <paramref name="StateHash"/> is the stock part of the suggestion cache key.</summary>
+/// <summary>The household's stock as Planning reads it (E02-OQ11). <paramref name="StateHash"/> is the stock part of the suggestion cache key.</summary>
 public sealed record StockSummary(string StateHash, DateOnly AsOf, IReadOnlyList<StockSummaryEntry> Ingredients);
 
 /// <summary>

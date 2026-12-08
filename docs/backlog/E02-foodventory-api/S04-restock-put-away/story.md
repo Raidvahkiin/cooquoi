@@ -19,7 +19,7 @@ A household member restocks several ingredients in one request (S1). Every item 
 - [Foodventory use cases](../../../contexts/foodventory/use-cases.md) S1, S2 and the paragraph after the stock table
 - `dotnet/src/Cooquoi.Context.Foodpedia/PublicApi/` (from E02.S01.T04)
 - `dotnet/src/Cooquoi.SharedKernel/Unit.cs:36-44`
-- Open questions Q4, Q8 ([epic](../epic.md#open-questions))
+- Open questions E02-OQ4, E02-OQ8 ([epic](../epic.md#open-questions))
 
 ## Tasks
 
@@ -39,4 +39,4 @@ T01 (TypeSpec, webapp messages) and T02 (`Domain/IngredientStocks/`) touch disjo
 Done. Commits: T01 5d35b17, T02 6ead408, shared value objects 7d3df12, T03 0e4012b, T04 6195e55, T05 6e82742, R01 ae6b0c2 (review fixes 1–12), and 0a6091f (story-review fix: a no-op move kept reporting `Version + 1` and returned 500).
 The IngredientStock aggregate restocks items with no pantry, puts them away and moves them whole or split, normalizes through the batch Foodpedia P1/P2 (2 queries), and proposes expiries per storage. A proposed expiry clears when the target storage is not the ingredient's recommended one. FV13 and Q1 count real items, and the S03 stubs are gone.
 Verified: solution 273/273 before the fix, Foodventory 95/95 after it; drift none; `dotnet format` clean.
-Open for S05: `expiryUnusual` is always false (Q8); no test covers the concurrent first-restock retry; restock items come back grouped by ingredient, not in line order.
+Open for S05: `expiryUnusual` is always false (E02-OQ8); no test covers the concurrent first-restock retry; restock items come back grouped by ingredient, not in line order.

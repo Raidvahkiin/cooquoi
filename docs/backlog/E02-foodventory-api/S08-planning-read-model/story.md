@@ -13,7 +13,7 @@ The Foodventory context publishes `GetStockSummary(householdId, asOf, expiringWi
   - `unknownExpiryAmount`: missing expiry, never counted as expiring.
   - `unnormalized[]` (never summed) and `state`.
 - [ ] `GetStock` returns the same entries for a subset of ingredient ids.
-- [ ] `GET /v1/stock/summary?expiringWithinDays=3` returns the same `StockSummary` for the caller's household (open question Q11). Drift `none`.
+- [ ] `GET /v1/stock/summary?expiringWithinDays=3` returns the same `StockSummary` for the caller's household (open question E02-OQ11). Drift `none`.
 - [ ] Verification: `aspire/http/foodventory.http` (or `scripts/verify-foodventory.sh`) as dev@cooquoi.local does these steps, all through the API, and the summary shows the expected totals, `expiringAmount` and `state`:
   1. `POST /v1/me:sign-in`; list the default Pantry aggregates.
   2. Restock milk (printed, no date), carrots (estimated) and rice (longLife).
@@ -30,7 +30,7 @@ The Foodventory context publishes `GetStockSummary(householdId, asOf, expiringWi
 - `dotnet/src/Cooquoi.Context.Foodventory/Features/Shared/IngredientStockRows.cs` (from E02.S07.T03)
 - `aspire/keycloak/realms/cooquoi-realm.json:31-51`, `aspire/keycloak/dev-users/cooquoi-users-0.json:5-19`, `aspire/Cooquoi.AppHost/Resources/Identity.cs:24-26`
 - `docs/backlog/E01-spike-walking-skeleton/S07-redis-session-store/findings.md` (findings shape)
-- Open questions Q1, Q3, Q11 ([epic](../epic.md#open-questions))
+- Open questions E02-OQ1, E02-OQ3, E02-OQ11 ([epic](../epic.md#open-questions))
 
 ## Tasks
 

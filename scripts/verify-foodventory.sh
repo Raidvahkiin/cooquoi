@@ -13,6 +13,7 @@ ok() { printf '   ok: %s\n' "$*"; }
 fail() { printf '   FAIL: %s\n' "$*" >&2; exit 1; }
 check() { local msg=$1; shift; jq -e "$@" >/dev/null <<<"$BODY" && ok "$msg" || { printf '%s\n' "$BODY" | head -c 1500 >&2; fail "$msg"; }; }
 
+# -k: the Aspire dev certificate is not trusted by curl
 TOKEN=$(curl -sk --fail-with-body -m 30 "$KEYCLOAK_URL/realms/cooquoi/protocol/openid-connect/token" \
   -d grant_type=password -d client_id=cooquoi-dev-cli -d username=dev@cooquoi.local \
   --data-urlencode "password=$COOQUOI_DEV_PASSWORD" | jq -r .access_token)

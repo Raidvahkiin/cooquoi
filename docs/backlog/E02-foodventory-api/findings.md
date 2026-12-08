@@ -2,13 +2,13 @@
 
 Verified on 2026-12-08 under `aspire start`, signed in as `dev@cooquoi.local` through the API only: `scripts/verify-foodventory.sh` (curl + jq), exit 0, every step prints its check. Passed on a clean database and on four reruns against existing stock (assertions use deltas and totals read just before the step).
 
-## Token path (E02 open question Q1)
+## Token path (E02 open question E02-OQ1)
 
 - Dev-only public client `cooquoi-dev-cli` in `aspire/keycloak/realms/cooquoi-realm.json`, password grant, audience mapper `cooquoi-api`. Keycloak imports one realm file, and the dev users file only imports users, so the client lives in the realm file and is switched on by the placeholder `${COOQUOI_DEV_CLI_ENABLED:false}`, which `Identity.cs` sets to `true` only in development. Without it the client is disabled.
 - The password is the Aspire parameter `dev-user-password`; the script reads it from `COOQUOI_DEV_PASSWORD`. `aspire describe` masks parameter values, so take it from the parameter's source (user secrets or the default).
 - The script also needs `KEYCLOAK_URL`: Aspire gives Keycloak two ports and the realm answers on the second one listed by `aspire describe` (ports change on every start). The API is `https://localhost:7281` (not :5281).
 
-## Data reset (E02 open question Q3)
+## Data reset (E02 open question E02-OQ3)
 
 The dev Postgres volume predated E02.S02: the API failed to start (`42P07 relation "pantries" already exists`, Foodventory migration). The volume was deleted by the user, then the fresh database got the default Fridge, Freezer and Dry goods after `POST /v1/me:sign-in`.
 

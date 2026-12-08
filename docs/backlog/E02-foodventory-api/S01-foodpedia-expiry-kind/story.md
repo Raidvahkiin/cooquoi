@@ -19,7 +19,7 @@ Every Foodpedia ingredient has an expiry kind (`printed` | `estimated` | `longLi
 - `dotnet/src/Cooquoi.Context.Foodpedia/Domain/Ingredients/IngredientAggregate.cs:19-73`
 - `dotnet/src/Cooquoi.Context.Foodpedia/Features/DefineConversion/DefineConversionEndpoint.cs:16-31` (replace-action reference)
 - `contracts/contexts/foodpedia/models.tsp:16,53-67,94`, `routes.tsp:35-38`
-- Open question Q9 ([epic](../epic.md#open-questions))
+- Open question E02-OQ9 ([epic](../epic.md#open-questions))
 
 ## Tasks
 

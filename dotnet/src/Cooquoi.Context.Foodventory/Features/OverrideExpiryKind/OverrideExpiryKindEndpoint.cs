@@ -15,7 +15,7 @@ public static class OverrideExpiryKindEndpoint
     /// <summary>OpenAPI responses of the contract template.</summary>
     public static void Configure(HttpChain chain) => OperationContract.ReplaceActionWithResult(chain);
 
-    /// <summary>S9: overrides the expiry kind for the household, or clears the override with <c>null</c> (If-Match once the stock exists, Q6).</summary>
+    /// <summary>S9: overrides the expiry kind for the household, or clears the override with <c>null</c> (If-Match once the stock exists, E02-OQ6).</summary>
     [WolverinePost("/v1/stock/{ingredientId}:override-expiry-kind", OperationId = "overrideExpiryKind")]
     [Authorize]
     [Transactional(typeof(FoodventoryDbContext))]

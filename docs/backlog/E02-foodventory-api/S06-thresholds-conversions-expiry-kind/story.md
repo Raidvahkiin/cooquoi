@@ -11,7 +11,7 @@ Inside the IngredientStock aggregate, a household sets a low/over threshold, def
 - [x] S9 `:override-expiry-kind` (`kind` or none): the effective kind is override ?? Foodpedia kind; flags follow, dates untouched; `ExpiryKindOverridden`.
 - [x] FV15: a manual expiry typed at put-away into a Pantry aggregate with a storage, for effective kind `estimated`, stores `days = expiry − addedOn` when > 0, one per storage, the last one wins (`ShelfLifeRemembered`). FV8: later proposals use the remembered days first.
 - [x] Foodpedia events: `ConversionDefinedEvent` → re-normalize the household stocks of that ingredient; `IngredientExpiryKindChangedEvent` → update the copied kind (dates untouched); `IngredientRetiredEvent` → items flagged `ingredientRetired`. Each handler is idempotent.
-- [x] S8–S11 on an ingredient with no IngredientStock aggregate yet: Q6, created on the fly, `If-Match` required only once it exists; `StockState` returned either way.
+- [x] S8–S11 on an ingredient with no IngredientStock aggregate yet: E02-OQ6, created on the fly, `If-Match` required only once it exists; `StockState` returned either way.
 - [x] Domain tests `FV6_…`, `FV10_…`, `FV11_…`, `FV12_…`, `FV15_…`; integration tests; drift `none`; catalogue green.
 
 ## Context
@@ -19,7 +19,7 @@ Inside the IngredientStock aggregate, a household sets a low/over threshold, def
 - [Foodventory domain model](../../../contexts/foodventory/domain-model.md) "Normalization", "Expiry", "RememberedShelfLife", "Threshold", FV6, FV8, FV10–FV12, FV15
 - [Foodventory use cases](../../../contexts/foodventory/use-cases.md) S8–S11, "Events consumed"
 - `dotnet/src/Cooquoi.Context.Foodpedia/PublicApi/Events/` (from E02.S01.T04)
-- Open questions Q6, Q9 ([epic](../epic.md#open-questions))
+- Open questions E02-OQ6, E02-OQ9 ([epic](../epic.md#open-questions))
 
 ## Tasks
 

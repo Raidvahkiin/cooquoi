@@ -14,7 +14,7 @@ public static class RemoveHouseholdConversionEndpoint
     /// <summary>OpenAPI responses of the contract template.</summary>
     public static void Configure(HttpChain chain) => OperationContract.ReplaceActionWithResult(chain);
 
-    /// <summary>S11: removes the household conversion of one unit; the items are re-normalized (If-Match once the stock exists, Q6).</summary>
+    /// <summary>S11: removes the household conversion of one unit; the items are re-normalized (If-Match once the stock exists, E02-OQ6).</summary>
     [WolverinePost("/v1/stock/{ingredientId}:remove-conversion", OperationId = "removeHouseholdConversion")]
     [Authorize]
     [Transactional(typeof(FoodventoryDbContext))]

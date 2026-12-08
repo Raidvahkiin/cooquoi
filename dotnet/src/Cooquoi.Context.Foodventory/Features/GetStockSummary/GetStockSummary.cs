@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Cooquoi.Context.Foodventory.Features.GetStockSummary;
 
-/// <summary>Q11: query string of <c>GET /v1/stock/summary</c>.</summary>
+/// <summary>E02-OQ11: query string of <c>GET /v1/stock/summary</c>.</summary>
 public sealed record GetStockSummary(
     [FromQuery(Name = "expiringWithinDays"), DefaultValue(GetStockSummary.DefaultExpiringWithinDays), Range(0, GetStockSummary.MaxExpiringWithinDays)] int? ExpiringWithinDays)
 {

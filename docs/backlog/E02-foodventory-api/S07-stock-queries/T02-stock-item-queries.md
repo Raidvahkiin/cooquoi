@@ -23,7 +23,7 @@
 - ADR 0024 read rule: project rows straight from `stock_items` joined to `ingredient_stocks` (expiry kind + override, version) with `AsNoTracking`; never load IngredientStock aggregates to read. Household scope (FV2) on every query (`HouseholdId` shadow property on items).
 - Reuse, don't redo: add a row-based overload next to `StockItemViews.From` (same file) and make the aggregate-based one delegate to it, so writes (`StockState`) and reads build the same `StockItemView` (R2). Names and recommended storage for the page's ingredient ids come from one `FoodpediaFactsProvider.GetAsync` call in the `Accept-Language` locale. The suggested pantry uses the household's pantries in `PantryLookup.ListForHouseholdAsync` order (a small per-request list; a projection of id + storage in the same order is fine too).
 - Effective kind = `ExpiryKindOverride ?? ExpiryKind` (domain `EffectiveExpiryKind`). `StockItemViews.From` currently uses `stock.ExpiryKind`; switch it to the effective kind and cover it with a test (an override to `longLife` clears `expiryMissing`).
-- `expiryMissing` = effective kind ≠ `longLife` and no expiry. `expiryUnusual` = false (Q8). `stockVersion` = the stock's `version`.
+- `expiryMissing` = effective kind ≠ `longLife` and no expiry. `expiryUnusual` = false (E02-OQ8). `stockVersion` = the stock's `version`.
 - Q5: `expires_on <= today + withinDays`, plus `expires_on >= today` unless `includeExpired`, plus effective kind ≠ `longLife`. Order by `expires_on`, then `added_on`. "Today" comes from `TimeProvider`.
 - Rule source (R2): no business rule is rewritten in SQL here except the effective-kind coalesce and the window filter, which are plain column comparisons.
 

@@ -6,7 +6,7 @@ Prepare the backend for an offline-capable mobile app without deciding its UI st
 
 ## Source
 
-- Spike [C# domain as a native library for Flutter](../../architecture/spike-flutter-native-domain.md), on branch `claude/spike-flutter-native-domain-1dc352` and not merged yet. The parts used here: §1 "What would have to move or change" (D1, D2) and §5 "Recommendation".
+- Spike "C# domain as a native library for Flutter", on branch `claude/spike-flutter-native-domain-1dc352` and not merged yet. The parts used here: §1 "What would have to move or change" (D1, D2) and §5 "Recommendation".
 - [ADR 0014](../../architecture/adr/0014-backend-structure.md) §1 "Solution layout", §5 "Dependency rules"
 - [ADR 0007](../../architecture/adr/0007-mobile-strategy.md) Decision
 
@@ -41,6 +41,6 @@ E02.S06 depends on E03.S01 and E03.S02:
 
 | # | Question | Default (**Decided** when confirmed) |
 |---|---|---|
-| Q1 | Folder of the domain project: sibling `src/Cooquoi.Context.<Name>.Domain/`, or grouped `src/Contexts/<Name>/…`? | Sibling, with no move of the existing projects |
-| Q2 | Domain tests: keep them in `Cooquoi.Context.<Name>.Tests/Domain/`, or add `Cooquoi.Context.<Name>.Domain.Tests`? | New `tests/Cooquoi.Context.<Name>.Domain.Tests/` per context, mirroring the source structure; domain tests move there; the mirrored-test rule follows — **Decided 2026-11-27** |
-| Q3 | Check the AOT compatibility of the domain assemblies in CI with a real `dotnet publish -p:PublishAot=true`, or only with the `IsAotCompatible` analyzers (warnings as errors)? | Analyzers only. A real publish needs `clang` on the runner, which comes with the native proof |
+| OQ1 | Folder of the domain project: sibling `src/Cooquoi.Context.<Name>.Domain/`, or grouped `src/Contexts/<Name>/…`? | Sibling, with no move of the existing projects |
+| OQ2 | Domain tests: keep them in `Cooquoi.Context.<Name>.Tests/Domain/`, or add `Cooquoi.Context.<Name>.Domain.Tests`? | New `tests/Cooquoi.Context.<Name>.Domain.Tests/` per context, mirroring the source structure; domain tests move there; the mirrored-test rule follows — **Decided 2026-11-27** |
+| OQ3 | Check the AOT compatibility of the domain assemblies in CI with a real `dotnet publish -p:PublishAot=true`, or only with the `IsAotCompatible` analyzers (warnings as errors)? | Analyzers only. A real publish needs `clang` on the runner, which comes with the native proof |

@@ -1,6 +1,5 @@
 using System.Security.Cryptography;
 using System.Text;
-using Cooquoi.Context.Foodventory.Domain.IngredientStocks;
 using Cooquoi.Context.Foodventory.Integration;
 using Cooquoi.Context.Foodventory.Persistence;
 using Cooquoi.Context.Foodventory.Persistence.Lookups;
@@ -45,7 +44,7 @@ public sealed class FoodventoryStock(FoodventoryDbContext db, FoodpediaFactsProv
 
         var rows = await stocks.Project().OrderBy(row => row.IngredientId).ToListAsync(cancellationToken);
         var amounts = (await items
-                .Where(row => row.ExpiryKind != ExpiryKind.LongLife)
+                .NotLongLife()
                 .GroupBy(row => row.IngredientId)
                 .Select(group => new
                 {
