@@ -46,17 +46,17 @@ Read `story.md` and the task files of the open tasks. Nothing else: no code, no 
 
 ### 5. Cleanup pass (after every story)
 
-A subagent (`sonnet`) on `.agents/prompts/cleanup-pass.md`, scoped to the story's commit range. It refactors (the `refactor` skill: dead code, pass-throughs, readability, duplication), works the quick items of `docs/backlog/debt.md`, runs the full checks, commits once (`refactor: <story id> cleanup`) and records what it could not fix in `debt.md`. Verify it like a task (§3).
+A subagent (`sonnet`) on `.agents/prompts/cleanup-pass.md`; the brief names the story's commit range (`<first>^..HEAD`). It refactors (the `refactor` skill: dead code, pass-throughs, readability, duplication), works the quick items of `docs/backlog/debt.md`, runs the full checks, commits once (`refactor: <story id> cleanup`) and records what it could not fix in `debt.md`. Verify it like a task (§3).
 
-### 6. Direction check (at each epic close, and every 3rd story)
+### 6. Direction check (at each epic close, and when 3 stories are done since the last entry)
 
-A subagent (`opus`) on `.agents/prompts/direction-check.md`. It reads plans and summaries, not code, and appends a dated entry to `docs/backlog/direction.md`: keep going, adjust (it edits the briefs of stories not yet started), or **stop** (a decision only the user can make). Stop → autopilot halts and asks the user.
+A subagent (`opus`) on `.agents/prompts/direction-check.md`. It reads plans and summaries, not code, and appends a dated entry to `docs/backlog/direction.md`: keep going, adjust (it edits the briefs of stories not yet started), or **stop** (a decision only the user can make). Stop → the entry carries `Verdict: stop`; autopilot halts and asks the user, and a resumed loop that finds an unanswered `stop` on top halts again.
 
 ## Autopilot
 
 Started with `/loop` and `.agents/prompts/autopilot.md`. The parent runs, without asking: story (§1–§4) → cleanup (§5) → direction check when due (§6) → next `todo` story in the epic order of `docs/backlog/README.md`. Agents coordinate through the parent and these files: workers report to the parent; cleanup writes `debt.md`; the direction check writes `direction.md` and the briefs; the next story's workers read only their briefs.
 
-**Usage caps**: before starting each worker, read `get_usage`. Stop starting new work when the 5-hour limit is ≥90%, the weekly limit ≥85%, or a monthly limit (when the app reports one) ≥90%. 5-hour cap: write state into `story.md`, then `ScheduleWakeup` (≤1 h at a time) until the reset and continue. Weekly or monthly cap: write state and stop the loop.
+**Usage caps**: before starting each worker, read `mcp__ccd_session_mgmt__get_usage` (no data: continue and note it in the report). Stop starting new work when the 5-hour limit is ≥90%, the weekly limit ≥85%, or a monthly limit (when the app reports one) ≥90%. 5-hour cap: write state into `story.md`, then `ScheduleWakeup` (≤1 h at a time; only available under `/loop`, otherwise stop) until the reset and continue. Weekly or monthly cap: write state and stop the loop.
 
 **Stop and ask the user** on: a direction check that says stop, a worker `blocked` on a decision after escalation, red checks the cleanup cannot fix, an unplanned story (`todo to plan`; planning needs the user), or the end of the backlog.
 

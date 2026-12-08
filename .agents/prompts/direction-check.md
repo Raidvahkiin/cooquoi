@@ -11,6 +11,6 @@ Answer, each in a few lines:
 4. Risk on the next 3 stories.
 
 Write a dated entry at the top of `docs/backlog/direction.md`: verdict `keep going | adjust | stop`, findings, actions.
-- adjust: edit the briefs or order of stories not yet started (never a story in progress, never code), and list the edits.
-- stop: the question for the user, with the options and your pick. Autopilot halts on it.
+- adjust: edit the briefs or order of stories with Status `todo` only (never `doing`, `done` or `blocked`, never code), and list the edits.
+- stop: write `Verdict: stop` and the question for the user, with the options and your pick. Autopilot halts on it.
 Done when: the entry is written; commit it with any brief edits as `docs(backlog): direction check after <E0n.S0n>`. Report ≤5 lines, stop.
