@@ -23,6 +23,8 @@ Status: `todo` · `doing` · `done` · `blocked (<why>)` · `dropped`.
 
 **`T0n-<slug>.md`**: the [task brief](../../.agents/prompts/task-brief.md) sections (Goal, Read only, Reference, Skills, Model, Lookups, Out of scope, Subtasks, Done when), then `Status:` and `Report:` (≤5 lines, written by the worker).
 
+**`debt.md`** and **`direction.md`** (backlog root): the debt ledger written by the cleanup pass after each story, and the direction checks; see the `backlog-run` skill §5–§6.
+
 ## Epics
 
 | Id | Title | Status |
