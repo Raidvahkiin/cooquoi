@@ -18,3 +18,4 @@ Written by the cleanup pass after each story (`.agents/prompts/cleanup-pass.md`)
 | `docs/backlog/E02-foodventory-api/findings.md` #4 | Malformed JSON body returns 400 `httpstatuses.com/400` without an error `code`; map to a catalogued validation error | story | done (E04.S05.T02, 06bd71c, 691cc67) |
 | `docs/backlog/E02-foodventory-api/findings.md` #6 | Wolverine `RejectUnparseableQueryValues` is false: a bad `?page=abc` binds the default; set it to true (changes responses) | story | behaviour change |
 | `dotnet/AGENTS.md` | Says API `:5281`; under Aspire it is `https://localhost:7281` (findings #7) | quick | done |
+| `Cooquoi.Platform/Validation/MalformedJsonMiddleware.cs:12` | `shortcut:` buffers the response of JSON-bodied requests; upgrade if such an endpoint streams a large response | story | waits for a streaming endpoint |
