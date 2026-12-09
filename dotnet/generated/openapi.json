@@ -3575,7 +3575,7 @@
         "tags": [
           "Cooquoi.Context.Market.Features.AddToStock.AddToStockEndpoint"
         ],
-        "summary": "C1: Foodventory saves in the restock, then Market saves here (own transaction, no outbox event). A failure in between leaves stock without\nan addition; the client retries with the same id and the restock is a no-op (FV14).",
+        "summary": "C1: Foodventory saves in the restock, then Market saves here (own transaction, no outbox event). The Idempotency-Key commits with\nthe Market save only, so a failure in between releases it: the client retries the same request and the restock is a no-op (FV14).",
         "description": "POST_v1_products_441ce5a6",
         "operationId": "addToStock",
         "parameters": [
