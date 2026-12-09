@@ -12,10 +12,10 @@ namespace Cooquoi.Context.Market.Tests.Features.AddToStock;
 
 public sealed class AddToStockEndpointTests(ApiFixture api)
 {
-    private async Task<IScenarioResult> AddAsync(string subject, int status, object body) =>
+    private async Task<IScenarioResult> AddAsync(string subject, int status, object body, Guid? key = null) =>
         await api.Host.Scenario(s =>
         {
-            s.AsUser(subject).WithIdempotencyKey();
+            s.AsUser(subject).WithIdempotencyKey(key);
             s.Post.Json(body).ToUrl("/v1/products:add-to-stock");
             s.StatusCodeShouldBe(status);
         });
@@ -134,23 +134,28 @@ public sealed class AddToStockEndpointTests(ApiFixture api)
     }
 
     [Fact]
-    public async Task MK9_a_retry_after_a_failed_Market_save_restocks_once_and_records_the_addition()
+    public async Task MK9_a_retry_with_the_same_key_after_a_failed_Market_save_restocks_once_and_records_the_addition()
     {
         var subject = await api.NewUserAsync();
         var (ingredient, butter, _) = await ProductsAsync(subject);
-        var body = new { id = Guid.NewGuid(), lines = new[] { new { productId = butter } } };
-        await AddAsync(subject, 200, body);
-        // as if the Market save had failed after the restock
+        var id = Guid.NewGuid();
+        // another household's addition holds the id, so Market's save fails after Foodventory restocked
+        var other = await api.NewUserAsync();
+        var (_, _, otherSalt) = await ProductsAsync(other);
+        await AddAsync(other, 200, new { id, lines = new[] { new { productId = otherSalt } } });
+        var body = new { id, lines = new[] { new { productId = butter } } };
+        var key = Guid.NewGuid();
+        await (await AddAsync(subject, 409, body, key)).ShouldBeProblemAsync(409, "common.alreadyExists");
+        (await StockItemsAsync(ingredient)).ShouldHaveSingleItem();
         await using (var db = api.CreateDbContext())
         {
-            await db.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM market.stock_additions WHERE id = {body.id}", TestContext.Current.CancellationToken);
-            await db.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM market.product_histories WHERE product_id = {butter}", TestContext.Current.CancellationToken);
+            await db.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM market.stock_additions WHERE id = {id}", TestContext.Current.CancellationToken);
         }
 
-        var result = await (await AddAsync(subject, 200, body)).JsonAsync();
+        var result = await (await AddAsync(subject, 200, body, key)).JsonAsync();
 
         result.GetProperty("stock")[0].GetProperty("items").GetArrayLength().ShouldBe(1);
         (await StockItemsAsync(ingredient)).ShouldHaveSingleItem();
-        (await AdditionExistsAsync(body.id)).ShouldBeTrue();
+        (await AdditionExistsAsync(id)).ShouldBeTrue();
     }
 }

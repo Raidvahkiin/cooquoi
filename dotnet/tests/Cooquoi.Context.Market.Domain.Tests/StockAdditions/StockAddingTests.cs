@@ -19,7 +19,11 @@ public sealed class StockAddingTests
         var fresh = Chips();
         var history = ProductHistoryAggregate.Start(ProductHistoryId.New(), Household, known.Id, Today.AddDays(-30));
         var request = new NewStockAddition(
-            StockAdditionId.New(), Household, [new(known, 1m, null), new(fresh, 1m, null), new(fresh, 2m, null)], Today, Today);
+            StockAdditionId.New(),
+            Household,
+            [new(known.Id), new(fresh.Id), new(fresh.Id, 2m)],
+            new Dictionary<ProductId, ProductAggregate> { [known.Id] = known, [fresh.Id] = fresh },
+            Today);
 
         var result = StockAdding.Add(request, new Dictionary<ProductId, ProductHistoryAggregate> { [known.Id] = history }, ProductHistoryId.New);
 

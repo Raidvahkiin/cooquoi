@@ -28,7 +28,7 @@ internal sealed class IdempotencyCommitInterceptor(IHttpContextAccessor accessor
     {
         var claim = IdempotencyClaim.Of(accessor.HttpContext);
         // A handler running in the request's async flow is not the command: SystemActor tells them apart.
-        if (context is null || claim is null || claim.Committed || SystemActor.Current is not null || context.Model.FindEntityType(typeof(IdempotencyCommit)) is null
+        if (context is null || claim is null || claim.Committed || claim.Deferred || SystemActor.Current is not null || context.Model.FindEntityType(typeof(IdempotencyCommit)) is null
             || !context.ChangeTracker.HasChanges())
         {
             return;

@@ -25,10 +25,17 @@ public sealed class StockAdditionAggregateTests
 
     private static ProductAggregate Chips() => Product();
 
-    private static StockAdditionAggregate Record(IReadOnlyList<AdditionInput> lines, DateOnly? occurredOn = null) =>
-        StockAdditionAggregate.Record(StockAdditionId.New(), Household, lines, Today, occurredOn ?? Today);
+    private static StockAdditionAggregate Record(IReadOnlyList<(ProductAggregate Product, AdditionInput Input)> lines, DateOnly? occurredOn = null) =>
+        StockAdditionAggregate.Record(new NewStockAddition(
+            StockAdditionId.New(),
+            Household,
+            [.. lines.Select(line => line.Input)],
+            lines.Select(line => line.Product).DistinctBy(product => product.Id).ToDictionary(product => product.Id),
+            Today,
+            occurredOn));
 
-    private static AdditionInput Line(ProductAggregate product, decimal quantity = 1m) => new(product, quantity, null);
+    private static (ProductAggregate, AdditionInput) Line(ProductAggregate product, decimal? quantity = 1m, DateOnly? expiry = null) =>
+        (product, new AdditionInput(product.Id, quantity, expiry));
 
     [Fact]
     public void Record_keeps_the_household_the_day_the_lines_and_raises_no_event()
@@ -36,7 +43,7 @@ public sealed class StockAdditionAggregateTests
         var milk = LaitEntier();
         var expiry = Today.AddDays(5);
 
-        var addition = Record([new AdditionInput(milk, 2m, expiry)], Today.AddDays(-1));
+        var addition = Record([Line(milk, 2m, expiry)], Today.AddDays(-1));
 
         addition.HouseholdId.ShouldBe(Household);
         addition.OccurredOn.ShouldBe(Today.AddDays(-1));
@@ -97,6 +104,23 @@ public sealed class StockAdditionAggregateTests
     [Fact]
     public void MK7_a_product_of_another_household_is_not_found() =>
         ((Action)(() => Record([Line(Product(household: Guid.NewGuid()))]))).ShouldFailWith(CommonError.NotFound);
+
+    [Fact]
+    public void MK7_an_unknown_product_is_not_found()
+    {
+        var unknown = new AdditionInput(ProductId.New());
+
+        ((Action)(() => Record([(LaitEntier(), unknown)]))).ShouldFailWith(CommonError.NotFound);
+    }
+
+    [Fact]
+    public void MK7_the_quantity_defaults_to_1_and_the_shopping_day_to_today()
+    {
+        var addition = Record([Line(LaitEntier(), quantity: null)]);
+
+        addition.OccurredOn.ShouldBe(Today);
+        addition.Lines.ShouldHaveSingleItem().Quantity.ShouldBe(1m);
+    }
 
     [Fact]
     public void MK9_no_ingredient_line_when_no_line_has_an_ingredient() =>

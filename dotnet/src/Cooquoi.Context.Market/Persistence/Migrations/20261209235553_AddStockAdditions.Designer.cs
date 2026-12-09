@@ -13,8 +13,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Cooquoi.Context.Market.Persistence.Migrations
 {
     [DbContext(typeof(MarketDbContext))]
-    [Migration("20261209233153_InitialMarket")]
-    partial class InitialMarket
+    [Migration("20261209235553_AddStockAdditions")]
+    partial class AddStockAdditions
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

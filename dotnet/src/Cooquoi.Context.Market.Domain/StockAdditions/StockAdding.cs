@@ -10,7 +10,7 @@ public static class StockAdding
     public static StockAdded Add(
         NewStockAddition request, IReadOnlyDictionary<ProductId, ProductHistoryAggregate> histories, Func<ProductHistoryId> newHistoryId)
     {
-        var addition = StockAdditionAggregate.Record(request.Id, request.HouseholdId, request.Lines, request.Today, request.OccurredOn);
+        var addition = StockAdditionAggregate.Record(request);
         var newHistories = new List<ProductHistoryAggregate>();
         foreach (var productId in addition.Lines.Select(line => line.ProductId).Distinct())
         {
