@@ -16,4 +16,7 @@ public static class MarketError
 
     public static readonly DomainError IngredientRetired = new(
         "market.ingredientRetired", ErrorKind.BusinessRule, "Ingredient '{ingredientId}' is retired and cannot be linked to a product.");
+
+    public static readonly DomainError OccurredOnOutOfRange = new(
+        "market.occurredOnOutOfRange", ErrorKind.BusinessRule, "The shopping day '{occurredOn}' must be today or up to 7 days back.");
 }

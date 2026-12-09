@@ -32,11 +32,11 @@ Endpoint, persistence and the Foodventory call (T04); aliases (E04.S04).
 
 ## Subtasks
 
-- [ ] T02.1 `StockAdditionId`, `AdditionLine`, `IngredientLine` (MK8), `NotStockedReason`
-- [ ] T02.2 `StockAdditionAggregate.Record` exposing the ingredient lines
-- [ ] T02.3 `ProductHistoryAggregate`
-- [ ] T02.4 Domain service for C1 if needed for R1 (addition + history only)
-- [ ] T02.5 Tests `MK4_…` (no ingredient, retired), `MK7_…` (0 and 51 lines, quantity 0, `occurredOn` 8 days back or tomorrow), `MK8_…` (pack size, no pack size → `pack`), `MK9_…` (no ingredient lines when no line has an ingredient; only ingredient lines exposed)
+- [x] T02.1 `StockAdditionId`, `AdditionLine`, `IngredientLine` (MK8), `NotStockedReason`
+- [x] T02.2 `StockAdditionAggregate.Record` exposing the ingredient lines
+- [x] T02.3 `ProductHistoryAggregate`
+- [x] T02.4 Domain service for C1 if needed for R1 (addition + history only)
+- [x] T02.5 Tests `MK4_…` (no ingredient, retired), `MK7_…` (0 and 51 lines, quantity 0, `occurredOn` 8 days back or tomorrow), `MK8_…` (pack size, no pack size → `pack`), `MK9_…` (no ingredient lines when no line has an ingredient; only ingredient lines exposed)
 
 ## Done when
 
@@ -44,6 +44,10 @@ Endpoint, persistence and the Foodventory call (T04); aliases (E04.S04).
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(market): StockAddition and ProductHistory (E04.S03.T02)`), stop.
 
-Status: todo
+Status: done
 
 Report:
+- Added `StockAdditions/` (`StockAdditionId`, `AdditionInput`, `AdditionLine`, `IngredientLine.For` MK8, `NotStockedReason`, `StockAdditionAggregate.Record` MK4/MK7/MK9, no event) and `ProductHistories/ProductHistoryAggregate` (`Start`, `RecordAdd`, no event: advisory).
+- Domain service `StockAdding.Add(NewStockAddition, existing histories, newHistoryId)` returns the addition and the histories to insert (R1 for T04).
+- MK7 errors: line count and quantity → `common.validation` (shape), product not visible → `common.notFound`, day range → new `market.occurredOnOutOfRange`.
+- Market domain tests 47/47 green, format clean; `ErrorCatalogueTests` fails until T01 adds `market.occurredOnOutOfRange` to the contract.
