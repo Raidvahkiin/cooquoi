@@ -22,7 +22,7 @@ The Foodpedia catalogue holds about 1,000 everyday ingredients with French names
 
 | Id | Title | Status | Depends on | Parallel-safe | Session |
 |---|---|---|---|---|---|
-| [T01](T01-source-and-import.md) | Confirm the licence, import script to a staging file | todo | — | yes | |
+| [T01](T01-source-and-import.md) | Confirm the licence, import script to a staging file | doing | — | yes | subagent s01-t01 |
 | [T02](T02-fill-and-review.md) | Fill missing fields, user review, write the seed file | todo | T01 | no | |
 | [T03](T03-seeder-load.md) | Seeder loads ~1,000 ingredients; search tests | todo | T02 | no | |
 

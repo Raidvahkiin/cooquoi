@@ -24,8 +24,8 @@ The Market context exists as a module with its own schema, a domain-only project
 
 | Id | Title | Status | Depends on | Parallel-safe | Session |
 |---|---|---|---|---|---|
-| [T01](T01-contract-products.md) | Contract: Market context, Product routes, models, errors | todo | — | yes | |
-| [T02](T02-product-domain.md) | Market domain project: Product aggregate (MK1, MK3, MK6) | todo | — | yes | |
+| [T01](T01-contract-products.md) | Contract: Market context, Product routes, models, errors | doing | — | yes | s02-t01 |
+| [T02](T02-product-domain.md) | Market domain project: Product aggregate (MK1, MK3, MK6) | doing | — | yes | s02-t02 |
 | [T03](T03-context-skeleton.md) | Market module, schema, persistence, Foodpedia adapter, retired reaction | todo | T02 | no | |
 | [T04](T04-product-endpoints.md) | Endpoint C2 (save products), Q2, Q3 | todo | T01, T03 | no | |
 

@@ -23,8 +23,8 @@ Findings #2 (split loses the proposed expiry) waits for the put-away screen (out
 
 | Id | Title | Status | Depends on | Parallel-safe | Session |
 |---|---|---|---|---|---|
-| [T01](T01-pantries-with-sign-in.md) | Default pantries exist when the first sign-in returns (findings #1) | todo | — | yes | |
-| [T02](T02-malformed-json-code.md) | Malformed JSON → coded validation problem (findings #4) | todo | — | yes | |
+| [T01](T01-pantries-with-sign-in.md) | Default pantries exist when the first sign-in returns (findings #1) | doing | — | yes | s05-t01 |
+| [T02](T02-malformed-json-code.md) | Malformed JSON → coded validation problem (findings #4) | doing | — | yes | s05-t02 |
 
 T01 (Household/Foodventory sign-in path) and T02 (`Cooquoi.Platform`, building blocks) touch disjoint files.
 
