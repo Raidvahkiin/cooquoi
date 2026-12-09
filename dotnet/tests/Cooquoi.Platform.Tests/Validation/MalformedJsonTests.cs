@@ -21,4 +21,20 @@ public sealed class MalformedJsonTests(ApiFixture api)
         error.GetProperty("field").GetString().ShouldBe("body");
         error.GetProperty("code").GetString().ShouldBe("validation.invalid");
     }
+
+    [Fact]
+    public async Task A_validator_failure_passes_through_unchanged()
+    {
+        var result = await api.Host.Scenario(s =>
+        {
+            s.AsUser();
+            s.WithIdempotencyKey();
+            s.Post.Json(new { lines = Array.Empty<object>() }).ToUrl("/v1/stock:restock");
+            s.IgnoreStatusCode();
+        });
+
+        var problem = await result.ShouldBeProblemAsync(400, "common.validation");
+        problem.GetProperty("errors").EnumerateArray().ShouldNotBeEmpty();
+        problem.GetProperty("errors")[0].GetProperty("field").GetString().ShouldNotBe("body");
+    }
 }
