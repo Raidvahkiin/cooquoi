@@ -33,7 +33,7 @@ interface ProductOperations {
   /**
    * C1: adds existing products to the stock as one restock; never creates or edits a product.
    * Errors: `common.notFound` (404; unknown or invisible `productId`), `common.alreadyExists` (409),
-   * `foodventory.occurredOnOutOfRange` (422; `params.occurredOn`), `foodventory.invalidQuantity` (422).
+   * `market.occurredOnOutOfRange` (422; `params.occurredOn`), `foodventory.invalidQuantity` (422).
    */
   @route("/v1/products:add-to-stock")
   @operationId("addToStock")

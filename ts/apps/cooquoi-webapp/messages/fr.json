@@ -111,7 +111,8 @@
       "packSizeNeedsIngredient": "Une taille de conditionnement nécessite un ingrédient.",
       "unitNotKnownForIngredient": "L’unité « {unit} » n’est pas connue pour l’ingrédient « {ingredient} ».",
       "productNotEditable": "Ce produit est partagé et ne peut pas être modifié.",
-      "ingredientRetired": "L’ingrédient de ce produit est retiré."
+      "ingredientRetired": "L’ingrédient de ce produit est retiré.",
+      "occurredOnOutOfRange": "La date {occurredOn} est hors limites : les courses peuvent être saisies jusqu’à 7 jours en arrière."
     },
     "validation": {
       "required": "Ce champ est obligatoire.",

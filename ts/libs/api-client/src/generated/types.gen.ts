@@ -721,7 +721,7 @@ export type MarketAddToStockLineResult = {
 /**
  * Stable error codes of the Market context (`problem.code`), next to `CommonErrorCode`.
  */
-export type MarketMarketErrorCode = 'market.packSizeNeedsIngredient' | 'market.unitNotKnownForIngredient' | 'market.productNotEditable' | 'market.ingredientRetired';
+export type MarketMarketErrorCode = 'market.packSizeNeedsIngredient' | 'market.unitNotKnownForIngredient' | 'market.productNotEditable' | 'market.ingredientRetired' | 'market.occurredOnOutOfRange';
 
 /**
  * Why a line of an add to stock reached no ingredient stock (MK9).

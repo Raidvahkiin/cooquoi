@@ -111,7 +111,8 @@
       "packSizeNeedsIngredient": "This pack size needs an ingredient.",
       "unitNotKnownForIngredient": "Unit “{unit}” is not known for ingredient “{ingredient}”.",
       "productNotEditable": "This product is shared and cannot be edited.",
-      "ingredientRetired": "The ingredient of this product is retired."
+      "ingredientRetired": "The ingredient of this product is retired.",
+      "occurredOnOutOfRange": "The date {occurredOn} is out of range: shopping can be recorded up to 7 days back."
     },
     "validation": {
       "required": "This field is required.",

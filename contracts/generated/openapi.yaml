@@ -955,7 +955,7 @@ paths:
       description: |-
         C1: adds existing products to the stock as one restock; never creates or edits a product.
         Errors: `common.notFound` (404; unknown or invisible `productId`), `common.alreadyExists` (409),
-        `foodventory.occurredOnOutOfRange` (422; `params.occurredOn`), `foodventory.invalidQuantity` (422).
+        `market.occurredOnOutOfRange` (422; `params.occurredOn`), `foodventory.invalidQuantity` (422).
       parameters:
         - name: Idempotency-Key
           in: header
@@ -3674,6 +3674,7 @@ components:
         - market.unitNotKnownForIngredient
         - market.productNotEditable
         - market.ingredientRetired
+        - market.occurredOnOutOfRange
       description: Stable error codes of the Market context (`problem.code`), next to `CommonErrorCode`.
     Market.NotStockedReason:
       type: string

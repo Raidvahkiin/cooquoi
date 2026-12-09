@@ -6,4 +6,5 @@ union MarketErrorCode {
   unitNotKnownForIngredient: "market.unitNotKnownForIngredient",
   productNotEditable: "market.productNotEditable",
   ingredientRetired: "market.ingredientRetired",
+  occurredOnOutOfRange: "market.occurredOnOutOfRange",
 }

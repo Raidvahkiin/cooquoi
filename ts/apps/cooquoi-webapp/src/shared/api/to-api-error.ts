@@ -75,6 +75,7 @@ const KNOWN_CODES: Record<ErrorCode, true> = {
   'market.unitNotKnownForIngredient': true,
   'market.productNotEditable': true,
   'market.ingredientRetired': true,
+  'market.occurredOnOutOfRange': true,
   'validation.required': true,
   'validation.maxLength': true,
   'validation.minLength': true,

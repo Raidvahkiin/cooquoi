@@ -111,7 +111,8 @@
       "packSizeNeedsIngredient": "Kích cỡ gói cần có nguyên liệu.",
       "unitNotKnownForIngredient": "Đơn vị “{unit}” không được biết cho nguyên liệu “{ingredient}”.",
       "productNotEditable": "Sản phẩm này dùng chung và không thể chỉnh sửa.",
-      "ingredientRetired": "Nguyên liệu của sản phẩm này đã ngừng sử dụng."
+      "ingredientRetired": "Nguyên liệu của sản phẩm này đã ngừng sử dụng.",
+      "occurredOnOutOfRange": "Ngày {occurredOn} nằm ngoài phạm vi: có thể ghi lại việc đi chợ tối đa 7 ngày trước."
     },
     "validation": {
       "required": "Trường này là bắt buộc.",

@@ -190,7 +190,7 @@ export const getProduct = <ThrowOnError extends boolean = false>(options: Option
 /**
  * C1: adds existing products to the stock as one restock; never creates or edits a product.
  * Errors: `common.notFound` (404; unknown or invisible `productId`), `common.alreadyExists` (409),
- * `foodventory.occurredOnOutOfRange` (422; `params.occurredOn`), `foodventory.invalidQuantity` (422).
+ * `market.occurredOnOutOfRange` (422; `params.occurredOn`), `foodventory.invalidQuantity` (422).
  */
 export const addToStock = <ThrowOnError extends boolean = false>(options: Options<AddToStockData, ThrowOnError>): RequestResult<AddToStockResponses, AddToStockErrors, ThrowOnError> => (options.client ?? client).post<AddToStockResponses, AddToStockErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
