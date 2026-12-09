@@ -107,6 +107,12 @@
       "conversionNotNeeded": "“{unit}” already converts to the base unit without a conversion for this ingredient.",
       "invalidConversionAmount": "Both amounts of the “{unit}” conversion must be positive."
     },
+    "market": {
+      "packSizeNeedsIngredient": "This pack size needs an ingredient.",
+      "unitNotKnownForIngredient": "Unit “{unit}” is not known for ingredient “{ingredient}”.",
+      "productNotEditable": "This product is shared and cannot be edited.",
+      "ingredientRetired": "The ingredient of this product is retired."
+    },
     "validation": {
       "required": "This field is required.",
       "maxLength": "Use at most {maxLength} characters.",

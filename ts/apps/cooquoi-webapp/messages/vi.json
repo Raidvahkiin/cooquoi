@@ -107,6 +107,12 @@
       "conversionNotNeeded": "“{unit}” đã tự quy đổi sang đơn vị cơ bản mà không cần quy đổi riêng cho nguyên liệu này.",
       "invalidConversionAmount": "Cả hai số lượng của quy đổi “{unit}” phải lớn hơn 0."
     },
+    "market": {
+      "packSizeNeedsIngredient": "Kích cỡ gói cần có nguyên liệu.",
+      "unitNotKnownForIngredient": "Đơn vị “{unit}” không được biết cho nguyên liệu “{ingredient}”.",
+      "productNotEditable": "Sản phẩm này dùng chung và không thể chỉnh sửa.",
+      "ingredientRetired": "Nguyên liệu của sản phẩm này đã ngừng sử dụng."
+    },
     "validation": {
       "required": "Trường này là bắt buộc.",
       "maxLength": "Dùng tối đa {maxLength} ký tự.",

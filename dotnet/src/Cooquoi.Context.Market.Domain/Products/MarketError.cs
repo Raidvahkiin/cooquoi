@@ -13,4 +13,7 @@ public static class MarketError
 
     public static readonly DomainError ProductNotEditable = new(
         "market.productNotEditable", ErrorKind.BusinessRule, "Product '{productId}' is shared and cannot be edited by a household.");
+
+    public static readonly DomainError IngredientRetired = new(
+        "market.ingredientRetired", ErrorKind.BusinessRule, "Ingredient '{ingredientId}' is retired and cannot be linked to a product.");
 }
