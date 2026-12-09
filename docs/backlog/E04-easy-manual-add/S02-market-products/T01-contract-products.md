@@ -32,9 +32,9 @@ C1, Q4 (E04.S03.T01); Q1 resolve, Q5 (E04.S04); C# (T02–T04).
 
 ## Subtasks
 
-- [ ] T01.1 `models.tsp`, `errors.tsp`
-- [ ] T01.2 `routes.tsp`, `main.tsp`, root import
-- [ ] T01.3 Regenerate the client and the OpenAPI file per the `contract` skill; webapp still typechecks
+- [x] T01.1 `models.tsp`, `errors.tsp`
+- [x] T01.2 `routes.tsp`, `main.tsp`, root import
+- [x] T01.3 Regenerate the client and the OpenAPI file per the `contract` skill; webapp still typechecks
 
 ## Done when
 
@@ -42,6 +42,9 @@ C1, Q4 (E04.S03.T01); Q1 resolve, Q5 (E04.S04); C# (T02–T04).
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(contracts): Market products (E04.S02.T01)`), stop.
 
-Status: todo
+Status: done
 
 Report:
+Market context added (models, errors, routes, root import); openapi.yaml regenerated, api-client generated output is not tracked.
+saveProducts uses ActionWithResultOperation (200 + per-product version); stale version reuses common.versionMismatch (409), no new code.
+build/typecheck pass; drift lists only the 3 new paths (/v1/products, /v1/products/{productId}, /v1/products:save) as missing.

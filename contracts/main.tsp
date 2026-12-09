@@ -4,6 +4,7 @@ import "./common/main.tsp";
 import "./contexts/household/main.tsp";
 import "./contexts/foodpedia/main.tsp";
 import "./contexts/foodventory/main.tsp";
+import "./contexts/market/main.tsp";
 
 using Http;
 using OpenAPI;
