@@ -29,9 +29,9 @@ The Foodventory reaction (T04).
 
 ## Subtasks
 
-- [ ] T05.1 Endpoint + projection
-- [ ] T05.2 Tests: two adds of A and one of B → A first when added last; another household's history hidden; paging
-- [ ] T05.3 Commit `dotnet/generated/openapi.json`; drift `none`
+- [x] T05.1 Endpoint + projection
+- [x] T05.2 Tests: two adds of A and one of B → A first when added last; another household's history hidden; paging
+- [x] T05.3 Commit `dotnet/generated/openapi.json`; drift `none`
 
 ## Done when
 
@@ -39,6 +39,6 @@ The Foodventory reaction (T04).
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(market): add again query (E04.S03.T05)`), stop.
 
-Status: todo
+Status: done
 
-Report:
+Report: `GET /v1/products/history` in `Features/ListProductHistory/` (join product_histories x products, household-scoped, sort lastAddedOn,count desc, `q` filter reusing the search predicate because the list template declares `q`). 2 tests (order/count/pack size/household isolation, paging); `listProductHistory` added to OperationContractTests. Market 22, Platform 19, Architecture 49 green; drift passes; openapi.json regenerated. No migration.

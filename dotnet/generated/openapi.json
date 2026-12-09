@@ -3424,6 +3424,91 @@
         }
       }
     },
+    "/v1/products/history": {
+      "get": {
+        "tags": [
+          "Cooquoi.Context.Market.Features.ListProductHistory.ListProductHistoryEndpoint"
+        ],
+        "summary": "Q4: the household's products by recency, then frequency, with the last pack size.",
+        "description": "GET_v1_products_history",
+        "operationId": "listProductHistory",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedOfProductHistoryEntry"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/products/{productId}": {
       "get": {
         "tags": [
@@ -5050,6 +5135,36 @@
         },
         "description": "One page of a list query, with the total count of matching items (contract `Page&lt;T&gt;`)."
       },
+      "PagedOfProductHistoryEntry": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductHistoryEntry"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "description": "One page of a list query, with the total count of matching items (contract `Page&lt;T&gt;`)."
+      },
       "PagedOfProductSummary": {
         "required": [
           "items",
@@ -5313,6 +5428,63 @@
           }
         },
         "description": "Q3: one Product aggregate; Version is the ETag."
+      },
+      "ProductHistoryEntry": {
+        "required": [
+          "product",
+          "lastAddedOn",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "product": {
+            "$ref": "#/components/schemas/ProductSummary"
+          },
+          "lastAddedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lastPackSize": {
+            "required": [
+              "amount",
+              "unit"
+            ],
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "number",
+                "format": "decimal"
+              },
+              "unit": {
+                "enum": [
+                  "g",
+                  "kg",
+                  "ml",
+                  "l",
+                  "tsp",
+                  "tbsp",
+                  "cup",
+                  "piece",
+                  "pack",
+                  "can",
+                  "bottle",
+                  "slice",
+                  "fillet",
+                  "clove",
+                  "bunch",
+                  "pinch"
+                ],
+                "type": "string"
+              }
+            },
+            "description": "Pack size as the contract shows it (MK3)."
+          }
+        },
+        "description": "Q4: one product the household added before."
       },
       "ProductSummary": {
         "required": [
@@ -6264,6 +6436,9 @@
     },
     {
       "name": "Cooquoi.Context.Market.Features.SaveProducts.SaveProductsEndpoint"
+    },
+    {
+      "name": "Cooquoi.Context.Market.Features.ListProductHistory.ListProductHistoryEndpoint"
     },
     {
       "name": "Cooquoi.Context.Market.Features.GetProduct.GetProductEndpoint"
