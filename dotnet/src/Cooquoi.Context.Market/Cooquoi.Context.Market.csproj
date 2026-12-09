@@ -9,5 +9,6 @@
     <ProjectReference Include="../Cooquoi.SharedKernel/Cooquoi.SharedKernel.csproj" />
     <!-- Only Integration/ may use it, and only its PublicApi/ (architecture tests). -->
     <ProjectReference Include="../Cooquoi.Context.Foodpedia/Cooquoi.Context.Foodpedia.csproj" />
+    <ProjectReference Include="../Cooquoi.Context.Household/Cooquoi.Context.Household.csproj" />
   </ItemGroup>
 </Project>

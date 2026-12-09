@@ -3225,6 +3225,255 @@
           }
         }
       }
+    },
+    "/v1/products": {
+      "get": {
+        "tags": [
+          "Cooquoi.Context.Market.Features.SearchProducts.SearchProductsEndpoint"
+        ],
+        "summary": "Q2: the household's and the shared products matching the text, household first.",
+        "description": "GET_v1_products",
+        "operationId": "searchProducts",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedOfProductSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/products:save": {
+      "post": {
+        "tags": [
+          "Cooquoi.Context.Market.Features.SaveProducts.SaveProductsEndpoint"
+        ],
+        "summary": "C2: creates and edits the household's products in one atomic batch; replaying a client id answers 409.",
+        "description": "POST_v1_products",
+        "operationId": "saveProducts",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveProducts"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveProductsResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/products/{productId}": {
+      "get": {
+        "tags": [
+          "Cooquoi.Context.Market.Features.GetProduct.GetProductEndpoint"
+        ],
+        "summary": "Q3: a shared product or one of the caller's household; another household's is a 404. `ETag` = version.",
+        "description": "GET_v1_products_productId",
+        "operationId": "getProduct",
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductDetail"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4485,6 +4734,41 @@
         },
         "description": "S9: body of `POST /v1/stock/{ingredientId}:override-expiry-kind`; `null` goes back to the Foodpedia kind."
       },
+      "PackSizeView": {
+        "required": [
+          "amount",
+          "unit"
+        ],
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "unit": {
+            "enum": [
+              "g",
+              "kg",
+              "ml",
+              "l",
+              "tsp",
+              "tbsp",
+              "cup",
+              "piece",
+              "pack",
+              "can",
+              "bottle",
+              "slice",
+              "fillet",
+              "clove",
+              "bunch",
+              "pinch"
+            ],
+            "type": "string"
+          }
+        },
+        "description": "Pack size as the contract shows it (MK3)."
+      },
       "PagedOfIngredientStockView": {
         "required": [
           "items",
@@ -4528,6 +4812,36 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/IngredientSummary"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "description": "One page of a list query, with the total count of matching items (contract `Page&lt;T&gt;`)."
+      },
+      "PagedOfProductSummary": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductSummary"
             }
           },
           "page": {
@@ -4687,6 +5001,171 @@
             "type": "string"
           }
         }
+      },
+      "ProductDetail": {
+        "required": [
+          "id",
+          "scope",
+          "name",
+          "source",
+          "ingredientRetired",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scope": {
+            "enum": [
+              "shared",
+              "household"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "curated",
+              "household",
+              "ai"
+            ],
+            "type": "string"
+          },
+          "ingredientRetired": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "barcode": {
+            "type": "string"
+          },
+          "ingredientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ingredientName": {
+            "type": "string"
+          },
+          "packSize": {
+            "required": [
+              "amount",
+              "unit"
+            ],
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "number",
+                "format": "decimal"
+              },
+              "unit": {
+                "enum": [
+                  "g",
+                  "kg",
+                  "ml",
+                  "l",
+                  "tsp",
+                  "tbsp",
+                  "cup",
+                  "piece",
+                  "pack",
+                  "can",
+                  "bottle",
+                  "slice",
+                  "fillet",
+                  "clove",
+                  "bunch",
+                  "pinch"
+                ],
+                "type": "string"
+              }
+            },
+            "description": "Pack size as the contract shows it (MK3)."
+          }
+        },
+        "description": "Q3: one Product aggregate; Version is the ETag."
+      },
+      "ProductSummary": {
+        "required": [
+          "id",
+          "scope",
+          "name",
+          "ingredientRetired"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scope": {
+            "enum": [
+              "shared",
+              "household"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ingredientRetired": {
+            "type": "boolean"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "ingredientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ingredientName": {
+            "type": "string"
+          },
+          "packSize": {
+            "required": [
+              "amount",
+              "unit"
+            ],
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "number",
+                "format": "decimal"
+              },
+              "unit": {
+                "enum": [
+                  "g",
+                  "kg",
+                  "ml",
+                  "l",
+                  "tsp",
+                  "tbsp",
+                  "cup",
+                  "piece",
+                  "pack",
+                  "can",
+                  "bottle",
+                  "slice",
+                  "fillet",
+                  "clove",
+                  "bunch",
+                  "pinch"
+                ],
+                "type": "string"
+              }
+            },
+            "description": "Pack size as the contract shows it (MK3)."
+          }
+        },
+        "description": "Q2: one Product aggregate in a search result."
       },
       "PutAway": {
         "required": [
@@ -4879,6 +5358,121 @@
             }
           }
         }
+      },
+      "SaveProduct": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "ingredientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "packSize": {
+            "required": [
+              "amount",
+              "unit"
+            ],
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "number",
+                "format": "decimal"
+              },
+              "unit": {
+                "enum": [
+                  "g",
+                  "kg",
+                  "ml",
+                  "l",
+                  "tsp",
+                  "tbsp",
+                  "cup",
+                  "piece",
+                  "pack",
+                  "can",
+                  "bottle",
+                  "slice",
+                  "fillet",
+                  "clove",
+                  "bunch",
+                  "pinch"
+                ],
+                "type": "string"
+              }
+            },
+            "description": "Pack size as the contract shows it (MK3)."
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "description": "`Text` is accepted and ignored here: the alias is learned in a later story."
+      },
+      "SaveProducts": {
+        "required": [
+          "products"
+        ],
+        "type": "object",
+        "properties": {
+          "products": {
+            "maxItems": 50,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaveProduct"
+            }
+          }
+        },
+        "description": "C2: body of `POST /v1/products:save`, 1-50 creates (no `Version`) and edits."
+      },
+      "SaveProductsResult": {
+        "required": [
+          "products"
+        ],
+        "type": "object",
+        "properties": {
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SavedProduct"
+            }
+          }
+        }
+      },
+      "SavedProduct": {
+        "required": [
+          "id",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "description": "A saved product and its version once the batch is stored."
       },
       "SetExpiryKind": {
         "required": [
@@ -5377,6 +5971,15 @@
     },
     {
       "name": "Cooquoi.Context.Foodventory.Features.AdjustStockItem.AdjustStockItemEndpoint"
+    },
+    {
+      "name": "Cooquoi.Context.Market.Features.SearchProducts.SearchProductsEndpoint"
+    },
+    {
+      "name": "Cooquoi.Context.Market.Features.SaveProducts.SaveProductsEndpoint"
+    },
+    {
+      "name": "Cooquoi.Context.Market.Features.GetProduct.GetProductEndpoint"
     }
   ]
 }

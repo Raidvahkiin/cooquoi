@@ -20,6 +20,7 @@ public sealed class MarketDbContext(DbContextOptions<MarketDbContext> options) :
         modelBuilder.HasPostgresExtension("unaccent");
         modelBuilder.HasPostgresExtension("pg_trgm");
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(MarketDbContext).Assembly);
+        ProductSearchText.Register(modelBuilder);
         modelBuilder.AddAggregateAudit();
         modelBuilder.MapIdempotencyCommits();
     }

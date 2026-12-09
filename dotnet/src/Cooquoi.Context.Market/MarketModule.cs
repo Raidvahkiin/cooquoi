@@ -37,6 +37,7 @@ public static class MarketModule
                 .AddCooquoiInterceptors(services, UniqueConstraints),
             wolverineSchema);
         builder.Services.AddScoped<FoodpediaIngredientFacts>();
+        builder.Services.AddScoped<CurrentHousehold>();
         return builder;
     }
 

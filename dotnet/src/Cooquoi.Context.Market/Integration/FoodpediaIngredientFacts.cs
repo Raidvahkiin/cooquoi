@@ -23,4 +23,10 @@ public sealed class FoodpediaIngredientFacts(IFoodpediaCatalog catalog)
             .ToHashSet();
         return new IngredientFacts(ingredientId, !ingredient.IsActive, knownUnits);
     }
+
+    /// <summary>The names of the known ingredients in the locale (or English), by id.</summary>
+    public async Task<IReadOnlyDictionary<Guid, string>> NamesAsync(IReadOnlyCollection<Guid> ingredientIds, Locale locale, CancellationToken cancellationToken) =>
+        ingredientIds.Count == 0
+            ? new Dictionary<Guid, string>()
+            : (await catalog.GetIngredientsAsync(ingredientIds, locale, cancellationToken)).ToDictionary(ingredient => ingredient.Id, ingredient => ingredient.Name);
 }

@@ -1,0 +1,46 @@
+using System.Text.Json;
+using Alba;
+using Cooquoi.Context.Foodpedia.PublicApi;
+using Cooquoi.Context.Market.Tests.Support;
+using Cooquoi.SharedKernel;
+using Cooquoi.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Cooquoi.Context.Market.Tests.Features;
+
+internal static class ProductCalls
+{
+    public static async Task<IScenarioResult> SaveAsync(this ApiFixture api, string subject, int status, params object[] products) =>
+        await api.Host.Scenario(s =>
+        {
+            s.AsUser(subject).WithIdempotencyKey();
+            s.Post.Json(new { products }).ToUrl("/v1/products:save");
+            s.StatusCodeShouldBe(status);
+        });
+
+    public static async Task<IScenarioResult> GetAsync(this ApiFixture api, string subject, string url, int status = 200) =>
+        await api.Host.Scenario(s =>
+        {
+            s.AsUser(subject);
+            s.Get.Url(url);
+            s.StatusCodeShouldBe(status);
+        });
+
+    public static async Task<JsonElement> JsonAsync(this IScenarioResult result) => (await result.ReadAsJsonAsync<JsonElement>()).Clone();
+
+    /// <summary>Makes a saved product shared (no command does it before the curation epic).</summary>
+    public static async Task MakeSharedAsync(this ApiFixture api, Guid id)
+    {
+        await using var db = api.CreateDbContext();
+        await db.Database.ExecuteSqlInterpolatedAsync($"UPDATE market.products SET household_id = NULL WHERE id = {id}", TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>A seeded ingredient (Egg knows piece and gram, not millilitre).</summary>
+    public static async Task<Guid> EggAsync(this ApiFixture api)
+    {
+        using var scope = api.Host.Services.CreateScope();
+        return (await scope.ServiceProvider.GetRequiredService<IFoodpediaCatalog>()
+            .SearchIngredientIdsAsync("Egg", Locale.English, 1, TestContext.Current.CancellationToken))[0];
+    }
+}

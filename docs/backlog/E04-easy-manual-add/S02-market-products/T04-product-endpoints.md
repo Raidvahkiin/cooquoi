@@ -34,11 +34,11 @@ C1, Q4 (E04.S03); Q1 resolve, Q5, alias learning (E04.S04).
 
 ## Subtasks
 
-- [ ] T04.1 C2 create path + tests (batch of new products, MK1/MK3 problems, replay with the same ids)
-- [ ] T04.2 C2 edit path + tests (stale `version`, shared → 422, other household → 404, mixed create and edit batch, batch > 50 rejected)
-- [ ] T04.3 Q2 + tests (accent-insensitive "creme" finds "Crème", household before shared, another household's hidden)
-- [ ] T04.4 Q3 + tests (ETag, 404)
-- [ ] T04.5 Commit `dotnet/generated/openapi.json`; drift `none`
+- [x] T04.1 C2 create path + tests (batch of new products, MK1/MK3 problems, replay with the same ids)
+- [x] T04.2 C2 edit path + tests (stale `version`, shared → 422, other household → 404, mixed create and edit batch, batch > 50 rejected)
+- [x] T04.3 Q2 + tests (accent-insensitive "creme" finds "Crème", household before shared, another household's hidden)
+- [x] T04.4 Q3 + tests (ETag, 404)
+- [x] T04.5 Commit `dotnet/generated/openapi.json`; drift `none`
 
 ## Done when
 
@@ -46,6 +46,9 @@ C1, Q4 (E04.S03); Q1 resolve, Q5, alias learning (E04.S04).
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(market): product endpoints (E04.S02.T04)`), stop.
 
-Status: todo
+Status: done
 
 Report:
+Added C2 `POST /v1/products:save`, Q2 `GET /v1/products` (trigram on `search_text`, household first) and Q3 `GET /v1/products/{id}` (ETag, localized ingredient name) in Market `Features/`, plus `Integration/CurrentHousehold` (Market now references Household) and `FoodpediaIngredientFacts.NamesAsync`.
+Verified: Market tests 13/13, architecture 49/49, build and format clean, drift `none`; `dotnet/generated/openapi.json` committed.
+Surprise: a stale edit `version` answers 412 `common.versionMismatch` (the error's kind), not 409 as the `saveProducts` contract doc comment says; contract text left as is. A duplicate id in one batch is a 400; a create with an existing id is 409, retired-ingredient 422 is coded but untested.
