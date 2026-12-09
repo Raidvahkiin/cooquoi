@@ -1,10 +1,11 @@
 using Cooquoi.Context.Foodventory.Domain.IngredientStocks;
 using Cooquoi.Context.Foodventory.Domain.Pantries;
+using Cooquoi.Context.Foodventory.PublicApi;
 
 namespace Cooquoi.Context.Foodventory.Persistence.Projections;
 
-/// <summary>An IngredientStock aggregate after a write: its version (the ETag) and every item (R2: computed from the aggregate).</summary>
-public sealed record StockState(int StockVersion, IReadOnlyList<StockItemView> Items)
+/// <summary>Builds the published <see cref="StockState"/> from an IngredientStock aggregate.</summary>
+internal static class StockStates
 {
     internal static StockState From(IngredientStockAggregate stock, FoodpediaFacts facts, IReadOnlyList<PantryAggregate> pantries, int stockVersion) =>
         new(stockVersion, [.. stock.Items.Select(item => StockItemViews.From(item, stock, facts, pantries, stockVersion))]);

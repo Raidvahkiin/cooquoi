@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Cooquoi.Context.Foodventory.Domain.IngredientStocks;
+using Cooquoi.Context.Foodventory.PublicApi;
 
 namespace Cooquoi.Context.Foodventory.Persistence.Projections;
 

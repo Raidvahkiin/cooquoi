@@ -35,11 +35,11 @@ Foodventory `RestockAsync` itself (T03); Q4 (T05); alias learning from `text` (t
 
 ## Subtasks
 
-- [ ] T04.1 Configurations + migration (`stock_additions`, `product_histories`)
-- [ ] T04.2 Request, validator, endpoint, own `SaveChangesAsync` after the restock
-- [ ] T04.3 `Integration/FoodventoryRestockGateway`; Market project references Foodventory
-- [ ] T04.4 Tests through the endpoint (both contexts in the same test host; check Market rows and Foodventory stock): existing product with pack size → ingredient line; unknown or invisible product id → 404 as the contract says (nothing written); no-ingredient product → `notStocked`, no restock; Foodventory stock holds the ingredient lines only (no pantry, `source = market`) and the response carries `StockState`; same `id` after a failed Market save → stock restocked once; same `id` after success with a new key → 409 `common.alreadyExists`; MK7 problems; another household's product → 404
-- [ ] T04.5 Commit `dotnet/generated/openapi.json`
+- [x] T04.1 Configurations + migration (`stock_additions`, `product_histories`)
+- [x] T04.2 Request, validator, endpoint, own `SaveChangesAsync` after the restock
+- [x] T04.3 `Integration/FoodventoryRestockGateway`; Market project references Foodventory
+- [x] T04.4 Tests through the endpoint (both contexts in the same test host; check Market rows and Foodventory stock): existing product with pack size → ingredient line; unknown or invisible product id → 404 as the contract says (nothing written); no-ingredient product → `notStocked`, no restock; Foodventory stock holds the ingredient lines only (no pantry, `source = market`) and the response carries `StockState`; same `id` after a failed Market save → stock restocked once; same `id` after success with a new key → 409 `common.alreadyExists`; MK7 problems; another household's product → 404
+- [x] T04.5 Commit `dotnet/generated/openapi.json`
 
 ## Done when
 
@@ -47,6 +47,10 @@ Foodventory `RestockAsync` itself (T03); Q4 (T05); alias learning from `text` (t
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(market): add to stock (E04.S03.T04)`), stop.
 
-Status: todo
+Status: done
 
 Report:
+Design: `StockState`/`StockItemView`/`QuantityView`/`ExpiryView` moved to `Foodventory.PublicApi` (factories stay in `Persistence/Projections/StockStates`), so `RestockAsync` returns published records; Market's `Integration/FoodventoryRestockGateway` builds the C1 response `Integration/StockAdditionResult` carrying them (one schema each, no collision, rules unchanged).
+Regenerated `InitialMarket` (re-added the hand-written unaccent SQL it had dropped); a local DB that applied the old `InitialMarket` needs its `market` schema or Postgres volume reset.
+6 endpoint tests (MK7/MK8/MK9, 404 incl. other household, 409 replay, retry after failed Market save); `addToStock` added to the operation-list test.
+Market, Foodventory, Architecture, Platform tests green; format clean; drift lists only `listProductHistory`.

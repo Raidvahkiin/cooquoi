@@ -4,6 +4,7 @@ using Cooquoi.Context.Foodventory.Integration;
 using Cooquoi.Context.Foodventory.Persistence;
 using Cooquoi.Context.Foodventory.Persistence.Lookups;
 using Cooquoi.Context.Foodventory.Persistence.Projections;
+using Cooquoi.Context.Foodventory.PublicApi;
 using Cooquoi.Platform.OpenApi;
 using Cooquoi.SharedKernel;
 using Microsoft.AspNetCore.Authorization;
@@ -53,10 +54,10 @@ public static class MoveStockItemEndpoint
 
         // A no-op move (same pantry, same expiry) raises no event, so the save does not bump the version.
         var moved = stock.DomainEvents.OfType<StockItemMovedDomainEvent>().LastOrDefault();
-        var version = StockState.VersionAfterSave(stock);
+        var version = StockStates.VersionAfterSave(stock);
         StockItemView View(StockItemId id) => StockItemViews.From(stock.Items.Single(item => item.Id == id), stock, facts, pantries, version);
         var split = moved?.SplitItemId;
-        var state = StockState.From(stock, facts, pantries, version);
+        var state = StockStates.From(stock, facts, pantries, version);
         return split is { } splitId ? new MoveResult(View(splitId), state, View(itemId)) : new MoveResult(View(itemId), state);
     }
 }

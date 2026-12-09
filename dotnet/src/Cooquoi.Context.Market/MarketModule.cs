@@ -20,6 +20,9 @@ public static class MarketModule
     {
         // a client-supplied id that is already taken (offline replay, ADR 0024 R1)
         ["pk_products"] = CommonError.AlreadyExists,
+        ["pk_stock_additions"] = CommonError.AlreadyExists,
+        // two first adds of a product raced: the retry finds the history the winner created
+        [ProductHistoryConfiguration.UniqueHouseholdProductIndex] = CommonError.ConcurrencyConflict,
         // shortcut: MK2 has no error code of its own yet, add one with the scan epic (the first command setting a barcode)
         [ProductConfiguration.UniqueSharedBarcodeIndex] = CommonError.AlreadyExists,
     };
@@ -38,6 +41,7 @@ public static class MarketModule
             wolverineSchema);
         builder.Services.AddScoped<FoodpediaIngredientFacts>();
         builder.Services.AddScoped<CurrentHousehold>();
+        builder.Services.AddScoped<FoodventoryRestockGateway>();
         return builder;
     }
 

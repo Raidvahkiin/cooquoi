@@ -1,4 +1,6 @@
+using Cooquoi.Context.Market.Domain.ProductHistories;
 using Cooquoi.Context.Market.Domain.Products;
+using Cooquoi.Context.Market.Domain.StockAdditions;
 using Cooquoi.Platform.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Raidvahkiin.Ddd.EntityFrameworkCore.Interceptors;
@@ -11,6 +13,8 @@ public sealed class MarketDbContext(DbContextOptions<MarketDbContext> options) :
     public const string Schema = "market";
 
     public DbSet<ProductAggregate> Products => Set<ProductAggregate>();
+    public DbSet<StockAdditionAggregate> StockAdditions => Set<StockAdditionAggregate>();
+    public DbSet<ProductHistoryAggregate> ProductHistories => Set<ProductHistoryAggregate>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseCamelCaseEnums();
 

@@ -40,6 +40,6 @@ public static class ConsumeStockItemEndpoint
 
         var result = stock.ConsumeItem(itemId, new Quantity(request.Amount, unit), facts);
         var pantries = await db.Pantries.ListForHouseholdAsync(stock.HouseholdId, cancellationToken);
-        return ConsumeResult.From(result, StockState.From(stock, facts, pantries, StockState.VersionAfterSave(stock)));
+        return ConsumeResult.From(result, StockStates.From(stock, facts, pantries, StockStates.VersionAfterSave(stock)));
     }
 }

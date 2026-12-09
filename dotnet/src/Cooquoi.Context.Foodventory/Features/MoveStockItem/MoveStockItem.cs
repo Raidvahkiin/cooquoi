@@ -1,5 +1,5 @@
 using System.Text.Json.Serialization;
-using Cooquoi.Context.Foodventory.Persistence.Projections;
+using Cooquoi.Context.Foodventory.PublicApi;
 using Cooquoi.Platform.OpenApi;
 using Cooquoi.Platform.Validation;
 using FluentValidation;

@@ -3,6 +3,7 @@ using Cooquoi.Context.Foodventory.Integration;
 using Cooquoi.Context.Foodventory.Persistence;
 using Cooquoi.Context.Foodventory.Persistence.Lookups;
 using Cooquoi.Context.Foodventory.Persistence.Projections;
+using Cooquoi.Context.Foodventory.PublicApi;
 using Cooquoi.Platform.Concurrency;
 using Cooquoi.SharedKernel;
 using Microsoft.AspNetCore.Http;
@@ -47,8 +48,8 @@ internal sealed record OpenedStock(IngredientStockAggregate Stock, FoodpediaFact
     }
 
     public async Task<StockState> StateAsync(FoodventoryDbContext db, CancellationToken cancellationToken) =>
-        StockState.From(
+        StockStates.From(
             Stock, Facts, await db.Pantries.ListForHouseholdAsync(Stock.HouseholdId, cancellationToken),
             // the save bumps an existing stock's version; a new one stays at 0
-            Existed ? StockState.VersionAfterSave(Stock) : 0);
+            Existed ? StockStates.VersionAfterSave(Stock) : 0);
 }

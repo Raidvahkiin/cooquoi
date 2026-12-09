@@ -2,6 +2,7 @@ using Cooquoi.Context.Foodventory.Integration;
 using Cooquoi.Context.Foodventory.Persistence;
 using Cooquoi.Context.Foodventory.Persistence.Lookups;
 using Cooquoi.Context.Foodventory.Persistence.Projections;
+using Cooquoi.Context.Foodventory.PublicApi;
 using Cooquoi.Platform.OpenApi;
 using Cooquoi.SharedKernel;
 using Microsoft.AspNetCore.Authorization;

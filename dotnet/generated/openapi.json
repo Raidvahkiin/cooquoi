@@ -3317,7 +3317,7 @@
           "Cooquoi.Context.Market.Features.SaveProducts.SaveProductsEndpoint"
         ],
         "summary": "C2: creates and edits the household's products in one atomic batch; replaying a client id answers 409.",
-        "description": "POST_v1_products",
+        "description": "POST_v1_products_6eef4829",
         "operationId": "saveProducts",
         "parameters": [
           {
@@ -3484,10 +3484,221 @@
           }
         }
       }
+    },
+    "/v1/products:add-to-stock": {
+      "post": {
+        "tags": [
+          "Cooquoi.Context.Market.Features.AddToStock.AddToStockEndpoint"
+        ],
+        "summary": "C1: Foodventory saves in the restock, then Market saves here (own transaction, no outbox event). A failure in between leaves stock without\nan addition; the client retries with the same id and the restock is a no-op (FV14).",
+        "description": "POST_v1_products_441ce5a6",
+        "operationId": "addToStock",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddToStock"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockAdditionResult"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AddToStock": {
+        "required": [
+          "lines"
+        ],
+        "type": "object",
+        "properties": {
+          "lines": {
+            "maxItems": 50,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AddToStockLine"
+            }
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurredOn": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "description": "C1: body of `POST /v1/products:add-to-stock`, 1-50 lines of existing products."
+      },
+      "AddToStockLine": {
+        "required": [
+          "productId"
+        ],
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "expiry": {
+            "type": "string",
+            "format": "date"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "description": "`Text` is accepted and ignored here: the alias is learned in a later story."
+      },
+      "AddToStockLineResult": {
+        "required": [
+          "productId"
+        ],
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ingredientLine": {
+            "required": [
+              "ingredientId",
+              "amount",
+              "unit"
+            ],
+            "type": "object",
+            "properties": {
+              "ingredientId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "amount": {
+                "type": "number",
+                "format": "decimal"
+              },
+              "unit": {
+                "enum": [
+                  "g",
+                  "kg",
+                  "ml",
+                  "l",
+                  "tsp",
+                  "tbsp",
+                  "cup",
+                  "piece",
+                  "pack",
+                  "can",
+                  "bottle",
+                  "slice",
+                  "fillet",
+                  "clove",
+                  "bunch",
+                  "pinch"
+                ],
+                "type": "string"
+              }
+            }
+          },
+          "notStocked": {
+            "enum": [
+              "noIngredient",
+              "ingredientRetired"
+            ],
+            "type": "string"
+          }
+        },
+        "description": "Stocked as `IngredientLine`, or `NotStocked` and why."
+      },
       "AdjustStockItem": {
         "required": [
           "remaining"
@@ -5601,6 +5812,33 @@
           }
         }
       },
+      "StockAdditionResult": {
+        "required": [
+          "id",
+          "lines",
+          "stock"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AddToStockLineResult"
+            }
+          },
+          "stock": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockState"
+            }
+          }
+        },
+        "description": "C1 response: the lines in request order and the stock of each restocked ingredient, as Foodventory publishes it (contract `Foodventory.StockState`)."
+      },
       "StockItemView": {
         "required": [
           "id",
@@ -5877,6 +6115,45 @@
           }
         },
         "description": "An amount without a conversion to the base unit: flagged, never summed."
+      },
+      "StockedIngredientLine": {
+        "required": [
+          "ingredientId",
+          "amount",
+          "unit"
+        ],
+        "type": "object",
+        "properties": {
+          "ingredientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "unit": {
+            "enum": [
+              "g",
+              "kg",
+              "ml",
+              "l",
+              "tsp",
+              "tbsp",
+              "cup",
+              "piece",
+              "pack",
+              "can",
+              "bottle",
+              "slice",
+              "fillet",
+              "clove",
+              "bunch",
+              "pinch"
+            ],
+            "type": "string"
+          }
+        }
       }
     },
     "securitySchemes": {
@@ -5990,6 +6267,9 @@
     },
     {
       "name": "Cooquoi.Context.Market.Features.GetProduct.GetProductEndpoint"
+    },
+    {
+      "name": "Cooquoi.Context.Market.Features.AddToStock.AddToStockEndpoint"
     }
   ]
 }

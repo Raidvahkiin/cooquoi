@@ -2,6 +2,7 @@ using Cooquoi.Context.Foodventory.Integration;
 using Cooquoi.Context.Foodventory.Domain.IngredientStocks;
 using Cooquoi.Context.Foodventory.Persistence;
 using Cooquoi.Context.Foodventory.Persistence.Lookups;
+using Cooquoi.Context.Foodventory.PublicApi;
 using Cooquoi.Platform.Concurrency;
 using Cooquoi.Platform.OpenApi;
 using Cooquoi.SharedKernel;
@@ -42,6 +43,6 @@ public static class AdjustStockItemEndpoint
         var facts = await foodpedia.GetOneAsync(stock.IngredientId, unit, Locale.FromTagOrDefault(http.Request.Headers.AcceptLanguage.FirstOrDefault()), cancellationToken);
         stock.AdjustItem(itemId, request.Remaining, facts);
         var pantries = await db.Pantries.ListForHouseholdAsync(stock.HouseholdId, cancellationToken);
-        return StockState.From(stock, facts, pantries, StockState.VersionAfterSave(stock));
+        return StockStates.From(stock, facts, pantries, StockStates.VersionAfterSave(stock));
     }
 }

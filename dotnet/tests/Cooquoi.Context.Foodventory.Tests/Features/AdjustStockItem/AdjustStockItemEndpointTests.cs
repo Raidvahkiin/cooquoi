@@ -5,7 +5,7 @@ using Cooquoi.Context.Foodventory.Domain.IngredientStocks;
 using Cooquoi.Context.Foodventory.Domain.IngredientStocks.Events;
 using Cooquoi.Context.Foodventory.Features.Restock;
 using Cooquoi.Context.Foodventory.Persistence;
-using Cooquoi.Context.Foodventory.Persistence.Projections;
+using Cooquoi.Context.Foodventory.PublicApi;
 using Cooquoi.Context.Foodventory.Tests.Support;
 using Cooquoi.SharedKernel;
 using Cooquoi.Testing;

@@ -1,4 +1,3 @@
-using Cooquoi.Context.Foodventory.Persistence.Projections;
 
 namespace Cooquoi.Context.Foodventory.PublicApi;
 

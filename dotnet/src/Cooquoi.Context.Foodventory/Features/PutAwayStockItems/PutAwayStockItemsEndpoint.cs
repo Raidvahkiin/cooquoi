@@ -64,6 +64,6 @@ public static class PutAwayStockItemsEndpoint
             stock.MoveItem(new StockItemId(line.StockItemId), new PantryTarget(target.Id, target.Storage), null, line.Expiry, facts[stock.IngredientId], StockItemId.New());
         }
 
-        return new PutAwayResult([.. stocks.Select(stock => StockState.From(stock, facts[stock.IngredientId], pantries, StockState.VersionAfterSave(stock)))]);
+        return new PutAwayResult([.. stocks.Select(stock => StockStates.From(stock, facts[stock.IngredientId], pantries, StockStates.VersionAfterSave(stock)))]);
     }
 }

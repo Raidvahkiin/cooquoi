@@ -30,7 +30,7 @@ public sealed partial class IngredientStockAggregate
     }
 
     /// <summary>Follows a Foodpedia kind change; idempotent, dates are never touched.</summary>
-    // Event-less on purpose: the copied Foodpedia kind is not a household fact, and StockState.VersionAfterSave counts events.
+    // Event-less on purpose: the copied Foodpedia kind is not a household fact, and StockStates.VersionAfterSave counts events.
     public void ChangeFoodpediaExpiryKind(ExpiryKind kind) => ExpiryKind = kind;
 
     /// <summary>Flags the stock as of a retired Foodpedia ingredient; idempotent.</summary>

@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Cooquoi.Context.Foodventory.Domain.IngredientStocks;
 using Cooquoi.Context.Foodventory.Integration;
 using Cooquoi.Context.Foodventory.Persistence.Lookups;
+using Cooquoi.Context.Foodventory.PublicApi;
 using Cooquoi.Platform.OpenApi;
 using Cooquoi.SharedKernel;
 using Microsoft.EntityFrameworkCore;

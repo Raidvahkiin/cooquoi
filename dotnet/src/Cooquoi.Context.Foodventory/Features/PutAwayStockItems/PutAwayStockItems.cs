@@ -1,5 +1,5 @@
-using Cooquoi.Context.Foodventory.Persistence.Projections;
 using System.ComponentModel.DataAnnotations;
+using Cooquoi.Context.Foodventory.PublicApi;
 using FluentValidation;
 
 namespace Cooquoi.Context.Foodventory.Features.PutAwayStockItems;

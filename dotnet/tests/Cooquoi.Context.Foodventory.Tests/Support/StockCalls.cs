@@ -3,7 +3,7 @@ using Cooquoi.Context.Foodpedia.Domain.Ingredients;
 using Cooquoi.Context.Foodpedia.Persistence;
 using Cooquoi.Context.Foodventory.Features.CreatePantry;
 using Cooquoi.Context.Foodventory.Features.Restock;
-using Cooquoi.Context.Foodventory.Persistence.Projections;
+using Cooquoi.Context.Foodventory.PublicApi;
 using Cooquoi.Testing;
 using Microsoft.EntityFrameworkCore;
 using Raidvahkiin.Ddd.EntityFrameworkCore.Paging;

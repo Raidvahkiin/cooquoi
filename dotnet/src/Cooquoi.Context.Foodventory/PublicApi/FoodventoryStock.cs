@@ -75,7 +75,7 @@ public sealed class FoodventoryStock(FoodventoryDbContext db, FoodpediaFactsProv
         }
 
         var states = restocked
-            .Select(entry => StockState.From(entry.Stock, facts[entry.Stock.IngredientId], pantries, entry.Existed ? StockState.VersionAfterSave(entry.Stock) : 0))
+            .Select(entry => StockStates.From(entry.Stock, facts[entry.Stock.IngredientId], pantries, entry.Existed ? StockStates.VersionAfterSave(entry.Stock) : 0))
             .ToList();
         await db.SaveChangesAsync(cancellationToken);
         return states;
