@@ -4,6 +4,7 @@ using Cooquoi.Context.Foodventory.Domain.IngredientStocks;
 using Cooquoi.Context.Foodpedia.Domain.Ingredients;
 using Cooquoi.Context.Household;
 using Cooquoi.Context.Household.Domain.Households;
+using Cooquoi.Context.Market.Domain.Products;
 using Cooquoi.Platform;
 using Cooquoi.SharedKernel;
 using Microsoft.EntityFrameworkCore;
@@ -31,6 +32,7 @@ internal static class CooquoiArchitecture
         typeof(IngredientAggregate).Assembly,
         typeof(FoodventoryModule).Assembly,
         typeof(IngredientStockAggregate).Assembly,
+        typeof(ProductAggregate).Assembly,
     ];
 
     public static readonly ArchUnitNET.Domain.Architecture Value = new ArchUnitNET.Loader.ArchLoader()

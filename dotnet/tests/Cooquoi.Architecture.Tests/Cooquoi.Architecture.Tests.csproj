@@ -3,5 +3,6 @@
     <PackageReference Include="TngTech.ArchUnitNET.xUnitV3" />
     <PackageReference Include="YamlDotNet" />
     <ProjectReference Include="../../src/Cooquoi.Api/Cooquoi.Api.csproj" />
+    <ProjectReference Include="../../src/Cooquoi.Context.Market.Domain/Cooquoi.Context.Market.Domain.csproj" />
   </ItemGroup>
 </Project>
