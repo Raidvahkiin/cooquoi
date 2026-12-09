@@ -45,7 +45,7 @@ S01, S02 and S05 can start in parallel (Foodpedia seed, new Market projects, Hou
 
 | # | Question | Default (**Decided** when confirmed) |
 |---|---|---|
-| OQ1 | Catalogue source and licence: CIQUAL (ANSES, data.gouv.fr) or Wikidata? | E04.S01.T01 confirms the licence before any download: CIQUAL (Licence Ouverte / Etalab, attribution) for the French food list, Wikidata (CC0) for en/vi labels. Attribution line in `docs/` if CIQUAL is used |
+| OQ1 | Catalogue source and licence: CIQUAL (ANSES, data.gouv.fr) or Wikidata? | E04.S01.T01 confirms the licence before any download: CIQUAL (Licence Ouverte / Etalab, attribution) for the French food list, Wikidata (CC0) for en/vi labels. Attribution line in `docs/` if CIQUAL is used. **Decided** 2026-12-09: Ciqual 2025 (Licence Ouverte / Etalab 2.0, derived data redistributable with attribution, see [attribution](../../attribution.md)); Wikidata CC0 confirmed, its en/vi labels are left to T02 |
 | OQ2 | AI fallback for the resolver: provider, cost cap per household, privacy note (= Market OQ2) | Small model, one call per list, cache through aliases, daily cap per household, ADR 0005's provider. **Blocks E04.S07** |
 | OQ3 | One-shot AI fill of missing catalogue fields (expiry kind, shelf life, storage, conversions, en/vi names, synonyms): who pays, who reviews? | The worker session fills them itself in batches (no API key, no runtime cost); the user reviews a summary file before the commit |
 | OQ4 | A product whose ingredient is not in the Foodpedia catalogue (= Market OQ1) | Allowed with no ingredient: `notStocked` (MK4); pending-ingredient proposals come later |

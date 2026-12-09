@@ -35,10 +35,10 @@ AI fill and review (T02); seed file and seeder (T02, T03).
 
 ## Subtasks
 
-- [ ] T01.1 Confirm each source's licence and record it in the epic's OQ1 row (**Decided** + date) with the attribution line; stop and report if a licence forbids redistribution
-- [ ] T01.2 Ask the user before downloading the dataset (name, source, size); keep it out of git
-- [ ] T01.3 `import.mjs`: filter, collapse, map food groups to `category:` tags, generate `code`s (kebab-case English, no clash with the 12 existing codes)
-- [ ] T01.4 Run it; `staging.json` holds 900–1,100 candidates with `fr` names
+- [x] T01.1 Confirm each source's licence and record it in the epic's OQ1 row (**Decided** + date) with the attribution line; stop and report if a licence forbids redistribution
+- [x] T01.2 Ask the user before downloading the dataset (name, source, size); keep it out of git
+- [x] T01.3 `import.mjs`: filter, collapse, map food groups to `category:` tags, generate `code`s (kebab-case English, no clash with the 12 existing codes)
+- [x] T01.4 Run it; `staging.json` holds 900–1,100 candidates with `fr` names
 
 ## Done when
 
@@ -46,6 +46,7 @@ AI fill and review (T02); seed file and seeder (T02, T03).
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`chore(foodpedia): catalogue import script (E04.S01.T01)`), stop.
 
-Status: todo
+Status: done
 
 Report:
+Ciqual 2025 (Etalab 2.0) confirmed and attributed in `docs/attribution.md`; OQ1 Decided. `scripts/foodpedia-catalogue/import.mjs` writes `staging.json` with 951 candidates (fr + en names from Ciqual, `category:` tag, `expiryKind` empty). Wikidata en/vi labels not fetched: left to T02 (vi is empty).
