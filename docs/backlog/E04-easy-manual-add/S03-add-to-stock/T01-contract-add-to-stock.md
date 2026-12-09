@@ -32,8 +32,8 @@ Q1 resolve (E04.S04.T01); C# (T02–T05).
 
 ## Subtasks
 
-- [ ] T01.1 Models and errors
-- [ ] T01.2 Routes; regenerate client and OpenAPI per the `contract` skill
+- [x] T01.1 Models and errors
+- [x] T01.2 Routes; regenerate client and OpenAPI per the `contract` skill
 
 ## Done when
 
@@ -41,6 +41,9 @@ Q1 resolve (E04.S04.T01); C# (T02–T05).
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(contracts): Market add to stock (E04.S03.T01)`), stop.
 
-Status: todo
+Status: done
 
 Report:
+Added `addToStock` (ActionWithResult, POST /v1/products:add-to-stock) and `listProductHistory` (List) with models in `contracts/contexts/market/`; `StockAdditionResult.stock` is `StockState[]` (one per restocked ingredient).
+No new error codes: `productNotFound` is `common.notFound`; reuses `foodventory.occurredOnOutOfRange`/`invalidQuantity` and `common.alreadyExists`. No translation changes needed.
+Client regenerated; build+typecheck (contracts, api-client, webapp) pass; drift lists exactly the 2 missing paths.

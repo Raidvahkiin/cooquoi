@@ -29,4 +29,18 @@ interface ProductOperations {
   @route("/v1/products:save")
   @operationId("saveProducts")
   saveProducts is VersionedBatchActionOperation<SaveProducts, SaveProductsResult>;
+
+  /**
+   * C1: adds existing products to the stock as one restock; never creates or edits a product.
+   * Errors: `common.notFound` (404; unknown or invisible `productId`), `common.alreadyExists` (409),
+   * `foodventory.occurredOnOutOfRange` (422; `params.occurredOn`), `foodventory.invalidQuantity` (422).
+   */
+  @route("/v1/products:add-to-stock")
+  @operationId("addToStock")
+  addToStock is ActionWithResultOperation<AddToStock, StockAdditionResult>;
+
+  /** Q4: the household's products by recency and frequency, with the last pack size. */
+  @route("/v1/products/history")
+  @operationId("listProductHistory")
+  listProductHistory is ListOperation<ProductHistoryFilter, ProductHistoryEntry>;
 }

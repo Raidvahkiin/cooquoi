@@ -831,6 +831,88 @@ paths:
                 $ref: '#/components/schemas/Common.ProblemDetails'
       tags:
         - Market
+  /v1/products/history:
+    get:
+      operationId: listProductHistory
+      description: "Q4: the household's products by recency and frequency, with the last pack size."
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: Free-text search.
+          schema:
+            type: string
+          explode: false
+        - name: sort
+          in: query
+          required: false
+          description: Sort fields among the ones the resource whitelists; a leading `-` sorts descending, e.g. `-expiresAt`.
+          schema:
+            type: array
+            items:
+              type: string
+        - name: page
+          in: query
+          required: false
+          description: 1-based page number.
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            default: 1
+          explode: false
+        - name: pageSize
+          in: query
+          required: false
+          description: Page size, at most 100 (server-enforced).
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 100
+            default: 20
+          explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - items
+                  - page
+                  - pageSize
+                  - totalCount
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Market.ProductHistoryEntry'
+                  page:
+                    type: integer
+                    format: int32
+                  pageSize:
+                    type: integer
+                    format: int32
+                  totalCount:
+                    type: integer
+                    format: int64
+                description: One page of a list.
+        '400':
+          description: '400 — invalid request: field errors, bad sort, missing `Idempotency-Key`.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Common.ProblemDetails'
+        '401':
+          description: 401 — missing or invalid access token.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Common.ProblemDetails'
+      tags:
+        - Market
   /v1/products/{productId}:
     get:
       operationId: getProduct
@@ -867,6 +949,71 @@ paths:
                 $ref: '#/components/schemas/Common.ProblemDetails'
       tags:
         - Market
+  /v1/products:add-to-stock:
+    post:
+      operationId: addToStock
+      description: |-
+        C1: adds existing products to the stock as one restock; never creates or edits a product.
+        Errors: `common.notFound` (404; unknown or invisible `productId`), `common.alreadyExists` (409),
+        `foodventory.occurredOnOutOfRange` (422; `params.occurredOn`), `foodventory.invalidQuantity` (422).
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Market.StockAdditionResult'
+        '400':
+          description: '400 — invalid request: field errors, bad sort, missing `Idempotency-Key`.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Common.ProblemDetails'
+        '401':
+          description: 401 — missing or invalid access token.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Common.ProblemDetails'
+        '403':
+          description: 403 — the caller may not do this.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Common.ProblemDetails'
+        '404':
+          description: 404 — the resource does not exist or is not visible to the caller.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Common.ProblemDetails'
+        '409':
+          description: '409 — conflicting state: duplicate, lost concurrency race, request still running or already processed.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Common.ProblemDetails'
+        '422':
+          description: 422 — a business rule rejects the request, or the `Idempotency-Key` was reused.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Common.ProblemDetails'
+      tags:
+        - Market
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Market.AddToStock'
   /v1/products:save:
     post:
       operationId: saveProducts
@@ -3470,6 +3617,56 @@ components:
         defaultHouseholdId:
           $ref: '#/components/schemas/Common.Id'
       description: What Cooquoi stores about the signed-in user (ADR 0015).
+    Market.AddToStock:
+      type: object
+      required:
+        - lines
+      properties:
+        id:
+          $ref: '#/components/schemas/Common.Id'
+          description: Client id of the stock addition, the restock `sourceRef`; generated by the server when absent
+        occurredOn:
+          type: string
+          format: date
+          description: Day the shopping happened, as for a restock; absent = today
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/Market.AddToStockLine'
+          minItems: 1
+          maxItems: 50
+      description: 'Body of an add to stock (C1): 1-50 lines; never creates or edits a product (MK7).'
+    Market.AddToStockLine:
+      type: object
+      required:
+        - productId
+      properties:
+        productId:
+          $ref: '#/components/schemas/Common.Id'
+          description: Existing product; unknown or invisible = 404 `common.notFound`
+        quantity:
+          type: number
+          format: decimal
+          description: Greater than 0 (`common.validation`); default 1
+        expiry:
+          type: string
+          format: date
+        text:
+          type: string
+          description: The typed text, at most 200 characters; learned as an alias of the product
+      description: One line of an add to stock (C1).
+    Market.AddToStockLineResult:
+      type: object
+      required:
+        - productId
+      properties:
+        productId:
+          $ref: '#/components/schemas/Common.Id'
+        ingredientLine:
+          $ref: '#/components/schemas/Market.StockedIngredientLine'
+        notStocked:
+          $ref: '#/components/schemas/Market.NotStockedReason'
+      description: 'What one line of an add to stock did: stocked as `ingredientLine`, or `notStocked` and why.'
     Market.MarketErrorCode:
       type: string
       enum:
@@ -3478,6 +3675,12 @@ components:
         - market.productNotEditable
         - market.ingredientRetired
       description: Stable error codes of the Market context (`problem.code`), next to `CommonErrorCode`.
+    Market.NotStockedReason:
+      type: string
+      enum:
+        - noIngredient
+        - ingredientRetired
+      description: Why a line of an add to stock reached no ingredient stock (MK9).
     Market.PackSize:
       type: object
       required:
@@ -3527,6 +3730,27 @@ components:
     Market.ProductFilter:
       type: object
       description: Filter of the product search (Q2); `q` comes from the list query.
+    Market.ProductHistoryEntry:
+      type: object
+      required:
+        - product
+        - lastAddedOn
+        - count
+      properties:
+        product:
+          $ref: '#/components/schemas/Market.ProductSummary'
+        lastAddedOn:
+          type: string
+          format: date
+        count:
+          type: integer
+          format: int32
+        lastPackSize:
+          $ref: '#/components/schemas/Market.PackSize'
+      description: One product the household added before.
+    Market.ProductHistoryFilter:
+      type: object
+      description: Filter of the product history (Q4).
     Market.ProductScope:
       type: string
       enum:
@@ -3626,6 +3850,39 @@ components:
           type: integer
           format: int64
       description: A saved product and its new version.
+    Market.StockAdditionResult:
+      type: object
+      required:
+        - id
+        - lines
+        - stock
+      properties:
+        id:
+          $ref: '#/components/schemas/Common.Id'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/Market.AddToStockLineResult'
+        stock:
+          type: array
+          items:
+            $ref: '#/components/schemas/Foodventory.StockState'
+      description: The lines in request order and the stock of each restocked ingredient.
+    Market.StockedIngredientLine:
+      type: object
+      required:
+        - ingredientId
+        - amount
+        - unit
+      properties:
+        ingredientId:
+          $ref: '#/components/schemas/Common.Id'
+        amount:
+          type: number
+          format: decimal
+        unit:
+          $ref: '#/components/schemas/Common.Unit'
+      description: The ingredient line a product line became.
   securitySchemes:
     BearerAuth:
       type: http

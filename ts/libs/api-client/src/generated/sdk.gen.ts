@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AdjustStockItemData, AdjustStockItemErrors, AdjustStockItemResponses, ConsumeIngredientData, ConsumeIngredientErrors, ConsumeIngredientResponses, ConsumeStockItemData, ConsumeStockItemErrors, ConsumeStockItemResponses, CreateIngredientData, CreateIngredientErrors, CreateIngredientResponses, CreatePantryData, CreatePantryErrors, CreatePantryResponses, DefineConversionData, DefineConversionErrors, DefineConversionResponses, DefineHouseholdConversionData, DefineHouseholdConversionErrors, DefineHouseholdConversionResponses, DeletePantryData, DeletePantryErrors, DeletePantryResponses, DiscardStockItemData, DiscardStockItemErrors, DiscardStockItemResponses, GetIngredientData, GetIngredientErrors, GetIngredientResponses, GetIngredientStockData, GetIngredientStockErrors, GetIngredientStockResponses, GetMeData, GetMeErrors, GetMeResponses, GetProductData, GetProductErrors, GetProductResponses, GetStockSummaryData, GetStockSummaryErrors, GetStockSummaryResponses, ListExpiringStockItemsData, ListExpiringStockItemsErrors, ListExpiringStockItemsResponses, ListLowStockData, ListLowStockErrors, ListLowStockResponses, ListPantriesData, ListPantriesErrors, ListPantriesResponses, ListStockData, ListStockErrors, ListStockItemsData, ListStockItemsErrors, ListStockItemsResponses, ListStockResponses, MoveStockItemData, MoveStockItemErrors, MoveStockItemResponses, OverrideExpiryKindData, OverrideExpiryKindErrors, OverrideExpiryKindResponses, PutAwayStockItemsData, PutAwayStockItemsErrors, PutAwayStockItemsResponses, RemoveHouseholdConversionData, RemoveHouseholdConversionErrors, RemoveHouseholdConversionResponses, RenamePantryData, RenamePantryErrors, RenamePantryResponses, RestockData, RestockErrors, RestockResponses, SaveProductsData, SaveProductsErrors, SaveProductsResponses, SearchIngredientsData, SearchIngredientsErrors, SearchIngredientsResponses, SearchProductsData, SearchProductsErrors, SearchProductsResponses, SetExpiryKindData, SetExpiryKindErrors, SetExpiryKindResponses, SetPantryStorageData, SetPantryStorageErrors, SetPantryStorageResponses, SetStockItemExpiryData, SetStockItemExpiryErrors, SetStockItemExpiryResponses, SetThresholdData, SetThresholdErrors, SetThresholdResponses, SignInData, SignInErrors, SignInResponses } from './types.gen';
+import type { AddToStockData, AddToStockErrors, AddToStockResponses, AdjustStockItemData, AdjustStockItemErrors, AdjustStockItemResponses, ConsumeIngredientData, ConsumeIngredientErrors, ConsumeIngredientResponses, ConsumeStockItemData, ConsumeStockItemErrors, ConsumeStockItemResponses, CreateIngredientData, CreateIngredientErrors, CreateIngredientResponses, CreatePantryData, CreatePantryErrors, CreatePantryResponses, DefineConversionData, DefineConversionErrors, DefineConversionResponses, DefineHouseholdConversionData, DefineHouseholdConversionErrors, DefineHouseholdConversionResponses, DeletePantryData, DeletePantryErrors, DeletePantryResponses, DiscardStockItemData, DiscardStockItemErrors, DiscardStockItemResponses, GetIngredientData, GetIngredientErrors, GetIngredientResponses, GetIngredientStockData, GetIngredientStockErrors, GetIngredientStockResponses, GetMeData, GetMeErrors, GetMeResponses, GetProductData, GetProductErrors, GetProductResponses, GetStockSummaryData, GetStockSummaryErrors, GetStockSummaryResponses, ListExpiringStockItemsData, ListExpiringStockItemsErrors, ListExpiringStockItemsResponses, ListLowStockData, ListLowStockErrors, ListLowStockResponses, ListPantriesData, ListPantriesErrors, ListPantriesResponses, ListProductHistoryData, ListProductHistoryErrors, ListProductHistoryResponses, ListStockData, ListStockErrors, ListStockItemsData, ListStockItemsErrors, ListStockItemsResponses, ListStockResponses, MoveStockItemData, MoveStockItemErrors, MoveStockItemResponses, OverrideExpiryKindData, OverrideExpiryKindErrors, OverrideExpiryKindResponses, PutAwayStockItemsData, PutAwayStockItemsErrors, PutAwayStockItemsResponses, RemoveHouseholdConversionData, RemoveHouseholdConversionErrors, RemoveHouseholdConversionResponses, RenamePantryData, RenamePantryErrors, RenamePantryResponses, RestockData, RestockErrors, RestockResponses, SaveProductsData, SaveProductsErrors, SaveProductsResponses, SearchIngredientsData, SearchIngredientsErrors, SearchIngredientsResponses, SearchProductsData, SearchProductsErrors, SearchProductsResponses, SetExpiryKindData, SetExpiryKindErrors, SetExpiryKindResponses, SetPantryStorageData, SetPantryStorageErrors, SetPantryStorageResponses, SetStockItemExpiryData, SetStockItemExpiryErrors, SetStockItemExpiryResponses, SetThresholdData, SetThresholdErrors, SetThresholdResponses, SignInData, SignInErrors, SignInResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -170,12 +170,36 @@ export const searchProducts = <ThrowOnError extends boolean = false>(options?: O
 });
 
 /**
+ * Q4: the household's products by recency and frequency, with the last pack size.
+ */
+export const listProductHistory = <ThrowOnError extends boolean = false>(options?: Options<ListProductHistoryData, ThrowOnError>): RequestResult<ListProductHistoryResponses, ListProductHistoryErrors, ThrowOnError> => (options?.client ?? client).get<ListProductHistoryResponses, ListProductHistoryErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/products/history',
+    ...options
+});
+
+/**
  * Q3: reads one Product aggregate with its ingredient and pack size.
  */
 export const getProduct = <ThrowOnError extends boolean = false>(options: Options<GetProductData, ThrowOnError>): RequestResult<GetProductResponses, GetProductErrors, ThrowOnError> => (options.client ?? client).get<GetProductResponses, GetProductErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/v1/products/{productId}',
     ...options
+});
+
+/**
+ * C1: adds existing products to the stock as one restock; never creates or edits a product.
+ * Errors: `common.notFound` (404; unknown or invisible `productId`), `common.alreadyExists` (409),
+ * `foodventory.occurredOnOutOfRange` (422; `params.occurredOn`), `foodventory.invalidQuantity` (422).
+ */
+export const addToStock = <ThrowOnError extends boolean = false>(options: Options<AddToStockData, ThrowOnError>): RequestResult<AddToStockResponses, AddToStockErrors, ThrowOnError> => (options.client ?? client).post<AddToStockResponses, AddToStockErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/v1/products:add-to-stock',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
 });
 
 /**
