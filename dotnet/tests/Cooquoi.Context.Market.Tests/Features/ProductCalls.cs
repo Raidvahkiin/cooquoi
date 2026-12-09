@@ -1,5 +1,8 @@
 using System.Text.Json;
 using Alba;
+using Cooquoi.Context.Foodpedia.Domain.Ingredients;
+using Cooquoi.Context.Foodpedia.Domain.Tags;
+using Cooquoi.Context.Foodpedia.Persistence;
 using Cooquoi.Context.Foodpedia.PublicApi;
 using Cooquoi.Context.Market.Tests.Support;
 using Cooquoi.SharedKernel;
@@ -34,6 +37,33 @@ internal static class ProductCalls
     {
         await using var db = api.CreateDbContext();
         await db.Database.ExecuteSqlInterpolatedAsync($"UPDATE market.products SET household_id = NULL WHERE id = {id}", TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>A fresh Foodpedia ingredient (the seeded ones are shared by the other tests), retired or not.</summary>
+    public static async Task<Guid> NewIngredientAsync(this ApiFixture api, bool retired = false)
+    {
+        var ingredient = IngredientAggregate.Create(new NewIngredient(
+            IngredientId.New(), IngredientCode.Create($"market-{Guid.NewGuid():N}"),
+            [new LocalizedName(Locale.English, $"Market {Guid.NewGuid():N}", [])], Unit.Gram,
+            [TagCode.Parse("category:fish-seafood")], [], ExpiryKind.Printed, new ShelfLife(2, StorageType.Fridge)));
+        if (retired)
+        {
+            ingredient.Retire();
+        }
+
+        await using var scope = api.Host.Services.CreateAsyncScope();
+        var foodpedia = scope.ServiceProvider.GetRequiredService<FoodpediaDbContext>();
+        foodpedia.Ingredients.Add(ingredient);
+        await foodpedia.SaveChangesAsync(TestContext.Current.CancellationToken);
+        return ingredient.Id.Value;
+    }
+
+    public static async Task RetireAsync(this ApiFixture api, Guid ingredientId)
+    {
+        await using var scope = api.Host.Services.CreateAsyncScope();
+        var foodpedia = scope.ServiceProvider.GetRequiredService<FoodpediaDbContext>();
+        (await foodpedia.Ingredients.SingleAsync(i => i.Id == new IngredientId(ingredientId), TestContext.Current.CancellationToken)).Retire();
+        await foodpedia.SaveChangesAsync(TestContext.Current.CancellationToken);
     }
 
     /// <summary>A seeded ingredient (Egg knows piece and gram, not millilitre).</summary>

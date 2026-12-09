@@ -1,3 +1,4 @@
+using Cooquoi.Context.Market.Domain.Products;
 using Cooquoi.Context.Foodpedia.PublicApi;
 using Cooquoi.SharedKernel;
 
@@ -7,7 +8,7 @@ namespace Cooquoi.Context.Market.Integration;
 public sealed class FoodpediaIngredientFacts(IFoodpediaCatalog catalog)
 {
     /// <summary>The facts of the ingredient, or null when Foodpedia does not know it.</summary>
-    public async Task<IngredientFacts?> FindAsync(Guid ingredientId, CancellationToken cancellationToken)
+    public async Task<LinkedIngredient?> FindAsync(Guid ingredientId, CancellationToken cancellationToken)
     {
         var ingredient = (await catalog.GetIngredientsAsync([ingredientId], Locale.English, cancellationToken)).SingleOrDefault();
         if (ingredient is null)
@@ -21,7 +22,7 @@ public sealed class FoodpediaIngredientFacts(IFoodpediaCatalog catalog)
         var knownUnits = Unit.All
             .Where(unit => unit.ConvertsUniversallyTo(ingredient.BaseUnit) || converted?.ContainsKey(unit) == true)
             .ToHashSet();
-        return new IngredientFacts(ingredientId, !ingredient.IsActive, knownUnits);
+        return new LinkedIngredient(ingredientId, !ingredient.IsActive, knownUnits);
     }
 
     /// <summary>The names of the known ingredients in the locale (or English), by id.</summary>

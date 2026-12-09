@@ -11,10 +11,11 @@ public sealed class ProductAggregateTests
     private static readonly Guid Household = Guid.NewGuid();
     private static readonly Guid Milk = Guid.NewGuid();
     private static readonly IReadOnlySet<Unit> MilkUnits = new HashSet<Unit> { Unit.Millilitre, Unit.Litre };
+    private static readonly LinkedIngredient MilkFacts = new(Milk, false, MilkUnits);
     private static readonly ProductDetails LaitEntier = new(new ProductName("Lait entier"), "Auchan", Milk, new PackSize(1m, Unit.Litre));
 
     private static ProductAggregate Create(ProductDetails? details = null) =>
-        ProductAggregate.CreateForHousehold(ProductId.New(), Household, details ?? LaitEntier, ProductSource.Household, MilkUnits);
+        ProductAggregate.CreateForHousehold(ProductId.New(), Household, details ?? LaitEntier, ProductSource.Household, MilkFacts);
 
     private static ProductAggregate Existing()
     {
@@ -62,7 +63,7 @@ public sealed class ProductAggregateTests
     {
         var product = Existing();
 
-        product.Edit(LaitEntier with { Name = new ProductName("Lait demi-écrémé"), Brand = null }, MilkUnits);
+        product.Edit(LaitEntier with { Name = new ProductName("Lait demi-écrémé"), Brand = null }, MilkFacts, 0);
 
         product.Name.Value.ShouldBe("Lait demi-écrémé");
         product.Brand.ShouldBeNull();
@@ -74,7 +75,7 @@ public sealed class ProductAggregateTests
     {
         var product = Existing();
 
-        product.Edit(LaitEntier with { IngredientId = null, PackSize = null }, new HashSet<Unit>());
+        product.Edit(LaitEntier with { IngredientId = null, PackSize = null }, null, 0);
 
         product.IngredientId.ShouldBeNull();
         product.PackSize.ShouldBeNull();
@@ -86,7 +87,7 @@ public sealed class ProductAggregateTests
     {
         var product = Existing();
 
-        product.Edit(LaitEntier with { Name = new ProductName("Lait entier") }, MilkUnits);
+        product.Edit(LaitEntier with { Name = new ProductName("Lait entier") }, MilkFacts, 0);
 
         product.DomainEvents.ShouldBeEmpty();
     }
@@ -96,7 +97,7 @@ public sealed class ProductAggregateTests
     {
         var product = Existing();
 
-        ((Action)(() => product.Edit(new ProductDetails(new ProductName("Autre"), null, Milk, new PackSize(1m, Unit.Piece)), MilkUnits)))
+        ((Action)(() => product.Edit(new ProductDetails(new ProductName("Autre"), null, Milk, new PackSize(1m, Unit.Piece)), MilkFacts, 0)))
             .ShouldFailWith(MarketError.UnitNotKnownForIngredient);
 
         product.Name.Value.ShouldBe("Lait entier");
@@ -111,7 +112,7 @@ public sealed class ProductAggregateTests
         var product = Existing();
         typeof(ProductAggregate).GetProperty(nameof(ProductAggregate.Scope))!.SetValue(product, ProductScope.Shared);
 
-        ((Action)(() => product.Edit(LaitEntier with { Name = new ProductName("Autre") }, MilkUnits))).ShouldFailWith(MarketError.ProductNotEditable);
+        ((Action)(() => product.Edit(LaitEntier with { Name = new ProductName("Autre") }, MilkFacts, 0))).ShouldFailWith(MarketError.ProductNotEditable);
 
         product.Name.Value.ShouldBe("Lait entier");
     }
@@ -127,8 +128,40 @@ public sealed class ProductAggregateTests
         product.IngredientRetired.ShouldBeTrue();
         product.DomainEvents.ShouldHaveSingleItem().ShouldBe(new ProductIngredientRetiredDomainEvent(product.Id, Milk));
 
-        product.Edit(LaitEntier with { IngredientId = Guid.NewGuid() }, MilkUnits);
+        product.Edit(LaitEntier with { IngredientId = Guid.NewGuid() }, MilkFacts, 0);
 
         product.IngredientRetired.ShouldBeFalse();
     }
+
+    [Fact]
+    public void MK4_a_retired_ingredient_cannot_be_linked_to_a_new_product() =>
+        ((Action)(() => ProductAggregate.CreateForHousehold(ProductId.New(), Household, LaitEntier, ProductSource.Household, MilkFacts with { IsRetired = true })))
+            .ShouldFailWith(MarketError.IngredientRetired);
+
+    [Fact]
+    public void MK4_an_edit_cannot_link_another_retired_ingredient_but_keeps_the_one_already_linked()
+    {
+        var product = Existing();
+        var retiredMilk = MilkFacts with { IsRetired = true };
+
+        product.Edit(LaitEntier with { Name = new ProductName("Lait") }, retiredMilk, 0);
+
+        product.Name.Value.ShouldBe("Lait");
+        var other = Guid.NewGuid();
+        ((Action)(() => product.Edit(LaitEntier with { IngredientId = other }, retiredMilk with { Id = other }, 0)))
+            .ShouldFailWith(MarketError.IngredientRetired);
+    }
+
+    [Fact]
+    public void MK10_an_edit_needs_the_version_read() =>
+        ((Action)(() => Existing().Edit(LaitEntier, MilkFacts, 3))).ShouldFailWith(CommonError.VersionMismatch);
+
+    [Fact]
+    public void MK10_an_edit_without_a_version_means_the_id_is_taken() =>
+        ((Action)(() => Existing().Edit(LaitEntier, MilkFacts, null))).ShouldFailWith(CommonError.AlreadyExists);
+
+    [Fact]
+    public void MK10_a_create_carrying_a_version_names_a_product_that_does_not_exist() =>
+        ((Action)(() => ProductAggregate.CreateForHousehold(ProductId.New(), Household, LaitEntier, ProductSource.Household, MilkFacts, 0)))
+            .ShouldFailWith(CommonError.NotFound);
 }

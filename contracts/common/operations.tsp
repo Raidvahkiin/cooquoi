@@ -83,6 +83,25 @@ op ActionWithResultOperation<TBody extends {}, TResult, TPath extends {} = {}>(
   | ConflictProblem
   | UnprocessableProblem;
 
+/** Batch action that returns a body and whose body items carry the version each read (no `If-Match` header): a stale one answers `412`. */
+@post
+op VersionedBatchActionOperation<TBody extends {}, TResult, TPath extends {} = {}>(
+  ...TPath,
+  ...IdempotencyKeyHeader,
+  @body body: TBody,
+):
+  | {
+      @statusCode _: 200;
+      @body result: TResult;
+    }
+  | BadRequestProblem
+  | UnauthorizedProblem
+  | ForbiddenProblem
+  | NotFoundProblem
+  | ConflictProblem
+  | PreconditionFailedProblem
+  | UnprocessableProblem;
+
 /** Action that replaces state from what the client read: requires `If-Match`. */
 @post
 op ReplaceActionOperation<TBody extends {}, TPath extends {} = { @path id: Id }>(

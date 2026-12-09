@@ -14,7 +14,7 @@ internal static class SampleProducts
             householdId ?? Guid.NewGuid(),
             new ProductDetails(new ProductName("Lait entier"), "Auchan", ingredientId, new PackSize(1m, Unit.Litre)),
             ProductSource.Household,
-            MilkUnits);
+            new LinkedIngredient(ingredientId, false, MilkUnits));
 
     public static async Task<ProductAggregate> SaveAsync(this ApiFixture api, ProductAggregate product)
     {

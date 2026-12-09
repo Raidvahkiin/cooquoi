@@ -61,7 +61,7 @@ public sealed class SaveProductsEndpointTests(ApiFixture api)
     }
 
     [Fact]
-    public async Task MK10_an_edit_with_the_current_version_applies_and_a_stale_one_is_409()
+    public async Task MK10_an_edit_with_the_current_version_applies_and_a_stale_one_is_412()
     {
         var subject = await api.NewUserAsync();
         var (id, other) = (Guid.NewGuid(), Guid.NewGuid());
@@ -74,6 +74,22 @@ public sealed class SaveProductsEndpointTests(ApiFixture api)
         (await ReadAsync(other)).Name.ShouldBe("Beurre");
         await (await api.SaveAsync(subject, 412, new { id, version = 0, name = "Lait demi" })).ShouldBeProblemAsync(412, "common.versionMismatch");
         (await ReadAsync(id)).Name.ShouldBe("Lait entier");
+    }
+
+    [Fact]
+    public async Task MK4_a_retired_ingredient_cannot_be_newly_linked_but_an_already_linked_one_stays()
+    {
+        var subject = await api.NewUserAsync();
+        var (linked, id) = (await api.NewIngredientAsync(), Guid.NewGuid());
+        await api.SaveAsync(subject, 200, new { id, name = "Poisson", ingredientId = linked });
+        await api.RetireAsync(linked);
+
+        await (await api.SaveAsync(subject, 422, new { id = Guid.NewGuid(), name = "Autre", ingredientId = linked }))
+            .ShouldBeProblemAsync(422, "market.ingredientRetired");
+        await api.SaveAsync(subject, 200, new { id, version = 0, name = "Poisson frais", ingredientId = linked });
+
+        (await ReadAsync(id)).Name.ShouldBe("Poisson frais");
+        await api.SaveAsync(subject, 422, new { id = Guid.NewGuid(), name = "Neuf", ingredientId = await api.NewIngredientAsync(retired: true) });
     }
 
     [Fact]

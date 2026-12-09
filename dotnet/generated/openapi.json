@@ -3391,6 +3391,16 @@
               }
             }
           },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity",
             "content": {
@@ -5472,7 +5482,7 @@
             "format": "int64"
           }
         },
-        "description": "A saved product and its version once the batch is stored."
+        "description": "A saved product; `Version` is read when the response is written, after Wolverine saved the batch.\nThe inert `init` only lets `[Required]` reach the OpenAPI document (the response is never read back)."
       },
       "SetExpiryKind": {
         "required": [

@@ -76,6 +76,13 @@ public static class OperationContract
         Problems(chain, 400, 401, 403, 404, 409, 422);
     }
 
+    /// <summary><c>VersionedBatchActionOperation</c>: <see cref="ActionWithResult"/> plus 412 for a stale per-item version.</summary>
+    public static void VersionedBatchAction(HttpChain chain)
+    {
+        Idempotent(chain);
+        Problems(chain, 400, 401, 403, 404, 409, 412, 422);
+    }
+
     /// <summary><c>ActionOperation</c>: 204 + <c>ETag</c>, no <c>If-Match</c>.</summary>
     public static void Action(HttpChain chain)
     {
