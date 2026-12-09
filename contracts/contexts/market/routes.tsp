@@ -22,7 +22,7 @@ interface ProductOperations {
 
   /**
    * C2: saves 1-50 products as a batch of creates and edits; each edit carries the `version` read.
-   * Result action: no template has a per-item version, so a stale one answers `common.versionMismatch` (409).
+   * Result action: no template has a per-item version, so a stale one answers `common.versionMismatch` (412).
    * Errors: `market.packSizeNeedsIngredient` (422), `market.unitNotKnownForIngredient` (422; `params.ingredient`, `params.unit`),
    * `market.productNotEditable` (422), `market.ingredientRetired` (422).
    */
