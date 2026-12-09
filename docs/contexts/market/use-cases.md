@@ -12,7 +12,7 @@ Ids are local to this context; cite them from elsewhere as "Market Q1", "Market 
 | **Household member** | Types or picks products, adds them to stock, fixes a product's ingredient or pack size |
 | **Curator** *(later)* | Makes a household product shared, curates shared products |
 | **Foodpedia context** | Publishes `IngredientRetired` / `IngredientRestored` |
-| **Foodventory context** | Consumes `IngredientsAcquired` |
+| **Foodventory context** | Restocks through its published command, called by C1 |
 
 ## Queries
 
@@ -27,11 +27,11 @@ Ids are local to this context; cite them from elsewhere as "Market Q1", "Market 
 
 | # | Use case | Input | Rules | Event |
 |---|---|---|---|---|
-| C1 | **Add to stock** (`POST /v1/products:add-to-stock`) | `id?` (client id = `eventId`), `occurredOn?`, `lines[]`: `productId` **or** `newProduct { name, brand?, ingredientId?, packSize? }`, `quantity?` (default 1), `expiry?`, `text?` (the typed text, learned as alias) | MK1, MK3–MK9 | `IngredientsAcquired`; `ProductCreated`, `ProductAliasLearned` |
+| C1 | **Add to stock** (`POST /v1/products:add-to-stock`) | `id?` (client id = the restock `sourceRef`), `occurredOn?`, `lines[]`: `productId` **or** `newProduct { name, brand?, ingredientId?, packSize? }`, `quantity?` (default 1), `expiry?`, `text?` (the typed text, learned as alias) | MK1, MK3–MK9 | `ProductCreated`, `ProductAliasLearned`; calls Foodventory `RestockAsync` |
 | C2 | **Create household product** (`POST /v1/products`) | `name`, `brand?`, `ingredientId?`, `packSize?` | MK1, MK3, MK6 | `ProductCreated` |
 | C3 | **Edit product** (`/v1/products/{id}:edit`, `If-Match`) | `name?`, `brand?`, `ingredientId?` (or none), `packSize?` | MK1, MK3; household products only | `ProductRenamed` / `ProductLinked` |
 
-The C1 response returns each line with its ingredient line (or `notStocked` and why), and the ids of products it created. It cannot return the stock: the Foodventory context restocks when `IngredientsAcquired` arrives, a moment later. C1 accepts an `Idempotency-Key`; replaying the same `id` changes nothing.
+The C1 response returns each line with its ingredient line (or `notStocked` and why), the ids of products it created, and the `StockState` from the restock. The restock runs first, then the Market save ([ADR 0025](../../architecture/adr/0025-market-feeds-foodventory-with-ingredients.md) §5). C1 accepts an `Idempotency-Key`; replaying the same `id` changes nothing.
 
 ## Events consumed
 
@@ -41,7 +41,7 @@ The C1 response returns each line with its ingredient line (or `notStocked` and 
 
 ## Events published
 
-`IngredientsAcquired` (integration, ingredient lines only, to the Foodventory context), `ProductCreated`, `ProductLinked`, `ProductRenamed`, `ProductAliasLearned`.
+`ProductCreated`, `ProductLinked`, `ProductRenamed`, `ProductAliasLearned`.
 
 ## Out of scope for now (later)
 

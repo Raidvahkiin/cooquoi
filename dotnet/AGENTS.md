@@ -35,7 +35,7 @@ dotnet/
 │     ├─ Features/<UseCase>/                # request + validator, endpoint
 │     ├─ Persistence/                       # DbContext, factory, Configurations/, Lookups/, Projections/, Seed/, Migrations/
 │     ├─ Integration/  PublicApi/           # when another context needs them
-│     │                                     # PublicApi/: I<Context>…  interface (published queries, impl internal) + records of primitives/SharedKernel;
+│     │                                     # PublicApi/: I<Context>…  interface (published queries and commands, impl internal) + records of primitives/SharedKernel;
 │     │                                     # PublicApi/Events/: integration events named <Fact>Event (ids, camelCase codes, [ADR 0021](../docs/architecture/adr/0021-enum-values-camel-case.md)), cascaded by an Integration/…Handler from domain events
 │     └─ <Context>Module.cs                 # Add<Context>Context(), migrate (+ seed) for development
 └─ tests/
@@ -52,13 +52,13 @@ Naming: contexts `Cooquoi.Context.<Name>` (project + root namespace), unit tests
 
 - `Domain/` (the `Cooquoi.Context.<Name>.Domain` assemblies) references only `Raidvahkiin.Ddd`, `Cooquoi.SharedKernel` and the BCL, and each `….Domain.Tests` project only its own domain project; no domain type calls `<Id>.New()`, `Guid.NewGuid` or the clock (`DateTime.Now`/`UtcNow`/`Today`, `DateTimeOffset.Now`/`UtcNow`, `TimeProvider`), and only the `<X>Id` types call `Guid.CreateVersion7`.
 - `Raidvahkiin.*` never references `Cooquoi.*`; `SharedKernel` depends only on `Raidvahkiin.Ddd`.
-- Contexts reach each other only from `Integration/`, and only into the other context's `PublicApi/` (project reference allowed, nothing else of it used).
+- Contexts reach each other only from `Integration/`, and only into the other context's `PublicApi/` (project reference allowed, nothing else of it used). References follow the upstream direction, never a cycle; to act upstream, call a published command; Contracts projects only when a cycle is unavoidable ([ADR 0026](../docs/architecture/adr/0026-context-reference-direction.md)).
 - No `ExecuteUpdate` / `ExecuteDelete` in `Features/` (source scan) — writes go through aggregates.
 - `…Aggregate` ⇔ derives `AggregateRoot<TId>`, `…Entity` ⇔ `Entity<TId>`; every other `Domain/` type is immutable (enums excepted).
 - Enums carry a kind suffix (`StorageType`, `IngredientStatus`, `ExpiryKind`, `MembershipRole`), never a bare noun (`Storage`) that reads like a class or aggregate.
 - `…DomainEvent` ⇔ implements `IDomainEvent` ⇔ in a `….Domain.<Aggregate>.Events` namespace; integration events end in `Event` (not `DomainEvent`) and are the only types in `….PublicApi.Events`.
 - A class with a `Handle`/`Consume` method is named `…Handler`/`…Consumer` — **Wolverine discovers handlers by name only and silently ignores others** (events then go "to no subscribers").
-- No use case calls another use case. Share logic through the domain or `Persistence/Lookups/`; trigger follow-up work with events.
+- No use case calls another use case of its own context. Share logic through the domain or `Persistence/Lookups/`; trigger follow-up work with events. Across contexts, call the other context's published command (ADR 0026).
 
 ## Use cases (`Features/<UseCase>/`)
 
@@ -68,6 +68,7 @@ Naming: contexts `Cooquoi.Context.<Name>` (project + root namespace), unit tests
 | `<UseCase>Endpoint.cs` | `static class` with the Wolverine.HTTP method (`[WolverineGet/Post]`, `OperationId`, `[Authorize(...)]`); optional `LoadAsync` |
 | Response DTOs | One record per file, plain glossary names (`IngredientDetail`, not `…Aggregate`) |
 
+- **Published command** (`PublicApi`): same shape as an endpoint without HTTP: load, one domain call, save, return plain records; idempotent on a caller-supplied reference.
 - **R1**: no business rule in an endpoint. It does HTTP, auth, If-Match and ETag, idempotency, loading and the household scope, then one domain call ([ADR 0024](../docs/architecture/adr/0024-offline-server-authority.md)).
 
 - **Endpoint = handler.** `LoadAsync(Guid id, …)` loads the aggregate and throws `CommonError.NotFound` (one error path, never return `ProblemDetails`). The handler calls one domain method.

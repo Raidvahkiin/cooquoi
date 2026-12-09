@@ -5,7 +5,7 @@
 
 ## Purpose
 
-The Market context knows **products**: what people buy and type ("lait entier Auchan 1L", "Danette x4", "Babybel"). It turns a product the user adds into an **ingredient amount** and hands it to the Foodventory context as ingredient lines only. Stock, recipes and suggestions never see a product.
+The Market context knows **products**: what people buy and type ("lait entier Auchan 1L", "Danette x4", "Babybel"). It turns a product the user adds into an **ingredient amount** and restocks the Foodventory context with ingredient lines only, through its published restock command. Stock, recipes and suggestions never see a product.
 
 It answers three questions:
 
@@ -89,11 +89,11 @@ One per household and product: first and last add dates and the count. Updated b
 
 ### StockAddition (aggregate root)
 
-The record of one "add to stock" (C1): who, when, which products, and the ingredient lines it produced. Its id is the `eventId` of `IngredientsAcquired`, client-supplied for offline replay ([ADR 0024](../../architecture/adr/0024-offline-server-authority.md) §7). Kept for idempotency and audit; it is **not** a purchase and holds no price.
+The record of one "add to stock" (C1): who, when, which products, and the ingredient lines it produced. Its id is the `sourceRef` of the restock call, client-supplied for offline replay ([ADR 0024](../../architecture/adr/0024-offline-server-authority.md) §7). Kept for idempotency and audit; it is **not** a purchase and holds no price.
 
 ### IngredientLine (value object)
 
-`ingredientId`, `amount`, `unit`: the published language sent to the Foodventory context. Computed by MK8.
+`ingredientId`, `amount`, `unit`: what the Market context passes to the Foodventory restock. Computed by MK8.
 
 ## Invariants
 
@@ -107,7 +107,7 @@ The record of one "add to stock" (C1): who, when, which products, and the ingred
 | MK6 | A household product is visible to its household only; making it shared is a curator action. |
 | MK7 | A stock addition has 1–50 lines; each quantity is > 0 (default 1); `occurredOn` is today or up to 7 days back. |
 | MK8 | Line amount = quantity × pack size, in the pack size unit; with no pack size, amount = quantity and unit `pack`. |
-| MK9 | One `IngredientsAcquired` per stock addition, with the lines that have an ingredient; none when no line has one. Applied once per id. |
+| MK9 | One restock call per stock addition, with the lines that have an ingredient (`sourceRef` = the addition id); none when no line has one. Applied once per id. |
 
 ## Domain services
 
@@ -120,9 +120,10 @@ The record of one "add to stock" (C1): who, when, which products, and the ingred
 
 | Event | When | Consumers |
 |---|---|---|
-| `IngredientsAcquired` *(integration)* | A stock addition with at least one ingredient line | Foodventory context (restock S1, `source = market`) |
 | `ProductCreated` / `ProductLinked` / `ProductRenamed` | Product lifecycle | — |
 | `ProductAliasLearned` | A confirmed text added as an alias | — |
+
+Calls: Foodventory `RestockAsync` (published command, synchronous) in C1.
 
 Consumed: `IngredientRetired` / `IngredientRestored` (Foodpedia context): flag or unflag linked products.
 

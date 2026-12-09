@@ -6,7 +6,7 @@ The Market context exists as a module with its own schema, a domain-only project
 
 ## Acceptance
 
-- [ ] Projects `Cooquoi.Context.Market`, `Cooquoi.Context.Market.Domain`, `tests/Cooquoi.Context.Market.Tests`, `tests/Cooquoi.Context.Market.Domain.Tests` in `Cooquoi.slnx`; architecture tests cover them; schema `market`.
+- [ ] Projects `Cooquoi.Context.Market`, `Cooquoi.Context.Market.Domain`, `tests/Cooquoi.Context.Market.Tests`, `tests/Cooquoi.Context.Market.Domain.Tests` in `Cooquoi.slnx`; architecture tests cover them (`Market` in `Contexts` of `DependencyRulesTests`, plus a rule that `….PublicApi` types do not depend on `….Domain`); schema `market`.
 - [ ] Domain tests `MK1_…`, `MK3_…`, `MK6_…`: name 1–120, brand ≤ 60; pack size needs an ingredient, amount > 0, unit known for that ingredient or `pack`.
 - [ ] C2 `POST /v1/products` (client id, Idempotency-Key) → 201 + `Location`; `ProductCreated`.
 - [ ] C3 `POST /v1/products/{id}:edit` (If-Match) on a household product → 204 + ETag; a shared product → 422; another household's → 404 (MK6); `ProductRenamed` / `ProductLinked`.

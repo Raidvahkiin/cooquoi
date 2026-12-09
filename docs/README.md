@@ -51,7 +51,8 @@ Deep dives per context will live in `contexts/<name>/` (domain model, invariants
 | [0022](architecture/adr/0022-property-names-camel-case.md) | Property names are camelCase outside the process | Accepted |
 | [0023](architecture/adr/0023-domain-only-assemblies.md) | One portable, domain-only assembly per bounded context | Accepted |
 | [0024](architecture/adr/0024-offline-server-authority.md) | Offline: the server stays the authority and replays the phone's commands | Accepted |
-| [0025](architecture/adr/0025-market-feeds-foodventory-with-ingredients.md) | Market owns products and feeds the Foodventory context with ingredient lines only | Accepted |
+| [0025](architecture/adr/0025-market-feeds-foodventory-with-ingredients.md) | Market owns products and restocks the Foodventory context with ingredient lines only | Accepted |
+| [0026](architecture/adr/0026-context-reference-direction.md) | References between contexts follow the upstream direction; Contracts projects when a cycle appears | Accepted |
 
 ## Work
 

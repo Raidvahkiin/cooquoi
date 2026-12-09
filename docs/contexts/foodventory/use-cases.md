@@ -10,7 +10,7 @@
 |---|---|
 | **Household member** (any signed-in user, in MVP the sole member) | Everything below for their own household |
 | **Planning & Suggestion** | Read the published read model; publish `MealCooked` (*later*) |
-| **Market context** | Publish `IngredientsAcquired` (ingredient lines from products the user added) |
+| **Market context** | Calls the published restock with ingredient lines from products the user added |
 | **Foodpedia context** | Publish ingredient changes that trigger re-normalization or new expiry flags |
 
 ## Queries
@@ -75,6 +75,13 @@ The restock response returns each created item with its normalized quantity, pro
 
 Planning computes coverage and "uses expiring" from this in code; only its one-line candidate summaries reach the LLM. A second operation, `GetStock(householdId, ingredientIds)`, returns the same entries for a subset (recipe coverage checks). Both are published in-process ([ADR 0010](../../architecture/adr/0010-modular-monolith-persistence.md)); the same view is exposed over HTTP as Q3 so suggestions can be tried **through the API before any UI**.
 
+### Published commands
+
+| Command | Caller | Effect |
+|---|---|---|
+| `RestockAsync(householdId, occurredOn, lines, source, sourceRef)` | Market context (C1) | Restock as S1 with `source = market`, once per `sourceRef` (FV14; item ids from `sourceRef` + line index); returns `StockState`. A unit with no conversion stays unnormalized ([ADR 0025](../../architecture/adr/0025-market-feeds-foodventory-with-ingredients.md)) |
+| `ConsumeForMealAsync(householdId, mealRef, lines)` *(later)* | Planning | Consume each recipe ingredient as S3 (clamped, shortfall reported), once per meal (FV14); replaces consuming `MealCooked` ([ADR 0026](../../architecture/adr/0026-context-reference-direction.md)) |
+
 ### Events consumed
 
 | Event | From | Effect | Phase |
@@ -83,8 +90,6 @@ Planning computes coverage and "uses expiring" from this in code; only its one-l
 | `BaseUnitChanged`, `ConversionDefined`, `ConversionRemoved` | Foodpedia context | Re-normalize affected items (FV6) | MVP |
 | `IngredientExpiryKindChanged` | Foodpedia context | Update the copied kind; flags and warnings follow, dates untouched | MVP |
 | `IngredientRetired` / `IngredientRestored` | Foodpedia context | Flag / unflag items | MVP |
-| `MealCooked` | Planning | Consume each recipe ingredient as S3 (clamped, shortfall reported), once per meal (FV14) | *later* |
-| `IngredientsAcquired` | Market | Restock as S1 with `source = market`, once per event (FV14; item ids from `eventId` + line index); a unit with no conversion stays unnormalized ([ADR 0025](../../architecture/adr/0025-market-feeds-foodventory-with-ingredients.md)) | E04 |
 
 ### Events published
 

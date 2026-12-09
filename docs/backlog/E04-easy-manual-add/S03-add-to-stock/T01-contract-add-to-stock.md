@@ -14,7 +14,7 @@ The contract declares Market C1 (`addToStock`) and Q4 (`listProductHistory`) wit
 
 ## Reference
 
-- `addToStock` = `ActionWithResult` on `POST /v1/products:add-to-stock`. Body: `id?` (uuid, = `eventId`), `occurredOn?` (date), `lines[]` (1–50): `productId?` **or** `newProduct? { id?, name, brand?, ingredientId?, packSize? }`, `quantity?` (> 0, default 1), `expiry?` (date), `text?` (the typed text, ≤ 200). Result `StockAdditionResult`: `id`, `lines[]` each `{ productId, ingredientLine? { ingredientId, amount, unit }, notStocked? ("noIngredient" | "ingredientRetired") }`, `createdProductIds[]`.
+- `addToStock` = `ActionWithResult` on `POST /v1/products:add-to-stock`. Body: `id?` (uuid, = the stock addition id, the restock `sourceRef`), `occurredOn?` (date), `lines[]` (1–50): `productId?` **or** `newProduct? { id?, name, brand?, ingredientId?, packSize? }`, `quantity?` (> 0, default 1), `expiry?` (date), `text?` (the typed text, ≤ 200). Result `StockAdditionResult`: `id`, `lines[]` each `{ productId, ingredientLine? { ingredientId, amount, unit }, notStocked? ("noIngredient" | "ingredientRetired") }`, `createdProductIds[]`, `stock` (`StockState` of the restocked ingredients, from the Foodventory `RestockAsync` result; reuse the Foodventory stock model if the contract has one).
 - `listProductHistory` = `List` on `GET /v1/products/history`: `ProductHistoryEntry { product: ProductSummary, lastAddedOn, count, lastPackSize? }`.
 - Errors: `market.productNotFound` is `common.notFound` with params; a line with both or neither `productId`/`newProduct` is `common.validation`.
 

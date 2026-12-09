@@ -2,19 +2,19 @@
 
 ## Goal
 
-A household member types a list of what they bought ("lait entier 1L, Danette x4, 3 tomates") in one free-text input, checks the resolved products as editable chips, and confirms: the Market context records the addition and publishes `IngredientsAcquired`, and the Foodventory context restocks the ingredients (`source = market`). Roadmap step 2, manual add first; scan later. Webapp first.
+A household member types a list of what they bought ("lait entier 1L, Danette x4, 3 tomates") in one free-text input, checks the resolved products as editable chips, and confirms: the Market context records the addition and calls the Foodventory published command `RestockAsync` synchronously (`source = market`), so the ingredients are in stock when C1 answers. Roadmap step 2, manual add first; scan later. Webapp first.
 
 ## Source
 
 - [ADR 0025](../../architecture/adr/0025-market-feeds-foodventory-with-ingredients.md) Decision
 - [Market domain model](../../contexts/market/domain-model.md) (MK1–MK9, domain services, persistence notes) and [use cases](../../contexts/market/use-cases.md) (Q1–Q4, C1–C3)
-- [Foodventory use cases](../../contexts/foodventory/use-cases.md) "Events consumed" (`IngredientsAcquired`), S1
+- [Foodventory use cases](../../contexts/foodventory/use-cases.md) "Published commands" (`RestockAsync`), S1; [ADR 0026](../../architecture/adr/0026-context-reference-direction.md)
 - [ADR 0023](../../architecture/adr/0023-domain-only-assemblies.md) (`Cooquoi.Context.Market.Domain` + `.Domain.Tests`) and [ADR 0024](../../architecture/adr/0024-offline-server-authority.md) Decision §7–§8 (client ids, `occurredOn`, R1–R4)
 - [debt.md](../debt.md) findings #1 and #4; [direction.md](../direction.md) 2026-12-08
 
 ## Rules for every story
 
-- Every new command follows ADR 0024 §7–§8: client-supplied ids, `occurredOn` where the date drives rules, R1 (one domain call per endpoint), R3 (a reaction handler maps the event to one domain call), R4 (validators check shape only).
+- Every new command follows ADR 0024 §7–§8: client-supplied ids, `occurredOn` where the date drives rules, R1 (one domain call per endpoint), R3 (a handler or published command maps its input to one domain call), R4 (validators check shape only).
 - Contract first (`contract` skill), drift `none` at the end of each story, error-catalogue test green.
 - No external search engine: Postgres `pg_trgm` + `unaccent`, the Foodpedia search pattern.
 - Naming: "Market context" vs "Product aggregate", "Foodventory context" vs "IngredientStock aggregate", never bare.
@@ -33,7 +33,7 @@ A household member types a list of what they bought ("lait entier 1L, Danette x4
 |---|---|---|---|
 | [E04.S01](S01-foodpedia-catalogue/story.md) | Foodpedia catalogue coverage: ~1,000 ingredients with French names and synonyms | todo | — |
 | [E04.S02](S02-market-products/story.md) | Market context skeleton and Product aggregate (C2, C3, Q2, Q3) | todo | — |
-| [E04.S03](S03-add-to-stock/story.md) | Add to stock: StockAddition, `IngredientsAcquired`, Foodventory restock (C1, Q4) | todo | E04.S02 |
+| [E04.S03](S03-add-to-stock/story.md) | Add to stock: StockAddition, synchronous Foodventory restock (C1, Q4) | todo | E04.S02 |
 | [E04.S04](S04-resolver/story.md) | Text resolver: normalizer, aliases, Q1 resolve, alias learning | todo | E04.S03 |
 | [E04.S05](S05-behaviour-fixes/story.md) | Behaviour fixes the webapp flow hits (debt #1 pantries after sign-in, #4 uncoded 400) | todo | — |
 | [E04.S06](S06-webapp-add/story.md) | Webapp: magic input, chips, add again, direct add, to put away | todo | E04.S04, E04.S05 |

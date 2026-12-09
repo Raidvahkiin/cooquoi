@@ -9,7 +9,7 @@ Q1 sends the lines with no candidate to the AI port once per request within the 
 - The ADR from T01 (Decision)
 - `dotnet/AGENTS.md` "Configuration", "Use cases"
 - `dotnet/src/Cooquoi.Context.Market/Features/ResolveProducts/` and `dotnet/src/Cooquoi.Context.Market.Domain/Resolving/CandidateRanking.cs` (from E04.S04)
-- `dotnet/src/Cooquoi.Context.Market/Features/AddToStock/` (from E04.S03.T03)
+- `dotnet/src/Cooquoi.Context.Market/Features/AddToStock/` (from E04.S03.T04)
 
 ## Reference
 

@@ -13,7 +13,7 @@ It answers three questions for the rest of the system:
 2. *How much of each ingredient, in a comparable unit?* — entered quantities normalized to the Foodpedia base unit, household conversions first.
 3. *What must be eaten soon, and what is running low?* — expiry dates (by expiry kind, learned or defaulted from Foodpedia shelf life) and thresholds.
 
-Input is **API-first**: direct ingredient restock, and products added in the Market context, which publishes `IngredientsAcquired` with ingredient lines only ([ADR 0025](../../architecture/adr/0025-market-feeds-foodventory-with-ingredients.md)); the Foodventory context turns it into a restock and never knows products. Receipts and scans are inputs of the Market context. **Every restock creates stock items with no pantry** ("to put away"); putting them away into a Pantry aggregate is a separate step. Cooking consumes stock when Planning publishes `MealCooked`. The Foodventory context holds **no prices** (Market records `PricePaidRecorded`).
+Input is **API-first**: direct ingredient restock, and products added in the Market context, which calls the published restock with ingredient lines only ([ADR 0025](../../architecture/adr/0025-market-feeds-foodventory-with-ingredients.md)); the Foodventory context never knows products. Receipts and scans are inputs of the Market context. **Every restock creates stock items with no pantry** ("to put away"); putting them away into a Pantry aggregate is a separate step. Cooking consumes stock when Planning publishes `MealCooked`. The Foodventory context holds **no prices** (Market records `PricePaidRecorded`).
 
 ## Model
 
@@ -227,7 +227,7 @@ For put-away, the read side offers a **suggested pantry** per item with no pantr
 | FV11 | A household conversion has `unitAmount` and `baseAmount` > 0, at most one per unit, and none for a unit universally convertible to the base unit (as Foodpedia F7). |
 | FV12 | Low stock / overstock are evaluated on the normalized total, items with no pantry included; `StockRunningLow` / `StockOverstocked` are raised only when the state **changes**. |
 | FV13 | A Pantry aggregate can be deleted only when it holds no stock item. |
-| FV14 | A restock or consumption coming from an event (`IngredientsAcquired` line, cooked meal) is applied once per source reference. |
+| FV14 | A restock or consumption coming from an event (Market restock `sourceRef`, cooked meal) is applied once per source reference. |
 | FV15 | A remembered shelf life is learned only for effective kind `estimated`, from a manual expiry typed at put-away into a Pantry aggregate with a storage: `days` = expiry − `addedOn`, kept only when > 0; one per storage, the last one wins. |
 
 Errors (`ProblemDetails` codes): `foodventory.nameTaken` (Conflict), `foodventory.notEmpty`, `foodventory.ingredientRetired`, `foodventory.unitNotConvertible`, `foodventory.quantityExceedsRemaining`, `foodventory.invalidThreshold`, `foodventory.conversionNotNeeded` (BusinessRule), not found through the common code.
@@ -257,7 +257,7 @@ The Foodpedia context is called **in-process** through its published API; the Fo
 | `HouseholdConversionDefined` / `HouseholdConversionRemoved` | Household conversion changed | — |
 | `ExpiryKindOverridden` / `ShelfLifeRemembered` | Household kind override set or cleared; remembered days learned | — |
 
-Consumed: `HouseholdCreated` (Identity), `BaseUnitChanged`, `ConversionDefined`, `ConversionRemoved`, `IngredientExpiryKindChanged`, `IngredientRetired` / `IngredientRestored` (Foodpedia context), `IngredientsAcquired` (Market), `MealCooked` (Planning, later).
+Consumed: `HouseholdCreated` (Identity), `BaseUnitChanged`, `ConversionDefined`, `ConversionRemoved`, `IngredientExpiryKindChanged`, `IngredientRetired` / `IngredientRestored` (Foodpedia context). Later, Planning calls a published consume command for a cooked meal instead of the Foodventory context consuming `MealCooked` ([ADR 0026](../../architecture/adr/0026-context-reference-direction.md)).
 
 ## Persistence notes
 
@@ -286,5 +286,5 @@ Consumed: `HouseholdCreated` (Identity), `BaseUnitChanged`, `ConversionDefined`,
 | Unusual expiry | Accepted; a hint at most, no rejection rule |
 | Expiry warning window | Query parameter `withinDays` (default 3); same default in config for `StockItemExpiringSoon`; household setting later |
 | Thresholds | Per household and ingredient |
-| Restock events | The Foodventory context owns `ItemsRestocked`; the Market context publishes `IngredientsAcquired` (ADR 0025, replaces `ReceiptScanned`); moves publish `StockItemMoved` |
+| Restock events | The Foodventory context owns `ItemsRestocked`; the Market context calls the published restock (ADR 0025, replaces `ReceiptScanned`); moves publish `StockItemMoved` |
 | Move / put-away | Optional quantity: absent = whole item, present = split |

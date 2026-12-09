@@ -48,11 +48,11 @@ flowchart TB
   EXT -->|"weather, prices"| PS
   PS <-->|"compact summaries / ranked ids"| AI
 
-  MK -->|"IngredientsAcquired"| PA
+  MK -->|"restock (ingredient lines)"| PA
   RS -->|"proposed product lines, prices"| MK
   RS <--> AI
 
-  PS -->|"MealCooked"| PA
+  PS -->|"consume for meal (published command)"| PA
 ```
 
 ## Relationships
@@ -63,9 +63,9 @@ flowchart TB
 | Identity & Household → all | Shared identifiers | Contexts reference `HouseholdId` / `UserId` by id only. `UserId` is Cooquoi's own id, independent of the identity provider. |
 | Foodpedia → Foodventory, Market, Cookbook, Planning | Open host service | Foodpedia publishes ingredients, units and conversions; downstream contexts reference ingredients by id and never modify them. |
 | Foodventory, Market, Cookbook → Planning & Suggestion | Customer / supplier | Planning reads stock, prices and recipes through queries or published events. |
-| Market → Foodventory | Published event (published language: ingredient lines) | `IngredientsAcquired` carries only `ingredientId`, `amount`, `unit`, `expiry?` per line; the Foodventory context restocks them (S1, `source = market`). No product notion crosses ([ADR 0025](../architecture/adr/0025-market-feeds-foodventory-with-ingredients.md)). |
+| Foodventory → Market | Open host service (published command) | The Market context calls the Foodventory `RestockAsync` synchronously with ingredient lines only (`ingredientId`, `amount`, `unit`, `expiry?`, `source = market`); no product notion crosses ([ADR 0025](../architecture/adr/0025-market-feeds-foodventory-with-ingredients.md)). The Foodventory context never references Market ([ADR 0026](../architecture/adr/0026-context-reference-direction.md)). |
 | Receipt Scanning → Market | Input | A receipt proposes product lines and price observations; once confirmed, the Market context adds them like any product. |
-| Planning & Suggestion → Foodventory | Published event | `MealCooked` consumes stock. |
+| Foodventory → Planning & Suggestion | Open host service (published command) | Planning calls the Foodventory consume command for a cooked meal; the Foodventory context never references Planning ([ADR 0026](../architecture/adr/0026-context-reference-direction.md)). |
 | Planning & Suggestion ↔ LLM | Anti-corruption layer | Domain sends compact summaries and receives ranked ids + explanations (see [ADR 0005](../architecture/adr/0005-ai-suggestions-token-strategy.md)). |
 
 ## Rules across contexts
@@ -73,5 +73,6 @@ flowchart TB
 - **Ownership**: every household-owned resource (pantry, budget, preferred vendors, recipes) carries a `HouseholdId` from day one, even while households have a single member.
 - **Reference by id**: contexts never share entities; they hold ids of other contexts' aggregates.
 - **No direct database access across contexts**: integration goes through queries exposed by the owning context or through domain/integration events.
+- **References follow the upstream direction**: a context project references only upstream contexts; to act upstream, it calls a published command ([ADR 0026](../architecture/adr/0026-context-reference-direction.md)).
 - **Products stop at the Market context**: stock, recipes and suggestions speak ingredients only; the Market context translates a product into an ingredient amount.
 - **The quantity problem**: recipes, stock and products express quantities differently. Foodpedia's base units and conversions are the common ground that makes them comparable.

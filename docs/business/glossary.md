@@ -80,4 +80,4 @@ Terms used identically in code, docs and conversations. When a new concept appea
 
 ## Domain events (first pass)
 
-`HouseholdCreated` · `IngredientAdded` · `ConversionDefined` · `ItemsRestocked` · `StockItemMoved` · `IngredientExpiryKindChanged` · `StockItemConsumed` · `StockItemDiscarded` · `StockItemExpiringSoon` · `StockRunningLow` · `StockOverstocked` · `PricePaidRecorded` · `RecipeRegistered` · `MealPlanned` · `MealCooked` · `ShoppingListGenerated` · `IngredientsAcquired`
+`HouseholdCreated` · `IngredientAdded` · `ConversionDefined` · `ItemsRestocked` · `StockItemMoved` · `IngredientExpiryKindChanged` · `StockItemConsumed` · `StockItemDiscarded` · `StockItemExpiringSoon` · `StockRunningLow` · `StockOverstocked` · `PricePaidRecorded` · `RecipeRegistered` · `MealPlanned` · `MealCooked` · `ShoppingListGenerated`

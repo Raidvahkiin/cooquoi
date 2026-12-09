@@ -9,7 +9,7 @@ Product aliases are stored with a trigram index, and Market C1 learns each line'
 - `dotnet/AGENTS.md` "Persistence"
 - [Market domain model](../../../contexts/market/domain-model.md) MK5, "Persistence notes"
 - `dotnet/src/Cooquoi.Context.Market/Persistence/Configurations/ProductConfiguration.cs` (from E04.S02.T03: search text and GIN index)
-- `dotnet/src/Cooquoi.Context.Market/Features/AddToStock/` (from E04.S03.T03)
+- `dotnet/src/Cooquoi.Context.Market/Features/AddToStock/` (from E04.S03.T04)
 - `dotnet/src/Cooquoi.Context.Market.Domain/Products/ProductAlias.cs` (from T02)
 
 ## Reference

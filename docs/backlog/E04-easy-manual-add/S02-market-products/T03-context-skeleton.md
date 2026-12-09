@@ -11,7 +11,7 @@ The Market context runs in the API host with schema `market`, persists Product a
 - `dotnet/src/Cooquoi.Api/Program.cs:30-60` (context registration `:34-35`, Wolverine discovery `:50-51`, the `Migrate…DatabaseAsync` calls)
 - `dotnet/src/Cooquoi.Context.Foodpedia/Persistence/Migrations/20261126212652_InitialFoodpedia.cs:18-22,144-150` (extensions, unaccent function, GIN index)
 - `dotnet/src/Cooquoi.Context.Foodventory/Integration/{FoodpediaFactsProvider,FoodpediaIngredientRetiredHandler}.cs`
-- `dotnet/tests/Cooquoi.Architecture.Tests/CooquoiArchitecture.cs:21-34`
+- `dotnet/tests/Cooquoi.Architecture.Tests/CooquoiArchitecture.cs:21-34`, `DependencyRulesTests.cs:68` (`Contexts`) and the rule tests above it
 
 ## Reference
 
@@ -19,7 +19,8 @@ The Market context runs in the API host with schema `market`, persists Product a
 - `products` table: unique `barcode` where scope is shared (MK2, filtered index), `household_id` null for shared; a computed `search_text` (`unaccent(lower(name || ' ' || coalesce(brand,'')))`) with a GIN `gin_trgm_ops` index. Extensions already exist (Foodpedia migration); use `CREATE EXTENSION IF NOT EXISTS` only if the migration test DB needs it.
 - `Integration/FoodpediaIngredientFacts.cs`: wraps `IFoodpediaCatalog` (`dotnet/src/Cooquoi.Context.Foodpedia/PublicApi/FoodpediaCatalog.cs:13,32`) to answer "exists, retired, known units" per ingredient id.
 - `Integration/FoodpediaIngredientRetiredHandler.cs` = Foodventory's (`:10`): load products by `IngredientId`, call `MarkIngredientRetired()` (R3).
-- Register in `Program.cs` and in `OwnAssemblies` of `CooquoiArchitecture.cs`.
+- Register in `Program.cs` and in `OwnAssemblies` of `CooquoiArchitecture.cs`; add `"Market"` to `Contexts` in `DependencyRulesTests.cs:68` (the pair rule then forbids Market reaching other contexts outside `Integration`).
+- New architecture test next to the others: types in `Cooquoi.Context.*.PublicApi` (any context) do not depend on `Cooquoi.Context.*.Domain` namespaces (published records stay primitives or SharedKernel; E04.S03 adds Market's calls to Foodventory's `PublicApi`).
 
 ## Skills
 
@@ -37,14 +38,14 @@ Endpoints (T04); stock additions (E04.S03); aliases (E04.S04).
 
 - [ ] T03.1 `Cooquoi.Context.Market` and `tests/Cooquoi.Context.Market.Tests` projects, solution entries
 - [ ] T03.2 Module, `MarketDbContext`, `ProductConfiguration`, migration `InitialMarket`
-- [ ] T03.3 Program registration, Wolverine discovery, migration at start, architecture test list
+- [ ] T03.3 Program registration, Wolverine discovery, migration at start, architecture test list (`OwnAssemblies`, `"Market"` in `Contexts` at `DependencyRulesTests.cs:68`), the `PublicApi`-does-not-depend-on-`Domain` architecture test (green on existing contexts)
 - [ ] T03.4 Foodpedia adapter
 - [ ] T03.5 Retired handler + tracked-session test (copy `dotnet/tests/Cooquoi.Context.Foodventory.Tests/Integration/HouseholdCreatedHandlerTests.cs:16-36`)
 - [ ] T03.6 Persistence test: a product round-trips; two shared products with the same barcode → unique violation
 
 ## Done when
 
-`dotnet test --solution dotnet/Cooquoi.slnx -v q --no-progress` is green (architecture tests included) and `dotnet format dotnet/Cooquoi.slnx --verify-no-changes` is clean.
+`dotnet test --solution dotnet/Cooquoi.slnx -v q --no-progress` is green (architecture tests included: `Market` in `Contexts`, the PublicApi/Domain rule) and `dotnet format dotnet/Cooquoi.slnx --verify-no-changes` is clean.
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(market): context skeleton and Product persistence (E04.S02.T03)`), stop.
 

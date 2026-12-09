@@ -15,7 +15,7 @@
 ## Reference
 
 - `features/foodventory/queries/{list-stock-items,list-pantries}.query.ts` + view model (name, remaining quantity, expiry or "expiry missing", suggested pantry); route `src/app/(app)/stock/to-put-away/page.tsx`; read only.
-- Nav count from Q1 `toPutAwayCount` in `app-frame.tsx` (a badge on the "Add" or a "To put away" item). Since the stock changes a moment after C1 (outbox, ADR 0025 consequences), the link from the C1 result says the list may take a second to fill; no polling.
+- Nav count from Q1 `toPutAwayCount` in `app-frame.tsx` (a badge on the "Add" or a "To put away" item). C1 restocks Foodventory synchronously and returns the `StockState`, so the list is already filled when the link is followed; no polling.
 
 ## Skills
 
