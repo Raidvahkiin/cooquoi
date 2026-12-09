@@ -5,6 +5,7 @@ import type {
   CommonValidationCode,
   FoodpediaFoodpediaErrorCode,
   FoodventoryFoodventoryErrorCode,
+  MarketMarketErrorCode,
 } from '@cooquoi/api-client';
 
 type ErrorParams = Record<string, unknown>;
@@ -23,6 +24,7 @@ type ErrorCode =
   | CommonCommonErrorCode
   | FoodpediaFoodpediaErrorCode
   | FoodventoryFoodventoryErrorCode
+  | MarketMarketErrorCode
   | CommonValidationCode;
 
 // A Record keyed by the contract unions: adding a code to the contract fails typecheck here.
