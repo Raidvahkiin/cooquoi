@@ -1503,6 +1503,10 @@ export type SaveProductsErrors = {
      */
     409: CommonProblemDetails;
     /**
+     * 412 — `If-Match` does not match the current version.
+     */
+    412: CommonProblemDetails;
+    /**
      * 422 — a business rule rejects the request, or the `Idempotency-Key` was reused.
      */
     422: CommonProblemDetails;
