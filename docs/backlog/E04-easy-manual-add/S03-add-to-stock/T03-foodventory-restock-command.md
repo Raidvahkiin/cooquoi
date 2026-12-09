@@ -34,10 +34,10 @@ Market C1 and its gateway (T04); Q4 (T05); webapp.
 
 ## Subtasks
 
-- [ ] T03.1 Rename + regenerate `InitialFoodventory` + fixed tests
-- [ ] T03.2 `StockItemId.FromSource` + skip-existing in `Restock`; tests `FV14_…`
-- [ ] T03.3 `RestockAsync` + `StockState` record on `IFoodventoryStock` / `FoodventoryStock` (saves itself; shared restock flow if needed)
-- [ ] T03.4 Tests under `dotnet/tests/Cooquoi.Context.Foodventory.Tests/PublicApi/`: items with no pantry, `source = market`, ids derived; the same `sourceRef` again adds nothing; a unit with no conversion is stored unnormalized; an unknown ingredient throws and saves nothing
+- [x] T03.1 Rename + regenerate `InitialFoodventory` + fixed tests
+- [x] T03.2 `StockItemId.FromSource` + skip-existing in `Restock`; tests `FV14_…`
+- [x] T03.3 `RestockAsync` + `StockState` record on `IFoodventoryStock` / `FoodventoryStock` (saves itself; shared restock flow if needed)
+- [x] T03.4 Tests under `dotnet/tests/Cooquoi.Context.Foodventory.Tests/PublicApi/`: items with no pantry, `source = market`, ids derived; the same `sourceRef` again adds nothing; a unit with no conversion is stored unnormalized; an unknown ingredient throws and saves nothing
 
 ## Done when
 
@@ -45,6 +45,6 @@ Market C1 and its gateway (T04); Q4 (T05); webapp.
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(foodventory): published RestockAsync, source Market (E04.S03.T03)`), stop.
 
-Status: todo
+Status: done
 
-Report:
+Report: RestockAsync + RestockLine on IFoodventoryStock (saves itself, reuses public StockState), StockItemId.FromSource (SHA-256 based), Market lines skipped on replay (FV14, shortcut comment), Receipt renamed Market. No migration regenerated: the stored value was never in a migration or the snapshot. Tests: domain FV14 plus PublicApi/FoodventoryRestockTests; full solution green, format clean. source is a string parsed to StockSourceType; contracts/ not touched.

@@ -30,7 +30,7 @@ public sealed class IngredientStockPersistenceTests(ApiFixture api)
         var stock = NewStock(household, facts);
         stock.Restock(
             [
-                new NewStockLine(StockItemId.New(), new Quantity(2m, TestFacts.Pack), null, StockSourceType.Receipt),
+                new NewStockLine(StockItemId.New(), new Quantity(2m, TestFacts.Pack), null, StockSourceType.Market),
                 new NewStockLine(StockItemId.New(), new Quantity(1.5m, Unit.Kilogram), new DateOnly(2026, 12, 1), StockSourceType.Manual),
                 new NewStockLine(StockItemId.New(), new Quantity(3m, TestFacts.Can), null, StockSourceType.Manual),
             ],
@@ -48,7 +48,7 @@ public sealed class IngredientStockPersistenceTests(ApiFixture api)
         loaded.BaseUnit.ShouldBe(Unit.Gram);
         loaded.ExpiryKind.ShouldBe(ExpiryKind.Estimated);
         loaded.Items.Count.ShouldBe(4);
-        loaded.Items.ShouldAllBe(item => item.Source == StockSourceType.Receipt || item.Source == StockSourceType.Manual);
+        loaded.Items.ShouldAllBe(item => item.Source == StockSourceType.Market || item.Source == StockSourceType.Manual);
         var split = loaded.Items.Single(item => item.PantryId == pantry.PantryId);
         split.Entered.ShouldBe(new Quantity(1m, TestFacts.Pack));
         split.Normalized.ShouldBe(500m);

@@ -4,5 +4,5 @@ namespace Cooquoi.Context.Foodventory.Domain.IngredientStocks;
 public enum StockSourceType
 {
     Manual,
-    Receipt,
+    Market,
 }

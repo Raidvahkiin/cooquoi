@@ -22,7 +22,7 @@ public sealed class IngredientStockAggregateTests
     private static (IngredientStockAggregate Stock, StockItemEntity Item) WithItem(decimal amount = 2m, Unit? unit = null)
     {
         var stock = Existing();
-        var item = stock.Restock([new NewStockLine(StockItemId.New(), new Quantity(amount, unit ?? TestFacts.Pack), null, StockSourceType.Receipt)], Facts, TestFacts.Today, TestFacts.Today)[0];
+        var item = stock.Restock([new NewStockLine(StockItemId.New(), new Quantity(amount, unit ?? TestFacts.Pack), null, StockSourceType.Market)], Facts, TestFacts.Today, TestFacts.Today)[0];
         stock.ClearDomainEvents();
         return (stock, item);
     }
@@ -187,7 +187,7 @@ public sealed class IngredientStockAggregateTests
         split.PantryId.ShouldBe(Fridge.PantryId);
         split.Entered.ShouldBe(new Quantity(0.5m, TestFacts.Pack));
         split.Normalized.ShouldBe(250m);
-        split.Source.ShouldBe(StockSourceType.Receipt);
+        split.Source.ShouldBe(StockSourceType.Market);
         split.AddedOn.ShouldBe(item.AddedOn);
         item.PantryId.ShouldBeNull();
         item.Remaining.ShouldBe(1.5m);
@@ -246,5 +246,22 @@ public sealed class IngredientStockAggregateTests
         var (stock, _) = WithItem();
 
         Should.Throw<DomainException>(() => stock.MoveItem(StockItemId.New(), Fridge, null, null, Facts, StockItemId.New())).Error.ShouldBe(CommonError.NotFound);
+    }
+
+    [Fact]
+    public void FV14_a_replayed_market_restock_adds_nothing_and_raises_nothing()
+    {
+        var stock = Existing();
+        var sourceRef = Guid.NewGuid();
+        NewStockLine[] lines = [new(StockItemId.FromSource(sourceRef, 0), new Quantity(2m, TestFacts.Pack), null, StockSourceType.Market)];
+        stock.Restock(lines, Facts, TestFacts.Today, TestFacts.Today);
+        stock.ClearDomainEvents();
+
+        stock.Restock(lines, Facts, TestFacts.Today, TestFacts.Today).ShouldBeEmpty();
+
+        stock.Items.Count.ShouldBe(1);
+        stock.DomainEvents.ShouldBeEmpty();
+        StockItemId.FromSource(sourceRef, 0).ShouldBe(StockItemId.FromSource(sourceRef, 0));
+        StockItemId.FromSource(sourceRef, 1).ShouldNotBe(StockItemId.FromSource(sourceRef, 0));
     }
 }
