@@ -26,9 +26,9 @@ A household member adds products to stock in one call (Market C1). The Market co
 
 | Id | Title | Status | Depends on | Parallel-safe | Session |
 |---|---|---|---|---|---|
-| [T01](T01-contract-add-to-stock.md) | Contract: C1 add to stock, Q4 add again | todo | E04.S02 | yes | |
-| [T02](T02-stock-addition-domain.md) | StockAddition and ProductHistory aggregates (MK4, MK7–MK9) | todo | E04.S02 | yes | |
-| [T03](T03-foodventory-restock-command.md) | Foodventory published `RestockAsync`, `Receipt` → `Market` rename, FV14 | todo | E04.S02 | yes | |
+| [T01](T01-contract-add-to-stock.md) | Contract: C1 add to stock, Q4 add again | doing | E04.S02 | yes | s03-t01 |
+| [T02](T02-stock-addition-domain.md) | StockAddition and ProductHistory aggregates (MK4, MK7–MK9) | doing | E04.S02 | yes | s03-t02 |
+| [T03](T03-foodventory-restock-command.md) | Foodventory published `RestockAsync`, `Receipt` → `Market` rename, FV14 | doing | E04.S02 | yes | s03-t03 |
 | [T04](T04-add-to-stock-endpoint.md) | C1 endpoint, persistence, synchronous restock through the gateway | todo | T01, T02, T03 | no | |
 | [T05](T05-add-again-query.md) | Q4 add again | todo | T04 | yes | |
 
