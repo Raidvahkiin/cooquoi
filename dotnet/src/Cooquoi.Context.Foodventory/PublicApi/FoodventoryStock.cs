@@ -1,16 +1,19 @@
 using System.Security.Cryptography;
 using System.Text;
+using Cooquoi.Context.Foodventory.Domain.IngredientStocks;
 using Cooquoi.Context.Foodventory.Integration;
 using Cooquoi.Context.Foodventory.Persistence;
 using Cooquoi.Context.Foodventory.Persistence.Lookups;
 using Cooquoi.Context.Foodventory.Persistence.Projections;
 using Cooquoi.Platform.OpenApi;
+using Cooquoi.SharedKernel;
+using Raidvahkiin.Ddd;
 using Microsoft.EntityFrameworkCore;
 
 namespace Cooquoi.Context.Foodventory.PublicApi;
 
 /// <summary>Reads project from the Foodventory database (no tracking), scoped to the household (FV2); <c>state</c> is the stored level, never recomputed (R2).</summary>
-public sealed class FoodventoryStock(FoodventoryDbContext db, FoodpediaFactsProvider foodpedia) : IFoodventoryStock
+public sealed class FoodventoryStock(FoodventoryDbContext db, FoodpediaFactsProvider foodpedia, TimeProvider time) : IFoodventoryStock
 {
     public async Task<StockSummary> GetStockSummaryAsync(
         Guid householdId, DateOnly asOf, int expiringWithinDays, CancellationToken cancellationToken)
@@ -29,6 +32,54 @@ public sealed class FoodventoryStock(FoodventoryDbContext db, FoodpediaFactsProv
     public Task<IReadOnlyList<StockSummaryEntry>> GetStockAsync(
         Guid householdId, IReadOnlyCollection<Guid> ingredientIds, DateOnly asOf, int expiringWithinDays, CancellationToken cancellationToken) =>
         EntriesAsync(householdId, ingredientIds, asOf, expiringWithinDays, cancellationToken);
+
+    public async Task<IReadOnlyList<StockState>> RestockAsync(
+        Guid householdId, DateOnly occurredOn, IReadOnlyList<RestockLine> lines, string source, Guid sourceRef, CancellationToken cancellationToken)
+    {
+        var sourceType = Enum.Parse<StockSourceType>(source, ignoreCase: true);
+        var ingredientIds = lines.Select(line => line.IngredientId).Distinct().ToList();
+        var units = lines.Select(line => Unit.FromCode(line.Unit) ?? throw new ArgumentException($"Unknown unit {line.Unit}.")).Distinct().ToList();
+        var facts = await foodpedia.GetAsync(ingredientIds, units, cancellationToken, Locale.English);
+        foreach (var id in ingredientIds.Where(id => !facts.ContainsKey(id)))
+        {
+            throw CommonError.NotFound.ToException(("resource", "Ingredient"), ("id", id));
+        }
+
+        // FV2: only the household's stocks
+        var stocks = await db.IngredientStocks
+            .Where(stock => stock.HouseholdId == householdId && ingredientIds.Contains(stock.IngredientId))
+            .ToDictionaryAsync(stock => stock.IngredientId, cancellationToken);
+        var pantries = await db.Pantries.AsNoTracking().Where(pantry => pantry.HouseholdId == householdId).OrderBy(pantry => pantry.Name)
+            .ToListAsync(cancellationToken);
+        var today = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
+
+        var restocked = new List<(IngredientStockAggregate Stock, bool Existed)>();
+        foreach (var group in lines.Select((line, index) => (line, index)).GroupBy(entry => entry.line.IngredientId))
+        {
+            var existing = stocks.GetValueOrDefault(group.Key);
+            var stock = existing ?? IngredientStockAggregate.Create(new NewIngredientStock(IngredientStockId.New(), householdId, facts[group.Key]));
+            if (existing is null)
+            {
+                db.IngredientStocks.Add(stock);
+            }
+
+            // FV14: the id comes from the source reference and the line's position in the whole restock
+            stock.Restock(
+                [.. group.Select(entry => new NewStockLine(
+                    StockItemId.FromSource(sourceRef, entry.index),
+                    new Quantity(entry.line.Amount, Unit.FromCode(entry.line.Unit)!),
+                    entry.line.Expiry,
+                    sourceType))],
+                facts[group.Key], today, occurredOn);
+            restocked.Add((stock, existing is not null));
+        }
+
+        var states = restocked
+            .Select(entry => StockState.From(entry.Stock, facts[entry.Stock.IngredientId], pantries, entry.Existed ? StockState.VersionAfterSave(entry.Stock) : 0))
+            .ToList();
+        await db.SaveChangesAsync(cancellationToken);
+        return states;
+    }
 
     private async Task<IReadOnlyList<StockSummaryEntry>> EntriesAsync(
         Guid householdId, IReadOnlyCollection<Guid>? ingredientIds, DateOnly asOf, int expiringWithinDays, CancellationToken cancellationToken)

@@ -14,7 +14,7 @@ public sealed class ExpiryKindAndShelfLifeTests
     {
         var facts = TestFacts.Of(kind);
         var stock = IngredientStockAggregate.Create(new NewIngredientStock(IngredientStockId.New(), Guid.NewGuid(), facts));
-        var item = stock.Restock([new NewStockLine(StockItemId.New(), new Quantity(2m, TestFacts.Pack), null, StockSourceType.Receipt)], facts, TestFacts.Today, TestFacts.Today)[0];
+        var item = stock.Restock([new NewStockLine(StockItemId.New(), new Quantity(2m, TestFacts.Pack), null, StockSourceType.Market)], facts, TestFacts.Today, TestFacts.Today)[0];
         stock.ClearDomainEvents();
         return (stock, item);
     }
@@ -78,7 +78,7 @@ public sealed class ExpiryKindAndShelfLifeTests
         stock.DomainEvents.OfType<ShelfLifeRememberedDomainEvent>().ShouldHaveSingleItem()
             .ShouldBe(new ShelfLifeRememberedDomainEvent(stock.Id, StorageType.Freezer, 90));
 
-        var other = stock.Restock([new NewStockLine(StockItemId.New(), new Quantity(1m, TestFacts.Pack), null, StockSourceType.Receipt)], TestFacts.Of(), TestFacts.Today, TestFacts.Today)[0];
+        var other = stock.Restock([new NewStockLine(StockItemId.New(), new Quantity(1m, TestFacts.Pack), null, StockSourceType.Market)], TestFacts.Of(), TestFacts.Today, TestFacts.Today)[0];
         PutAway(stock, other, new PantryTarget(PantryId.New(), StorageType.Freezer), days: null);
         other.Expiry.ShouldBe(new Expiry(TestFacts.Today.AddDays(90), ExpirySource.Proposed));
     }

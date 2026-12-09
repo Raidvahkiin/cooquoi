@@ -44,6 +44,14 @@ public sealed partial class IngredientStockAggregate : AggregateRoot<IngredientS
         // FV3
         Ensure.That(facts.Active, IngredientStockError.IngredientRetired, ("ingredientId", IngredientId));
 
+        // FV14: a replayed market line (same derived id) is skipped, not rejected
+        // shortcut: a fully consumed and deleted item would be re-added on a replay; upgrade if consumed items are ever deleted
+        lines = [.. lines.Where(line => line.Source != StockSourceType.Market || _items.All(item => item.Id != line.Id))];
+        if (lines.Count == 0)
+        {
+            return [];
+        }
+
         EnsureIdsFree([.. lines.Select(line => line.Id)]);
         var items = lines.Select(line => StockItemEntity.Create(
                 line.Id,
