@@ -34,10 +34,10 @@ Deterministic ids for reaction-created entities (E03.S04); the malformed JSON fi
 
 ## Subtasks
 
-- [ ] T01.1 Test first: sign in a new user, then `GET /v1/pantries` with no tracked-session wait → three default pantries (fails today)
-- [ ] T01.2 Fix (a) or (b)
-- [ ] T01.3 Second sign-in creates none; the replayed `HouseholdCreated` still does nothing (existing test)
-- [ ] T01.4 `docs/backlog/debt.md` row #1 → `done`
+- [x] T01.1 Test first: sign in a new user, then `GET /v1/pantries` with no tracked-session wait → three default pantries (fails today)
+- [x] T01.2 Fix (a) or (b)
+- [x] T01.3 Second sign-in creates none; the replayed `HouseholdCreated` still does nothing (existing test)
+- [x] T01.4 `docs/backlog/debt.md` row #1 → `done`
 
 ## Done when
 
@@ -45,6 +45,10 @@ Deterministic ids for reaction-created entities (E03.S04); the malformed JSON fi
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`fix(household): default pantries exist when first sign-in returns (E04.S05.T01)`), stop.
 
-Status: todo
+Status: done
 
 Report:
+- Option (a): `UserSignIn` invokes `HouseholdCreatedEvent` inline (`IMessageBus.InvokeAsync`) after its commit; the outbox publish stays. No second Household transaction.
+- Inline invoke and outbox copy race in practice (23505 and 40P01 deadlocks on `ux_pantries_household_name_key`): `HouseholdCreatedHandler.Configure` retries any exception twice (50/200 ms cooldown); the handler stays idempotent, so the loser finds the pantries.
+- Test `The_default_pantries_are_listed_as_soon_as_the_first_sign_in_returns` (untracked sign-in, then list → 3) failed before, passes now; existing replay test green.
+- Full suite green twice (446), `dotnet format --verify-no-changes` clean; debt row → done.

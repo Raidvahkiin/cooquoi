@@ -26,6 +26,20 @@ public sealed class ListPantriesEndpointTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task The_default_pantries_are_listed_as_soon_as_the_first_sign_in_returns()
+    {
+        var subject = $"subject-{Guid.NewGuid()}";
+        await api.Host.Scenario(s =>
+        {
+            s.AsUser(subject).WithIdempotencyKey();
+            s.Post.Url("/v1/me:sign-in");
+            s.StatusCodeShouldBe(204);
+        });
+
+        (await ListAsync(subject)).Pantries.Count.ShouldBe(3);
+    }
+
+    [Fact]
     public async Task Pantries_are_sorted_ignoring_case_and_accents()
     {
         var subject = await api.NewUserAsync();
