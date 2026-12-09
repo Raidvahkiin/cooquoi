@@ -66,7 +66,7 @@ public sealed class DependencyRulesTests
             .Should().NotDependOnAny(Types().That().ResideInNamespaceMatching(@"^(Microsoft|Cooquoi\.(?!SharedKernel)|Raidvahkiin\.Ddd\.)"))
             .Check(CooquoiArchitecture.Value);
 
-    private static readonly string[] Contexts = ["Household", "Foodpedia", "Foodventory"];
+    private static readonly string[] Contexts = ["Household", "Foodpedia", "Foodventory", "Market"];
 
     public static TheoryData<string, string> ContextPairs =>
         [.. Contexts.SelectMany(from => Contexts.Where(to => to != from).Select(to => (from, to)))];
@@ -84,4 +84,15 @@ public sealed class DependencyRulesTests
         Types().That().ResideInNamespaceMatching($@"^Cooquoi\.Context\.{from}\.Integration(\..+)?$")
             .Should().NotDependOnAny(Types().That().ResideInNamespaceMatching($@"^Cooquoi\.Context\.{to}(?!\.PublicApi(\.|$))(\..+)?$"))
             .Check(CooquoiArchitecture.Value);
+
+    /// <summary>Published interfaces, records and events speak primitives and SharedKernel; only the implementations read the domain.</summary>
+    [Fact]
+    public void PublicApi_contracts_do_not_depend_on_any_Domain()
+    {
+        const string PublicApi = @"^Cooquoi\.Context\.\w+\.PublicApi(\..+)?$";
+        Types().That().ResideInNamespaceMatching(PublicApi).And().ArePublic()
+            .And().DoNotImplementAnyInterfaces(Interfaces().That().ResideInNamespaceMatching(PublicApi))
+            .Should().NotDependOnAny(Types().That().ResideInNamespaceMatching(Domain))
+            .Check(CooquoiArchitecture.Value);
+    }
 }

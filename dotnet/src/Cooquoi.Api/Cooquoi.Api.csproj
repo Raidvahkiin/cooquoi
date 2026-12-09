@@ -17,6 +17,7 @@
     <ProjectReference Include="../Cooquoi.Context.Foodpedia/Cooquoi.Context.Foodpedia.csproj" />
     <ProjectReference Include="../Cooquoi.Context.Foodventory/Cooquoi.Context.Foodventory.csproj" />
     <ProjectReference Include="../Cooquoi.Context.Household/Cooquoi.Context.Household.csproj" />
+    <ProjectReference Include="../Cooquoi.Context.Market/Cooquoi.Context.Market.csproj" />
     <ProjectReference Include="../Cooquoi.Platform/Cooquoi.Platform.csproj" />
     <ProjectReference Include="../Cooquoi.ServiceDefaults/Cooquoi.ServiceDefaults.csproj" />
   </ItemGroup>

@@ -55,9 +55,9 @@ public sealed class FoodpediaIngredientHandlersTests(ApiFixture api)
         await UpdateIngredientAsync(ingredient, i => i.Retire());
         var retired = new IngredientRetiredEvent(ingredient);
 
-        await api.InvokeTracked(retired);
+        await api.PublishTracked(retired);
         var first = StockOf(stock);
-        await api.InvokeTracked(retired);
+        await api.PublishTracked(retired);
 
         first.IngredientRetired.ShouldBeTrue();
         first.Items.ShouldHaveSingleItem();

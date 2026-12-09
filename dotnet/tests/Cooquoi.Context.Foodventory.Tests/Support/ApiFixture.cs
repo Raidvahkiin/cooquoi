@@ -22,6 +22,9 @@ public sealed class ApiFixture : IAsyncLifetime
     /// <summary>Invokes the message and waits until every message it caused is handled (one tracked session at a time).</summary>
     public Task<ITrackedSession> InvokeTracked(object message) => _api.TrackAsync(tracking => tracking.InvokeMessageAndWaitAsync(message));
 
+    /// <summary>Publishes the message to every handler (an event several contexts react to cannot be invoked) and waits until all are done.</summary>
+    public Task<ITrackedSession> PublishTracked(object message) => _api.TrackAsync(tracking => tracking.PublishMessageAndWaitAsync(message));
+
     /// <summary>Runs the action and waits until every message it caused is handled (one tracked session at a time).</summary>
     public Task<ITrackedSession> Tracked(Func<Task> action) =>
         _api.TrackAsync(tracking => tracking.ExecuteAndWaitAsync((Func<IMessageContext, Task>)(_ => action())));

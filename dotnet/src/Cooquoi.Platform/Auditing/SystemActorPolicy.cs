@@ -11,7 +11,8 @@ public sealed class SystemActorPolicy : IHandlerPolicy
 {
     public void Apply(IReadOnlyList<HandlerChain> chains, GenerationRules rules, IServiceContainer container)
     {
-        foreach (var chain in chains)
+        // separated handlers (several contexts reacting to one event) live in ByEndpoint; their parent has no handler
+        foreach (var chain in chains.SelectMany(chain => chain.ByEndpoint.Prepend(chain)).Distinct().Where(chain => chain.Handlers.Count > 0))
         {
             chain.Middleware.Insert(0, new EnterSystemActorFrame(SystemActor.For(chain.Handlers[0].HandlerType)));
         }

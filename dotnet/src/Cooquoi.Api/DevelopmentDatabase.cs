@@ -1,6 +1,7 @@
 using Cooquoi.Context.Foodpedia;
 using Cooquoi.Context.Foodventory;
 using Cooquoi.Context.Household;
+using Cooquoi.Context.Market;
 using Cooquoi.Platform;
 
 /// <summary>
@@ -16,6 +17,7 @@ internal sealed class DevelopmentDatabase(IServiceProvider services) : IHostedSe
         await services.MigrateHouseholdDatabaseAsync(cancellationToken);
         await services.MigrateAndSeedFoodpediaDatabaseAsync(cancellationToken);
         await services.MigrateFoodventoryDatabaseAsync(cancellationToken);
+        await services.MigrateMarketDatabaseAsync(cancellationToken);
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
