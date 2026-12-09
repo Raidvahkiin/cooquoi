@@ -35,7 +35,7 @@ public static class PlatformModule
     /// retry runs inside it: the key records the final outcome, not a lost attempt.
     /// </summary>
     public static IApplicationBuilder UseCooquoiCommandPolicies(this IApplicationBuilder app) =>
-        app.UseMiddleware<IdempotencyMiddleware>().UseMiddleware<ConcurrencyRetryMiddleware>();
+        app.UseMiddleware<IdempotencyMiddleware>().UseMiddleware<ConcurrencyRetryMiddleware>().UseMiddleware<MalformedJsonMiddleware>();
 
     /// <summary>Development only: production applies a migration bundle before start (ADR 0014).</summary>
     public static async Task MigratePlatformDatabaseAsync(this IServiceProvider services, CancellationToken cancellationToken)

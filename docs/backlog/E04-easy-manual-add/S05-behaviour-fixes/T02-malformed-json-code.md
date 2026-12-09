@@ -33,9 +33,9 @@ Unparseable query values (findings #6); pantries after sign-in (T01).
 
 ## Subtasks
 
-- [ ] T02.1 Failing test with the malformed body
-- [ ] T02.2 Map the exception to the coded problem
-- [ ] T02.3 Error-catalogue test and drift; `docs/backlog/debt.md` row #4 → `done`
+- [x] T02.1 Failing test with the malformed body
+- [x] T02.2 Map the exception to the coded problem
+- [x] T02.3 Error-catalogue test and drift; `docs/backlog/debt.md` row #4 → `done`
 
 ## Done when
 
@@ -43,6 +43,9 @@ Unparseable query values (findings #6); pantries after sign-in (T01).
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`fix(platform): malformed JSON returns a coded validation problem (E04.S05.T02)`), stop.
 
-Status: todo
+Status: done
 
 Report:
+`MalformedJsonMiddleware` (Platform, after the concurrency retry) rewrites Wolverine's generic `httpstatuses.com/400` into `common.validation` + field error `body` / `validation.invalid`; no contract change.
+Test `MalformedJsonTests` (Platform.Tests); solution tests 446 green, drift clean, format clean.
+Shortcut: buffers responses of requests with a body.
