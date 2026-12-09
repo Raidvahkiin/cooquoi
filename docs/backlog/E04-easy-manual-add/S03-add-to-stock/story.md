@@ -29,9 +29,11 @@ A household member adds products to stock in one call (Market C1). The Market co
 | [T01](T01-contract-add-to-stock.md) | Contract: C1 add to stock, Q4 add again | done | E04.S02 | yes | s03-t01 |
 | [T02](T02-stock-addition-domain.md) | StockAddition and ProductHistory aggregates (MK4, MK7–MK9) | done | E04.S02 | yes | s03-t02 |
 | [T03](T03-foodventory-restock-command.md) | Foodventory published `RestockAsync`, `Receipt` → `Market` rename, FV14 | done | E04.S02 | yes | s03-t03 |
-| [T04](T04-add-to-stock-endpoint.md) | C1 endpoint, persistence, synchronous restock through the gateway | doing | T01, T02, T03 | no | s03-t04 |
-| [T05](T05-add-again-query.md) | Q4 add again | todo | T04 | yes | |
+| [T04](T04-add-to-stock-endpoint.md) | C1 endpoint, persistence, synchronous restock through the gateway | done | T01, T02, T03 | no | subagent sonnet → opus (blocked on PublicApi types) |
+| [T05](T05-add-again-query.md) | Q4 add again | done | T04 | yes | s03-t05 |
 
 T03 (Foodventory files) is parallel-safe with T01 and T02; T05 (`Cooquoi.Context.Market/Features/ListProductHistory/`) touch disjoint files.
 
 ## Summary
+
+State (2026-12-10, parent): T01–T05 are merged on main. The review findings are being fixed by the T04 worker: the same-key idempotency retry, the endpoint rules moved to the domain, the gateway returning only states, and restoring S02's `InitialMarket` plus a new `AddStockAdditions` migration. Next: merge the fixes, run the full checks, tick acceptance, write the Summary, run the cleanup pass, then the direction check (3 stories done since the last entry: S05, S02, S03).
