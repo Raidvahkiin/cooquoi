@@ -1,21 +1,21 @@
-# E04.S04.T03 — Alias persistence and learning in C1
+# E04.S04.T03 — ProductAlias persistence; learning in C1 and C2
 
 ## Goal
 
-Product aliases are stored with a trigram index, and Market C1 learns each line's typed `text` as a household alias of the line's product.
+ProductAlias aggregates are stored with a trigram index, and Market C1 (add to stock) and C2 (save products) learn each line's or product's typed `text` as a household alias, without touching any Product aggregate.
 
 ## Read only
 
 - `dotnet/AGENTS.md` "Persistence"
-- [Market domain model](../../../contexts/market/domain-model.md) MK5, "Persistence notes"
+- [Market domain model](../../../contexts/market/domain-model.md) MK5, "ProductAlias (aggregate root)", "Persistence notes"
 - `dotnet/src/Cooquoi.Context.Market/Persistence/Configurations/ProductConfiguration.cs` (from E04.S02.T03: search text and GIN index)
-- `dotnet/src/Cooquoi.Context.Market/Features/AddToStock/` (from E04.S03.T04)
-- `dotnet/src/Cooquoi.Context.Market.Domain/Products/ProductAlias.cs` (from T02)
+- `dotnet/src/Cooquoi.Context.Market/Features/AddToStock/` (E04.S03.T04) and `Features/SaveProducts/` (E04.S02.T04)
+- `dotnet/src/Cooquoi.Context.Market.Domain/ProductAliases/ProductAliasAggregate.cs` (from T02)
 
 ## Reference
 
-- `product_aliases` owned by `products`: unique `(scope_household_id, normalized_text)` (nulls not distinct for shared), GIN `gin_trgm_ops` on `normalized_text`; migration. Map the unique index to `common.concurrencyConflict` in `MarketModule.UniqueConstraints`.
-- C1: for each line with `text`, the domain call (E04.S03.T02's service) also calls `LearnAlias`. An alias of the same text on another household product moves (remove from the old product, add to the new), in the same transaction.
+- `product_aliases` is its own table and aggregate (`ProductAliasConfiguration`, not owned by `products`): unique `(scope_household_id, normalized_text)` (nulls not distinct for shared), GIN `gin_trgm_ops` on `normalized_text`; migration. Map the unique index to `common.concurrencyConflict` in `MarketModule.UniqueConstraints`.
+- C1 and C2: for each line or product with `text`, the endpoint loads the household's alias for the normalized text and calls `ProductAliasAggregate.Learn` or `Repoint` (kept in a small shared service so each endpoint stays at R1), in the same transaction as the command. C1 learns for the line's existing `productId`; C2 for the saved product's id (new or edited). C1 never writes a Product aggregate.
 
 ## Skills
 
@@ -27,19 +27,19 @@ sonnet
 
 ## Out of scope
 
-The resolve endpoint (T04).
+The resolve endpoint (T04); Q5 (T05).
 
 ## Subtasks
 
 - [ ] T03.1 Configuration + migration
-- [ ] T03.2 C1 learns aliases (domain service + endpoint loads products holding the alias)
-- [ ] T03.3 Tests: C1 with `text` stores the alias and raises `ProductAliasLearned`; the same text on another product moves it; another household's alias untouched
+- [ ] T03.2 C1 and C2 learn aliases (shared service; endpoints load the existing alias by normalized text)
+- [ ] T03.3 Tests: C1 with `text` stores the alias, raises `ProductAliasLearned`, leaves the Product rows unchanged; C2 with `text` does the same for a new and an edited product; the same text for another product repoints the alias (one row); another household's alias untouched
 
 ## Done when
 
 `dotnet test --project dotnet/tests/Cooquoi.Context.Market.Tests -v q --no-progress` is green and `dotnet format dotnet/Cooquoi.slnx --verify-no-changes` is clean.
 
-Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(market): learn aliases on add to stock (E04.S04.T03)`), stop.
+Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(market): ProductAlias persistence and learning in C1 and C2 (E04.S04.T03)`), stop.
 
 Status: todo
 

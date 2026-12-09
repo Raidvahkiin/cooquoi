@@ -2,7 +2,7 @@
 
 ## Goal
 
-`POST /v1/products:resolve` returns, per typed line, the parsed quantity, the pack size hint and ranked candidates, in a fixed number of queries per request, without writing.
+`POST /v1/products:resolve` returns, per typed line, the parsed quantity, the pack size hint, ranked candidates and follow-up `questions[]`, in a fixed number of queries per request, without writing.
 
 ## Read only
 
@@ -10,11 +10,11 @@
 - `contracts/contexts/market/routes.tsp` `resolveProducts` (from T01)
 - `dotnet/src/Cooquoi.Context.Market/Features/SearchProducts/` (trigram query, from E04.S02.T04)
 - `dotnet/src/Cooquoi.Context.Foodpedia/PublicApi/FoodpediaCatalog.cs:13,49` (`GetIngredientsAsync`, `SearchIngredientIdsAsync`)
-- `dotnet/src/Cooquoi.Context.Market.Domain/Resolving/` (from T02)
+- `dotnet/src/Cooquoi.Context.Market.Domain/Resolving/` (`CandidateRanking`, `FollowUpQuestions` from T02)
 
 ## Reference
 
-- `Features/ResolveProducts/`: normalize all lines (T02); one query for exact aliases of all normalized texts (household + shared); per line without an exact alias, the trigram product search (household + shared, top 5) and `SearchIngredientIdsAsync(normalized, locale, 3)`; names through `GetIngredientsAsync` once; `CandidateRanking.Rank`. `shortcut:` comment if the per-line searches are sequential queries: batch them when lists of 50 get slow.
+- `Features/ResolveProducts/`: normalize all lines (T02); one query for exact aliases of all normalized texts (household + shared); per line without an exact alias, the trigram product search (household + shared, top 5) and `SearchIngredientIdsAsync(normalized, locale, 3)`; names through `GetIngredientsAsync` once; `CandidateRanking.Rank`. Pack sizes seen: one query of products by ingredient id for the ingredients involved (household products first, then shared), fed to `FollowUpQuestions.For`; ingredient names for choices from the same `GetIngredientsAsync` call. `shortcut:` comment if the per-line searches are sequential queries: batch them when lists of 50 get slow.
 - Idempotency-Key not required (T01's opt-out).
 
 ## Skills
@@ -27,12 +27,12 @@ sonnet
 
 ## Out of scope
 
-AI fallback (E04.S07); webapp (E04.S06).
+AI fallback (E04.S07); webapp (E04.S06); Q5 (T05).
 
 ## Subtasks
 
 - [ ] T04.1 Request, validator (1–50 lines, 1–200 chars), endpoint
-- [ ] T04.2 Tests: alias exact hit (confidence 1); household alias beats shared; "creme fraiche" finds the "Crème fraîche" product; unknown product text → Foodpedia `newProduct` candidate (seed ingredient); gibberish → no candidates; quantity and hint parsed; no row written
+- [ ] T04.2 Tests: alias exact hit (confidence 1); household alias beats shared; "creme fraiche" finds the "Crème fraîche" product; unknown product text → Foodpedia `newProduct` candidate (seed ingredient); gibberish → no candidates; quantity and hint parsed; ambiguous text → an ingredient question with candidate ingredients; known ingredient, no size → a pack size question listing household sizes before shared; settled alias hit → no questions; no row written
 - [ ] T04.3 Commit `dotnet/generated/openapi.json`; drift `none`
 
 ## Done when

@@ -2,7 +2,7 @@
 
 ## Goal
 
-`POST /v1/products:add-to-stock` records the addition, creates the new household products, updates the ProductHistory aggregates and restocks Foodventory by calling `IFoodventoryStock.RestockAsync` (T03) from `Integration/FoodventoryRestockGateway`. Foodventory saves first, then Market saves. No outbox event.
+`POST /v1/products:add-to-stock` records the addition, updates the ProductHistory aggregates and restocks Foodventory by calling `IFoodventoryStock.RestockAsync` (T03) from `Integration/FoodventoryRestockGateway`. Foodventory saves first, then Market saves. No outbox event.
 
 ## Read only
 
@@ -15,7 +15,7 @@
 
 ## Reference
 
-- `Features/AddToStock/`: validator shape only (R4: 1–50 lines, exactly one of `productId`/`newProduct`, quantity > 0, text ≤ 200). Endpoint: load the named products (household or shared; unknown → 404 `common.notFound` with the id), the ingredient facts through `Integration/FoodpediaIngredientFacts` (E04.S02.T03), the existing ProductHistory rows; one domain call (T02); `db.Add` the new aggregates; call the gateway; return 200 `StockAdditionResult` carrying the `StockState` returned by `RestockAsync`.
+- `Features/AddToStock/`: validator shape only (R4: 1–50 lines, `productId` present, quantity > 0, text ≤ 200). Endpoint: load the named products (household or shared; unknown or another household's → 404 `common.notFound` with the id; never creates a product), the ingredient facts through `Integration/FoodpediaIngredientFacts` (E04.S02.T03), the existing ProductHistory rows; one domain call (T02); `db.Add` the addition and history changes; call the gateway; return 200 `StockAdditionResult` carrying the `StockState` returned by `RestockAsync`.
 - `Integration/FoodventoryRestockGateway`: maps the ingredient lines to `RestockAsync(householdId, occurredOn, lines, source = market, sourceRef = stockAdditionId)`. Market references the Foodventory and Foodpedia projects (ADR 0026); the `PublicApi` records stay primitives (no Domain types). No call when no line has an ingredient (MK9).
 - Order and failure: `RestockAsync` saves Foodventory itself (T03), then the endpoint saves Market with its own `SaveChangesAsync` (this endpoint needs it explicitly, as the "exception: its own transaction" in `dotnet/AGENTS.md`; do not rely on the transactional middleware for the Foodventory part). A failure between the two saves leaves stock restocked and no StockAddition: the client retries with the same id and the restock is a no-op (FV14, ids from `sourceRef` + line index), so C1 is retry-safe.
 - Replay paths: same `Idempotency-Key` → the middleware returns the stored response (nothing runs). New key, same `id`, StockAddition already saved → 409 `common.alreadyExists` through the `pk_stock_additions` constraint mapping, as for every client id (ADR 0024 §7). New key, same `id`, StockAddition missing (the Market save failed earlier) → C1 runs normally; the restock is a no-op and returns the current `StockState`.
@@ -31,14 +31,14 @@ sonnet
 
 ## Out of scope
 
-Foodventory `RestockAsync` itself (T03); Q4 (T05); alias learning from `text` (E04.S04.T03: accept and ignore `text` here).
+Foodventory `RestockAsync` itself (T03); Q4 (T05); alias learning from `text` (the ProductAlias aggregate, E04.S04.T03: accept and ignore `text` here); creating or editing products (C2, E04.S02.T04).
 
 ## Subtasks
 
 - [ ] T04.1 Configurations + migration (`stock_additions`, `product_histories`)
 - [ ] T04.2 Request, validator, endpoint, own `SaveChangesAsync` after the restock
 - [ ] T04.3 `Integration/FoodventoryRestockGateway`; Market project references Foodventory
-- [ ] T04.4 Tests through the endpoint (both contexts in the same test host; check Market rows and Foodventory stock): existing product with pack size → ingredient line; `newProduct` creates a household product; no-ingredient product → `notStocked`, no restock; Foodventory stock holds the ingredient lines only (no pantry, `source = market`) and the response carries `StockState`; same `id` after a failed Market save → stock restocked once; same `id` after success with a new key → 409 `common.alreadyExists`; MK7 problems; another household's product → 404
+- [ ] T04.4 Tests through the endpoint (both contexts in the same test host; check Market rows and Foodventory stock): existing product with pack size → ingredient line; unknown or invisible product id → 404 as the contract says (nothing written); no-ingredient product → `notStocked`, no restock; Foodventory stock holds the ingredient lines only (no pantry, `source = market`) and the response carries `StockState`; same `id` after a failed Market save → stock restocked once; same `id` after success with a new key → 409 `common.alreadyExists`; MK7 problems; another household's product → 404
 - [ ] T04.5 Commit `dotnet/generated/openapi.json`
 
 ## Done when

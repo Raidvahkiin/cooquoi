@@ -6,7 +6,7 @@
 
 ## Read only
 
-- [Market domain model](../../../contexts/market/domain-model.md) "Model" class diagram, "Product (aggregate root)", "Invariants" MK1, MK3, MK6, "Domain events"
+- [Market domain model](../../../contexts/market/domain-model.md) "Model" class diagram, "Product (aggregate root)", "Invariants" MK1, MK3, MK6, MK10, "Domain events"
 - `dotnet/AGENTS.md` "Domain", "Errors"
 - `dotnet/src/Cooquoi.Context.Foodventory.Domain/Cooquoi.Context.Foodventory.Domain.csproj` and `dotnet/tests/Cooquoi.Context.Foodventory.Domain.Tests/Cooquoi.Context.Foodventory.Domain.Tests.csproj`
 - `dotnet/src/Cooquoi.Context.Foodventory.Domain/IngredientStocks/IngredientStockAggregate.cs:1-60` (aggregate shape, `Ensure`, `Raise`)
@@ -30,7 +30,7 @@ opus
 
 ## Out of scope
 
-Persistence and module (T03); StockAddition, ProductHistory (E04.S03.T02); aliases (E04.S04.T02).
+Persistence and module (T03); StockAddition, ProductHistory (E04.S03.T02); aliases (the ProductAlias aggregate, E04.S04.T03); the batch loop of C2 (T04).
 
 ## Subtasks
 

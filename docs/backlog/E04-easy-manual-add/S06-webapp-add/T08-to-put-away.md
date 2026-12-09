@@ -1,4 +1,4 @@
-# E04.S06.T05 — To put away list, links and nav count
+# E04.S06.T08 — To put away list, links and nav count
 
 ## Goal
 
@@ -15,7 +15,7 @@
 ## Reference
 
 - `features/foodventory/queries/{list-stock-items,list-pantries}.query.ts` + view model (name, remaining quantity, expiry or "expiry missing", suggested pantry); route `src/app/(app)/stock/to-put-away/page.tsx`; read only.
-- Nav count from Q1 `toPutAwayCount` in `app-frame.tsx` (a badge on the "Add" or a "To put away" item). C1 restocks Foodventory synchronously and returns the `StockState`, so the list is already filled when the link is followed; no polling.
+- Nav count from Q1 `toPutAwayCount` in `app-frame.tsx` (a badge on the "Add" or a "To put away" item). C1 restocks Foodventory synchronously (and the add flow updates the stock view from its returned `StockState`) and returns the `StockState`, so the list is already filled when the link is followed; no polling.
 
 ## Skills
 
@@ -31,15 +31,15 @@ Moving items into a Pantry aggregate (later epic, with debt finding #2).
 
 ## Subtasks
 
-- [ ] T05.1 Queries + view model + MSW + tests
-- [ ] T05.2 Page + paging + empty state
-- [ ] T05.3 Links from the C1 and direct-add results; nav count; browser test
+- [ ] T08.1 Queries + view model + MSW + tests
+- [ ] T08.2 Page + paging + empty state
+- [ ] T08.3 Links from the add-to-stock and direct-add results; nav count; browser test
 
 ## Done when
 
 `pnpm nx run-many -t lint typecheck test -p @cooquoi/webapp 2>&1 | tail -5` and `pnpm nx run-many -t biome-check knip 2>&1 | tail -5` pass.
 
-Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(webapp): to put away list (E04.S06.T05)`), stop.
+Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(webapp): to put away list (E04.S06.T08)`), stop.
 
 Status: todo
 

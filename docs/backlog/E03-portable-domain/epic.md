@@ -37,6 +37,11 @@ E02.S06 depends on E03.S01 and E03.S02:
 - S01: S06 grows the IngredientStock aggregate, and moving files under a story in progress causes conflicts.
 - S02: S06's new commands should follow the command conventions and rules R1–R4 from the start.
 
+## Notes for the mobile work
+
+- Hydrate (S03) must also bring the household's Market products and aliases and the Foodpedia catalogue, so the magic input resolves offline (Market domain model "Offline").
+- On-device AI for opaque product names (Apple Foundation Models on iOS 26+, Android Gemini Nano through ML Kit GenAI, or a bundled small model): optional, behind the Market resolver interface; decide when S04 is planned. Without it, unresolved lines stay drafts until reconnect.
+
 ## Open questions
 
 | # | Question | Default (**Decided** when confirmed) |

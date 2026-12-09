@@ -16,7 +16,7 @@ The Market domain records a stock addition: lines with products and quantities, 
 - `StockAdditions/StockAdditionAggregate.Record(StockAdditionId id, HouseholdId household, IReadOnlyList<AdditionInput> lines, DateOnly today, DateOnly occurredOn)`; `AdditionInput` carries the loaded `ProductAggregate`, quantity, expiry. MK7 checks like `IngredientStockAggregate.cs:43`. MK8 in `IngredientLine.For(product, quantity)`. Exposes `IngredientLines` (only lines that have an ingredient, empty when none: MK9); raises no event, Market's C1 passes them to the Foodventory restock (T04).
 - `StockAdditionId` = the client id (becomes the restock `sourceRef`), `Guid.CreateVersion7()` when absent.
 - `ProductHistories/ProductHistoryAggregate`: one per (household, product); `Start(...)` then `RecordAdd(DateOnly on)` updates first/last date and count. Advisory, no rule beyond that.
-- New household products from `newProduct` lines are created by `ProductAggregate.CreateForHousehold` before `Record` (the endpoint's single domain call can be a small domain service `StockAdding.Add(...)` returning the addition, new products and history changes, to keep R1).
+- Lines are existing products only (MK7): the addition never creates or edits a product. The endpoint's single domain call can be a small domain service `StockAdding.Add(...)` returning the addition and the history changes, to keep R1.
 
 ## Skills
 
@@ -35,7 +35,7 @@ Endpoint, persistence and the Foodventory call (T04); aliases (E04.S04).
 - [ ] T02.1 `StockAdditionId`, `AdditionLine`, `IngredientLine` (MK8), `NotStockedReason`
 - [ ] T02.2 `StockAdditionAggregate.Record` exposing the ingredient lines
 - [ ] T02.3 `ProductHistoryAggregate`
-- [ ] T02.4 Domain service for C1 if needed for R1
+- [ ] T02.4 Domain service for C1 if needed for R1 (addition + history only)
 - [ ] T02.5 Tests `MK4_…` (no ingredient, retired), `MK7_…` (0 and 51 lines, quantity 0, `occurredOn` 8 days back or tomorrow), `MK8_…` (pack size, no pack size → `pack`), `MK9_…` (no ingredient lines when no line has an ingredient; only ingredient lines exposed)
 
 ## Done when

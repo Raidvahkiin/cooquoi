@@ -6,9 +6,10 @@ A household member adds products to stock in one call (Market C1). The Market co
 
 ## Acceptance
 
-- [ ] C1 `POST /v1/products:add-to-stock` (client `id` = the stock addition id = `sourceRef`, `occurredOn?`, Idempotency-Key): lines by `productId` or `newProduct`; MK7 (1–50 lines, quantity > 0 default 1, `occurredOn` today to 7 days back), MK8 (amount = quantity × pack size, else quantity `pack`), MK4 (no or retired ingredient → `notStocked` with the reason), MK9 (only the lines that have an ingredient go to the restock, no call when none has one). Response: each line's ingredient line or `notStocked`, ids of created products, and the `StockState` of the restocked ingredients. C1 response carries `StockState`; retrying C1 with the same id restocks once.
+- [ ] C1 `POST /v1/products:add-to-stock` (client `id` = the stock addition id = `sourceRef`, `occurredOn?`, Idempotency-Key): lines by existing `productId` only, never creating or editing a product (the client calls C2 first); MK7 (1–50 lines each an existing visible product, quantity > 0 default 1, `occurredOn` today to 7 days back), MK8 (amount = quantity × pack size, else quantity `pack`), MK4 (no or retired ingredient → `notStocked` with the reason), MK9 (only the lines that have an ingredient go to the restock, no call when none has one). Response: each line's ingredient line or `notStocked`, and the `StockState` of the restocked ingredients. C1 response carries `StockState`; retrying C1 with the same id restocks once.
 - [ ] No integration event. `Cooquoi.Context.Market/Integration/FoodventoryRestockGateway` calls `IFoodventoryStock.RestockAsync(householdId, occurredOn, lines[ingredientId, amount, unit, expiry?], source, sourceRef)`; no product id or name crosses.
 - [ ] Foodventory: `StockSourceType.Receipt` renamed `Market`, stored `receipt` values migrated; `RestockAsync` is a published command (load, one domain call, `SaveChangesAsync` itself, plain records back) with item ids derived from `sourceRef` + line index; the same `sourceRef` twice adds nothing (FV14); a unit with no conversion stays unnormalized.
+- [ ] An unknown or invisible (another household's) product id is rejected as the contract says (404), nothing written.
 - [ ] Integration test through the C1 endpoint (both contexts in the same test host): Market rows and Foodventory stock (no pantry, `source = market`) exist; a retry with the same id changes nothing.
 - [ ] Q4 `GET /v1/products/history`: the household's products by recency and frequency, with the last pack size, paged.
 - [ ] Domain tests `MK4_…`, `MK7_…`–`MK9_…`, `FV14_…`; drift `none`; error-catalogue test green.
@@ -16,7 +17,7 @@ A household member adds products to stock in one call (Market C1). The Market co
 ## Context
 
 - [ADR 0025](../../../architecture/adr/0025-market-feeds-foodventory-with-ingredients.md) Decision §3–§5
-- [Market domain model](../../../contexts/market/domain-model.md) "ProductHistory", "StockAddition", "IngredientLine", MK4, MK7–MK9; [use cases](../../../contexts/market/use-cases.md) C1, Q4
+- [Market domain model](../../../contexts/market/domain-model.md) "ProductHistory", "StockAddition", "IngredientLine", MK4, MK7–MK9, MK10 (C2 is E04.S02); [use cases](../../../contexts/market/use-cases.md) C1, Q4
 - [Foodventory use cases](../../../contexts/foodventory/use-cases.md) S1, "Published commands"; [domain model](../../../contexts/foodventory/domain-model.md) FV14
 - [ADR 0026](../../../architecture/adr/0026-context-reference-direction.md) Decision; `dotnet/AGENTS.md` "Published command"
 - [ADR 0024](../../../architecture/adr/0024-offline-server-authority.md) Decision §7–§8

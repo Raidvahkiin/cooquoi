@@ -32,11 +32,18 @@ classDiagram
     PackSize? packSize
     ProductSource source
     bool ingredientRetired
-    Alias[] aliases
     +rename(name, brand)
     +link(ingredientId, packSize)
     +unlink()
-    +learnAlias(text)
+  }
+
+  class ProductAlias {
+    «Aggregate root»
+    ProductAliasId id
+    ProductScope scope
+    NormalizedText text
+    ProductId productId
+    +repoint(productId)
   }
 
   class ProductHistory {
@@ -66,6 +73,7 @@ classDiagram
   }
 
   Product "1" <-- "*" ProductHistory : by id
+  Product "1" <-- "*" ProductAlias : by id
   StockAddition "1" *-- "1..*" AdditionLine
   AdditionLine --> Product : by id
 ```
@@ -80,8 +88,11 @@ classDiagram
 | `ingredientId?` | The Foodpedia Ingredient aggregate it contains. None for snacks and non-food: such a product is valid but never reaches stock (MK4) |
 | `packSize?` | Amount of the ingredient in one product unit (`1 L`, `500 g`, `6 piece`), in any unit the Foodpedia context knows for that ingredient |
 | `source` | `curated` \| `household` \| `ai` (proposed by the resolver, confirmed by a user) \| later `openFoodFacts` |
-| `aliases` | Normalized texts that resolve to this product (MK5) |
 | `ingredientRetired` | Copied from Foodpedia `IngredientRetired` / `IngredientRestored`; a retired link cannot be added to stock until relinked |
+
+### ProductAlias (aggregate root)
+
+A text people typed, normalized (MK5), pointing to one product in a scope. Kept apart from Product so that using a product (C1) or learning how a household names it never changes the product itself. Learned by C1 and C2 from the confirmed `text` of a line; a household alias for the same text is repointed, not duplicated.
 
 ### ProductHistory (aggregate root)
 
@@ -105,8 +116,9 @@ The record of one "add to stock" (C1): who, when, which products, and the ingred
 | MK4 | A product with no ingredient (or a retired one) produces no ingredient line; the addition reports it as `notStocked`. |
 | MK5 | An alias is normalized (lower case, no accents, single spaces, quantity tokens such as `1l`, `x4`, `500 g` removed) and points to one product per scope; a household alias wins over a shared one. |
 | MK6 | A household product is visible to its household only; making it shared is a curator action. |
-| MK7 | A stock addition has 1–50 lines; each quantity is > 0 (default 1); `occurredOn` is today or up to 7 days back. |
+| MK7 | A stock addition has 1–50 lines, each an **existing** product visible to the household; each quantity is > 0 (default 1); `occurredOn` is today or up to 7 days back. A stock addition never creates or changes a product. |
 | MK8 | Line amount = quantity × pack size, in the pack size unit; with no pack size, amount = quantity and unit `pack`. |
+| MK10 | Save products (C2) is a batch of 1–50 creates or edits with client ids; an edit of a product the household cannot change (shared, or another household's) is refused. |
 | MK9 | One restock call per stock addition, with the lines that have an ingredient (`sourceRef` = the addition id); none when no line has one. Applied once per id. |
 
 ## Domain services
@@ -114,7 +126,8 @@ The record of one "add to stock" (C1): who, when, which products, and the ingred
 | Service | Role |
 |---|---|
 | `TextNormalizer` | MK5 normalization; also extracts the quantity tokens it removes (`x4` → quantity 4; `1L` → a pack size hint). |
-| `ProductResolver` | For each typed line, ranks candidates cheapest first: alias (exact) → barcode → trigram search on product names and aliases (household, then shared) → Foodpedia ingredient search (proposes a new household product for that ingredient) → AI fallback (later story, capped). Never writes: the user confirms through C1, which learns the alias. |
+| `ProductResolver` | For each typed line, ranks candidates cheapest first: alias (exact) → barcode → trigram search on product names and aliases (household, then shared) → Foodpedia ingredient search (proposes a new household product for that ingredient) → AI fallback (later story, capped). Never writes. For a line it cannot settle it returns **follow-up questions** with choices built from data: candidate ingredients, pack sizes seen for that ingredient (household products first, then shared), quantity. The user confirms through C2 (new or edited products) and C1 (add to stock), which learn the alias. |
+| `SimilarProducts` | For products just added: other products with the same ingredient, products in the same Foodpedia category, and products this household often adds in the same stock addition. SQL only. |
 
 ## Domain events
 
@@ -129,8 +142,12 @@ Consumed: `IngredientRetired` / `IngredientRestored` (Foodpedia context): flag o
 
 ## Persistence notes
 
-- Schema `market`; tables `products` (unique `barcode` where scope is shared), `product_aliases` (unique `scope_household_id, normalized_text`), `product_histories` (unique `household_id, product_id`), `stock_additions` (lines as JSON).
+- Schema `market`; tables `products` (unique `barcode` where scope is shared), `product_aliases` (aggregate; unique `scope_household_id, normalized_text`), `product_histories` (unique `household_id, product_id`), `stock_additions` (lines as JSON).
 - Trigram (`pg_trgm`, `unaccent`) GIN index on product names and aliases, as in the Foodpedia context. No external search engine: Postgres stays fast far past the expected catalogue size.
+
+## Offline
+
+The resolver's deterministic steps (normalizer, rules, alias lookup, ranking) are pure code in `Cooquoi.Context.Market.Domain` and run on the phone ([ADR 0023](../../architecture/adr/0023-domain-only-assemblies.md)) over the household's products and aliases and the Foodpedia catalogue from the hydrate. Follow-up questions work offline too. The AI step is server-only: a line it would need stays a **draft** until the phone reconnects, or the user answers "which ingredient?" by hand. On-device AI (Apple Foundation Models, Android Gemini Nano, or a bundled small model) is an optional later step behind the same resolver interface, decided with the mobile work.
 
 ## Open questions
 
