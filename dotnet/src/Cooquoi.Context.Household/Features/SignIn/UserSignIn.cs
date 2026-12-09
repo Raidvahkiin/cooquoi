@@ -2,10 +2,12 @@ using Cooquoi.Context.Household.Domain.Households;
 using Cooquoi.Context.Household.Domain.Users;
 using Cooquoi.Context.Household.Persistence;
 using Cooquoi.Context.Household.Persistence.Lookups;
+using Cooquoi.Context.Household.PublicApi.Events;
 using Cooquoi.Platform.Authentication;
 using Cooquoi.SharedKernel;
 using Microsoft.EntityFrameworkCore;
 using Raidvahkiin.Ddd;
+using Wolverine;
 using Wolverine.EntityFrameworkCore;
 
 namespace Cooquoi.Context.Household.Features.SignIn;
@@ -29,7 +31,7 @@ internal static class UserSignIn
     /// Two first requests can race (two tabs). A transaction-scoped advisory lock per identity
     /// serializes them: the second waits, then finds the profile. The unique index
     /// <c>ux_user_profiles_identity</c> stays the safety net. The outbox scrapes <c>HouseholdCreated</c>,
-    /// stores it in this transaction, commits it, then sends it.
+    /// stores it in this transaction, commits it, then sends it; the local reaction is also invoked inline after the commit.
     /// </summary>
     private static async Task<UserProfileAggregate> CreateOnceAsync(SignInRequest request, IdentityRef identity, CancellationToken cancellationToken)
     {
@@ -54,6 +56,9 @@ internal static class UserSignIn
             aggregate.Entity.ClearDomainEvents();
         }
 
+        // The default Pantry aggregates exist before the response (handled inline, own transaction); the
+        // outbox copy still reaches every subscriber and finds them already there.
+        await request.Bus.InvokeAsync(new HouseholdCreatedEvent(profile.DefaultHouseholdId.Value, profile.Locale.Code), cancellationToken);
         return profile;
     }
 
@@ -77,4 +82,4 @@ internal static class UserSignIn
     }
 }
 
-internal sealed record SignInRequest(HouseholdDbContext Db, IDbContextOutbox Outbox, CurrentUser User, string? AcceptLanguage, DateTimeOffset Now);
+internal sealed record SignInRequest(HouseholdDbContext Db, IDbContextOutbox Outbox, IMessageBus Bus, CurrentUser User, string? AcceptLanguage, DateTimeOffset Now);
