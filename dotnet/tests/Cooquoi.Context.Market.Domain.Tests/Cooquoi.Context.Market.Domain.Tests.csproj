@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Cooquoi.Context.Market.Domain/Cooquoi.Context.Market.Domain.csproj" />
+  </ItemGroup>
+</Project>

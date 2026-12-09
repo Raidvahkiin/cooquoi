@@ -22,7 +22,7 @@ public sealed class DependencyRulesTests
         var domains = CooquoiArchitecture.OwnAssemblies
             .Where(assembly => Regex.IsMatch(assembly.GetName().Name!, @"^Cooquoi\.Context\.\w+\.Domain$"))
             .ToArray();
-        domains.Length.ShouldBe(3);
+        domains.Length.ShouldBe(4);
 
         var foreign = domains.SelectMany(assembly => assembly.GetReferencedAssemblies().Select(reference => reference.Name!))
             .Distinct()
@@ -30,7 +30,7 @@ public sealed class DependencyRulesTests
         foreign.Order().ShouldBeEmpty("domain assembly references outside Raidvahkiin.Ddd, Cooquoi.SharedKernel and the BCL");
 
         var testProjects = Directory.GetFiles(CooquoiArchitecture.SolutionDirectory, "Cooquoi.Context.*.Domain.Tests.csproj", SearchOption.AllDirectories);
-        testProjects.Length.ShouldBe(3);
+        testProjects.Length.ShouldBe(4);
         foreach (var project in testProjects)
         {
             var references = Regex.Matches(File.ReadAllText(project), "<ProjectReference Include=\"([^\"]+)\"").Select(match => match.Groups[1].Value).ToArray();

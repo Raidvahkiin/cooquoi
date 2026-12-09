@@ -34,10 +34,10 @@ Persistence and module (T03); StockAddition, ProductHistory (E04.S03.T02); alias
 
 ## Subtasks
 
-- [ ] T02.1 Projects and solution entries
-- [ ] T02.2 Ids and value objects: `ProductId`, `ProductName` (MK1), `PackSize` (amount > 0, unit), `ProductScope`, `ProductSource`
-- [ ] T02.3 `ProductAggregate` with create, edit, retire flag; events; `MarketError`
-- [ ] T02.4 Tests `MK1_…`, `MK3_…` (no ingredient, amount ≤ 0, unknown unit, `pack` allowed), `MK6_…` (shared not editable)
+- [x] T02.1 Projects and solution entries
+- [x] T02.2 Ids and value objects: `ProductId`, `ProductName` (MK1), `PackSize` (amount > 0, unit), `ProductScope`, `ProductSource`
+- [x] T02.3 `ProductAggregate` with create, edit, retire flag; events; `MarketError`
+- [x] T02.4 Tests `MK1_…`, `MK3_…` (no ingredient, amount ≤ 0, unknown unit, `pack` allowed), `MK6_…` (shared not editable)
 
 ## Done when
 
@@ -45,6 +45,10 @@ Persistence and module (T03); StockAddition, ProductHistory (E04.S03.T02); alias
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(market): Product aggregate (E04.S02.T02)`), stop.
 
-Status: todo
+Status: done
 
 Report:
+- Added `Cooquoi.Context.Market.Domain` (+ `.Domain.Tests`, in slnx): `ProductAggregate` (`CreateForHousehold`, `Edit`, `MarkIngredientRetired`), `ProductId`, `ProductName`, `PackSize`, `ProductScope`, `ProductSource`, `ProductDetails`, 4 events, `MarketError`; household/ingredient ids are `Guid` like Foodventory.
+- MK1 name/brand and MK3 amount > 0 throw `common.validation` (T01: lengths are validation), so only T01's three `market.*` codes are used; `market.ingredientRetired` waits for stock addition.
+- Verified: 22 domain tests green (MK3/MK6 seen red when broken), `dotnet format --verify-no-changes` clean.
+- Architecture tests now load the Market domain (counts 3→4); `ErrorCatalogueTests` stays red until T01's `market.*` codes land in contracts/.
