@@ -6,6 +6,7 @@ using Cooquoi.Context.Household.PublicApi.Events;
 using Cooquoi.Platform.Authentication;
 using Cooquoi.SharedKernel;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Raidvahkiin.Ddd;
 using Wolverine;
 using Wolverine.EntityFrameworkCore;
@@ -16,7 +17,7 @@ namespace Cooquoi.Context.Household.Features.SignIn;
 /// First sign-in creates the profile and a personal household; later sign-ins refresh
 /// name and email from the identity provider (ADR 0015).
 /// </summary>
-internal static class UserSignIn
+internal static partial class UserSignIn
 {
     public static async Task RecordAsync(SignInRequest request, CancellationToken cancellationToken)
     {
@@ -31,7 +32,8 @@ internal static class UserSignIn
     /// Two first requests can race (two tabs). A transaction-scoped advisory lock per identity
     /// serializes them: the second waits, then finds the profile. The unique index
     /// <c>ux_user_profiles_identity</c> stays the safety net. The outbox scrapes <c>HouseholdCreated</c>,
-    /// stores it in this transaction, commits it, then sends it; the local reaction is also invoked inline after the commit.
+    /// stores it in this transaction, commits it, then sends it. The default Pantry aggregates are also made
+    /// inline after the commit (<see cref="EnsureDefaultPantriesAsync"/>).
     /// </summary>
     private static async Task<UserProfileAggregate> CreateOnceAsync(SignInRequest request, IdentityRef identity, CancellationToken cancellationToken)
     {
@@ -44,6 +46,8 @@ internal static class UserSignIn
         if (profile is not null)
         {
             await transaction.CommitAsync(cancellationToken);
+            // The other tab may not have finished its inline call: wait for it (idempotent).
+            await EnsureDefaultPantriesAsync(request, profile, cancellationToken);
             return profile;
         }
 
@@ -56,11 +60,29 @@ internal static class UserSignIn
             aggregate.Entity.ClearDomainEvents();
         }
 
-        // The default Pantry aggregates exist before the response (handled inline, own transaction); the
-        // outbox copy still reaches every subscriber and finds them already there.
-        await request.Bus.InvokeAsync(new HouseholdCreatedEvent(profile.DefaultHouseholdId.Value, profile.Locale.Code), cancellationToken);
+        await EnsureDefaultPantriesAsync(request, profile, cancellationToken);
         return profile;
     }
+
+    /// <summary>
+    /// Runs the Foodventory reaction (<c>HouseholdCreatedHandler</c>, serialized per household) inline, in its own
+    /// transaction, so the default Pantry aggregates exist before the response. The profile is already committed:
+    /// a failure here is logged, not returned, because the outbox copy committed with it still delivers the event.
+    /// </summary>
+    private static async Task EnsureDefaultPantriesAsync(SignInRequest request, UserProfileAggregate profile, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await request.Bus.InvokeAsync(new HouseholdCreatedEvent(profile.DefaultHouseholdId.Value, profile.Locale.Code), cancellationToken);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            LogDefaultPantriesDeferred(request.Logger, exception, profile.DefaultHouseholdId.Value);
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Default pantries of household {HouseholdId} left to the outbox delivery")]
+    private static partial void LogDefaultPantriesDeferred(ILogger logger, Exception exception, Guid householdId);
 
     private static UserProfileAggregate Create(SignInRequest request, IdentityRef identity)
     {
@@ -82,4 +104,4 @@ internal static class UserSignIn
     }
 }
 
-internal sealed record SignInRequest(HouseholdDbContext Db, IDbContextOutbox Outbox, IMessageBus Bus, CurrentUser User, string? AcceptLanguage, DateTimeOffset Now);
+internal sealed record SignInRequest(HouseholdDbContext Db, IDbContextOutbox Outbox, IMessageBus Bus, ILogger Logger, CurrentUser User, string? AcceptLanguage, DateTimeOffset Now);
