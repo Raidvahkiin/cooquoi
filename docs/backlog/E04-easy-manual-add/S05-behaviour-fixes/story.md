@@ -6,9 +6,9 @@ Fix two debt findings the E04 webapp flow runs into: right after the first sign-
 
 ## Acceptance
 
-- [ ] Findings #1: `GET /v1/pantries` right after the first `me:sign-in` returns the default Pantry aggregates (integration test with no wait or polling), and a second sign-in still creates none.
-- [ ] Findings #4: a malformed JSON body returns 400 `application/problem+json` with `code = common.validation` (or a new catalogued code) and a field error; error-catalogue test green; drift `none`.
-- [ ] `docs/backlog/debt.md` rows #1 and #4 set to `done` with the commit.
+- [x] Findings #1: `GET /v1/pantries` right after the first `me:sign-in` returns the default Pantry aggregates (integration test with no wait or polling), and a second sign-in still creates none.
+- [x] Findings #4: a malformed JSON body returns 400 `application/problem+json` with `code = common.validation` (or a new catalogued code) and a field error; error-catalogue test green; drift `none`.
+- [x] `docs/backlog/debt.md` rows #1 and #4 set to `done` with the commit.
 
 Findings #2 (split loses the proposed expiry) waits for the put-away screen (out of scope of E04); #6 (unparseable query values) is not on the E04 path.
 
@@ -23,9 +23,11 @@ Findings #2 (split loses the proposed expiry) waits for the put-away screen (out
 
 | Id | Title | Status | Depends on | Parallel-safe | Session |
 |---|---|---|---|---|---|
-| [T01](T01-pantries-with-sign-in.md) | Default pantries exist when the first sign-in returns (findings #1) | doing | — | yes | s05-t01 |
-| [T02](T02-malformed-json-code.md) | Malformed JSON → coded validation problem (findings #4) | doing | — | yes | s05-t02 |
+| [T01](T01-pantries-with-sign-in.md) | Default pantries exist when the first sign-in returns (findings #1) | done | — | yes | s05-t01 |
+| [T02](T02-malformed-json-code.md) | Malformed JSON → coded validation problem (findings #4) | done | — | yes | s05-t02 |
 
 T01 (Household/Foodventory sign-in path) and T02 (`Cooquoi.Platform`, building blocks) touch disjoint files.
 
 ## Summary
+
+`UserSignIn` runs the Foodventory `HouseholdCreated` handler inline after its commit (7c55e54, 5423208). A per-household advisory lock serialises it with the outbox copy, and an inline failure is logged; the outbox still converges. `MalformedJsonMiddleware` (06bd71c, 691cc67) rewrites Wolverine's generic JSON 400 into `common.validation` with a `body` field error. It buffers only JSON requests (pinned to WolverineFx.Http 6.64.2). Reviewed with dotnet-review; all findings fixed. 470 .NET tests green. Drift lists only the three Market operations that E04.S02 is building.
