@@ -676,6 +676,117 @@ export type HouseholdUserProfile = {
 };
 
 /**
+ * Stable error codes of the Market context (`problem.code`), next to `CommonErrorCode`.
+ */
+export type MarketMarketErrorCode = 'market.packSizeNeedsIngredient' | 'market.unitNotKnownForIngredient' | 'market.productNotEditable' | 'market.ingredientRetired';
+
+/**
+ * Amount of the ingredient in one product unit (MK3).
+ */
+export type MarketPackSize = {
+    amount: number;
+    unit: CommonUnit;
+};
+
+/**
+ * One Product aggregate; `version` is its ETag.
+ */
+export type MarketProduct = {
+    id: CommonId;
+    scope: MarketProductScope;
+    name: string;
+    brand?: string;
+    barcode?: string;
+    ingredientId?: CommonId;
+    ingredientName?: string;
+    packSize?: MarketPackSize;
+    source: MarketProductSource;
+    ingredientRetired: boolean;
+    version: number;
+};
+
+/**
+ * Filter of the product search (Q2); `q` comes from the list query.
+ */
+export type MarketProductFilter = {
+    [key: string]: unknown;
+};
+
+/**
+ * Who sees a Product aggregate (MK6).
+ */
+export type MarketProductScope = 'shared' | 'household';
+
+/**
+ * Where a Product aggregate came from.
+ */
+export type MarketProductSource = 'curated' | 'household' | 'ai';
+
+/**
+ * One Product aggregate in a search result.
+ */
+export type MarketProductSummary = {
+    id: CommonId;
+    scope: MarketProductScope;
+    name: string;
+    brand?: string;
+    ingredientId?: CommonId;
+    ingredientName?: string;
+    packSize?: MarketPackSize;
+    ingredientRetired: boolean;
+};
+
+/**
+ * One create or edit of a product (C2).
+ */
+export type MarketSaveProduct = {
+    /**
+     * Client id for a new product, or the id of an existing household product
+     */
+    id: CommonId;
+    /**
+     * Version read with the product; required for an edit, absent for a create
+     */
+    version?: number;
+    /**
+     * 1-120 characters (`common.validation`)
+     */
+    name: string;
+    /**
+     * At most 60 characters (`common.validation`)
+     */
+    brand?: string;
+    ingredientId?: CommonId;
+    packSize?: MarketPackSize;
+    /**
+     * Typed text to learn as an alias of this product
+     */
+    text?: string;
+};
+
+/**
+ * Body of a product save (C2): 1-50 creates or edits.
+ */
+export type MarketSaveProducts = {
+    products: Array<MarketSaveProduct>;
+};
+
+/**
+ * The saved products, in request order.
+ */
+export type MarketSaveProductsResult = {
+    products: Array<MarketSavedProduct>;
+};
+
+/**
+ * A saved product and its new version.
+ */
+export type MarketSavedProduct = {
+    id: CommonId;
+    version: number;
+};
+
+/**
  * Curators only; others always see active ingredients.
  */
 export type FoodpediaIngredientFilterStatus = FoodpediaIngredientStatus;
@@ -1277,6 +1388,136 @@ export type SetPantryStorageResponses = {
 };
 
 export type SetPantryStorageResponse = SetPantryStorageResponses[keyof SetPantryStorageResponses];
+
+export type SearchProductsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Free-text search.
+         */
+        q?: string;
+        /**
+         * Sort fields among the ones the resource whitelists; a leading `-` sorts descending, e.g. `-expiresAt`.
+         */
+        sort?: Array<string>;
+        /**
+         * 1-based page number.
+         */
+        page?: number;
+        /**
+         * Page size, at most 100 (server-enforced).
+         */
+        pageSize?: number;
+    };
+    url: '/v1/products';
+};
+
+export type SearchProductsErrors = {
+    /**
+     * 400 — invalid request: field errors, bad sort, missing `Idempotency-Key`.
+     */
+    400: CommonProblemDetails;
+    /**
+     * 401 — missing or invalid access token.
+     */
+    401: CommonProblemDetails;
+};
+
+export type SearchProductsError = SearchProductsErrors[keyof SearchProductsErrors];
+
+export type SearchProductsResponses = {
+    /**
+     * One page of a list.
+     */
+    200: {
+        items: Array<MarketProductSummary>;
+        page: number;
+        pageSize: number;
+        totalCount: number;
+    };
+};
+
+export type SearchProductsResponse = SearchProductsResponses[keyof SearchProductsResponses];
+
+export type GetProductData = {
+    body?: never;
+    path: {
+        productId: CommonId;
+    };
+    query?: never;
+    url: '/v1/products/{productId}';
+};
+
+export type GetProductErrors = {
+    /**
+     * 401 — missing or invalid access token.
+     */
+    401: CommonProblemDetails;
+    /**
+     * 404 — the resource does not exist or is not visible to the caller.
+     */
+    404: CommonProblemDetails;
+};
+
+export type GetProductError = GetProductErrors[keyof GetProductErrors];
+
+export type GetProductResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: MarketProduct;
+};
+
+export type GetProductResponse = GetProductResponses[keyof GetProductResponses];
+
+export type SaveProductsData = {
+    body: MarketSaveProducts;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/products:save';
+};
+
+export type SaveProductsErrors = {
+    /**
+     * 400 — invalid request: field errors, bad sort, missing `Idempotency-Key`.
+     */
+    400: CommonProblemDetails;
+    /**
+     * 401 — missing or invalid access token.
+     */
+    401: CommonProblemDetails;
+    /**
+     * 403 — the caller may not do this.
+     */
+    403: CommonProblemDetails;
+    /**
+     * 404 — the resource does not exist or is not visible to the caller.
+     */
+    404: CommonProblemDetails;
+    /**
+     * 409 — conflicting state: duplicate, lost concurrency race, request still running or already processed.
+     */
+    409: CommonProblemDetails;
+    /**
+     * 422 — a business rule rejects the request, or the `Idempotency-Key` was reused.
+     */
+    422: CommonProblemDetails;
+};
+
+export type SaveProductsError = SaveProductsErrors[keyof SaveProductsErrors];
+
+export type SaveProductsResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: MarketSaveProductsResult;
+};
+
+export type SaveProductsResponse = SaveProductsResponses[keyof SaveProductsResponses];
 
 export type ListStockData = {
     body?: never;

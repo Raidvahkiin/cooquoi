@@ -3,7 +3,7 @@
   "ignore": ["legacy/**", "ts/libs/api-client/src/generated/**"],
   "workspaces": {
     ".": {
-      "entry": ["scripts/*.{mjs,ts}"],
+      "entry": ["scripts/**/*.{mjs,ts}"],
       "project": ["scripts/**", "*.{mts,mjs}"]
     },
     "ts/apps/cooquoi-webapp": {
