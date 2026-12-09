@@ -49,6 +49,6 @@ Status: done
 
 Report:
 - Option (a): `UserSignIn` invokes `HouseholdCreatedEvent` inline (`IMessageBus.InvokeAsync`) after its commit; the outbox publish stays. No second Household transaction.
-- Inline invoke and outbox copy race in practice (23505 and 40P01 deadlocks on `ux_pantries_household_name_key`): `HouseholdCreatedHandler.Configure` retries any exception twice (50/200 ms cooldown); the handler stays idempotent, so the loser finds the pantries.
+- Inline invoke and outbox copy raced (23505, 40P01 on `ux_pantries_household_name_key`): `HouseholdCreatedHandler` now serializes per household with `pg_advisory_xact_lock`; a failed inline invoke is logged (outbox copy delivers), and the in-lock early return also invokes.
 - Test `The_default_pantries_are_listed_as_soon_as_the_first_sign_in_returns` (untracked sign-in, then list → 3) failed before, passes now; existing replay test green.
 - Full suite green twice (446), `dotnet format --verify-no-changes` clean; debt row → done.

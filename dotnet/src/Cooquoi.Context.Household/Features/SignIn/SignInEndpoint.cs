@@ -3,6 +3,7 @@ using Cooquoi.Platform.Authentication;
 using Cooquoi.Platform.OpenApi;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 using Wolverine;
 using Wolverine.EntityFrameworkCore;
 using Wolverine.Http;
@@ -23,11 +24,12 @@ public static class SignInEndpoint
         HouseholdDbContext db,
         IDbContextOutbox outbox,
         IMessageBus bus,
+        ILoggerFactory loggers,
         TimeProvider time,
         HttpRequest request,
         CancellationToken cancellationToken)
     {
-        var signIn = new SignInRequest(db, outbox, bus, user, request.Headers.AcceptLanguage.FirstOrDefault(), time.GetUtcNow());
+        var signIn = new SignInRequest(db, outbox, bus, loggers.CreateLogger(typeof(UserSignIn)), user, request.Headers.AcceptLanguage.FirstOrDefault(), time.GetUtcNow());
         await UserSignIn.RecordAsync(signIn, cancellationToken);
     }
 }
