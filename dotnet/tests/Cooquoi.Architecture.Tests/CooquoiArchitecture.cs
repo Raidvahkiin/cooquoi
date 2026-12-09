@@ -4,6 +4,7 @@ using Cooquoi.Context.Foodventory.Domain.IngredientStocks;
 using Cooquoi.Context.Foodpedia.Domain.Ingredients;
 using Cooquoi.Context.Household;
 using Cooquoi.Context.Household.Domain.Households;
+using Cooquoi.Context.Market;
 using Cooquoi.Context.Market.Domain.Products;
 using Cooquoi.Platform;
 using Cooquoi.SharedKernel;
@@ -32,6 +33,7 @@ internal static class CooquoiArchitecture
         typeof(IngredientAggregate).Assembly,
         typeof(FoodventoryModule).Assembly,
         typeof(IngredientStockAggregate).Assembly,
+        typeof(MarketModule).Assembly,
         typeof(ProductAggregate).Assembly,
     ];
 

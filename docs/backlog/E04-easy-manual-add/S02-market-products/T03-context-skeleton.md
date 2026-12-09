@@ -36,12 +36,12 @@ Endpoints (T04); stock additions (E04.S03); aliases (E04.S04).
 
 ## Subtasks
 
-- [ ] T03.1 `Cooquoi.Context.Market` and `tests/Cooquoi.Context.Market.Tests` projects, solution entries
-- [ ] T03.2 Module, `MarketDbContext`, `ProductConfiguration`, migration `InitialMarket`
-- [ ] T03.3 Program registration, Wolverine discovery, migration at start, architecture test list (`OwnAssemblies`, `"Market"` in `Contexts` at `DependencyRulesTests.cs:68`), the `PublicApi`-does-not-depend-on-`Domain` architecture test (green on existing contexts)
-- [ ] T03.4 Foodpedia adapter
-- [ ] T03.5 Retired handler + tracked-session test (copy `dotnet/tests/Cooquoi.Context.Foodventory.Tests/Integration/HouseholdCreatedHandlerTests.cs:16-36`)
-- [ ] T03.6 Persistence test: a product round-trips; two shared products with the same barcode → unique violation
+- [x] T03.1 `Cooquoi.Context.Market` and `tests/Cooquoi.Context.Market.Tests` projects, solution entries
+- [x] T03.2 Module, `MarketDbContext`, `ProductConfiguration`, migration `InitialMarket`
+- [x] T03.3 Program registration, Wolverine discovery, migration at start, architecture test list (`OwnAssemblies`, `"Market"` in `Contexts` at `DependencyRulesTests.cs:68`), the `PublicApi`-does-not-depend-on-`Domain` architecture test (green on existing contexts)
+- [x] T03.4 Foodpedia adapter
+- [x] T03.5 Retired handler + tracked-session test (copy `dotnet/tests/Cooquoi.Context.Foodventory.Tests/Integration/HouseholdCreatedHandlerTests.cs:16-36`)
+- [x] T03.6 Persistence test: a product round-trips; two shared products with the same barcode → unique violation
 
 ## Done when
 
@@ -49,6 +49,9 @@ Endpoints (T04); stock additions (E04.S03); aliases (E04.S04).
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(market): context skeleton and Product persistence (E04.S02.T03)`), stop.
 
-Status: todo
+Status: done (Done when red only on the 4 pending `market.*` ErrorCatalogue tests and a pre-existing Foodventory flake)
 
-Report:
+Report: Market module + `market` schema (`InitialMarket`: products, filtered `ux_products_barcode_shared` on a shadow `barcode`, generated `search_text` + GIN trigram, own `market.immutable_unaccent`), `FoodpediaIngredientFacts`, retired handler, arch rules (Market in `Contexts`, public non-impl `PublicApi` types ⇏ `Domain`).
+Surprising: two contexts handling `IngredientRetiredEvent` broke Wolverine startup → `MultipleHandlerBehavior.Separated` in `Program.cs`, `SystemActorPolicy` now walks `ByEndpoint` chains, and such events are tested with `PublishTracked` (invoke fails); Foodventory's retired test switched too.
+Verified: build, format clean, 483/488 green. Red: 4 `ErrorCatalogueTests` waiting for `MarketError.IngredientRetired` + `market.*` translations (parallel worker); `ListIngredientStocks…A_retired_ingredient_that_still_has_stock_is_found_by_name` is flaky on main too (search projection race, ~1 in 3 runs).
+Shortcut: MK2 barcode index maps to `common.alreadyExists` until the scan epic adds its own error.

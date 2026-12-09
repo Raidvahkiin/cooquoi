@@ -1,0 +1,26 @@
+using Cooquoi.Context.Foodpedia.PublicApi;
+using Cooquoi.SharedKernel;
+
+namespace Cooquoi.Context.Market.Integration;
+
+/// <summary>Answers "exists, retired, known units" per ingredient from the Foodpedia published queries (P1, P2); the only place that knows Foodpedia.</summary>
+public sealed class FoodpediaIngredientFacts(IFoodpediaCatalog catalog)
+{
+    /// <summary>The facts of the ingredient, or null when Foodpedia does not know it.</summary>
+    public async Task<IngredientFacts?> FindAsync(Guid ingredientId, CancellationToken cancellationToken)
+    {
+        var ingredient = (await catalog.GetIngredientsAsync([ingredientId], Locale.English, cancellationToken)).SingleOrDefault();
+        if (ingredient is null)
+        {
+            return null;
+        }
+
+        var factors = await catalog.GetDefaultFactorsAsync([ingredientId], Unit.All, cancellationToken);
+        var converted = factors.GetValueOrDefault(ingredientId);
+        // known: the units converting universally to the base unit, plus those Foodpedia converts by default
+        var knownUnits = Unit.All
+            .Where(unit => unit.ConvertsUniversallyTo(ingredient.BaseUnit) || converted?.ContainsKey(unit) == true)
+            .ToHashSet();
+        return new IngredientFacts(ingredientId, !ingredient.IsActive, knownUnits);
+    }
+}
