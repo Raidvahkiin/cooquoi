@@ -53,3 +53,11 @@ S01, S02 and S05 can start in parallel (Foodpedia seed, new Market projects, Hou
 | OQ6 | Foodpedia `IngredientRestored`: Foodpedia C10 (restore) is not built, so the event does not exist | E04 reacts to `IngredientRetired` only; Market and Foodventory react to `IngredientRestored` when Foodpedia C10 is built |
 | OQ7 | Resolver candidate "new product for ingredient X": C2 (save products) creates a household Product aggregate per typed text the user confirms ("tomates" → product for Tomato) | Yes, as in Market Q1/C2; the alias makes the next add exact. Revisit if household catalogues grow noisy |
 | OQ8 | List splitting in the magic input | The webapp splits on new lines, commas and semicolons; everything else (quantities, "x4", units) is the resolver's job (MK5). No strict format |
+
+## Autopilot state (2026-12-10)
+
+Paused on the 5-hour usage cap (92%). Done: S02, S03, S05. Next, in order:
+1. S03 cleanup pass. Then the direction check, which is due (S05, S02 and S03 done since the last entry).
+2. S01: T02 is uncommitted on `main` (`foodpedia-seed.json`, `scripts/foodpedia-catalogue/{check.mjs,review.md}`, task file) and waits for the user's review of `review.md` (OQ3). After approval: commit, then T03 (5 Foodpedia tests assume the old 12-ingredient seed).
+3. S04, then S06. S07 stays blocked (OQ2).
+Parallel workers ran as subagents in worktrees `.claude/worktrees/agent-*`, merged locally; these can be cleaned up.
