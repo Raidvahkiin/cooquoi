@@ -21,4 +21,7 @@ public interface IFoodpediaCatalog
 
     /// <summary>P3: ids of the active ingredients whose name or synonym in any locale matches <paramref name="text"/> (accent-insensitive, typo-tolerant), best first, at most <paramref name="limit"/>.</summary>
     Task<IReadOnlyList<Guid>> SearchIngredientIdsAsync(string text, Locale locale, int limit, CancellationToken cancellationToken);
+
+    /// <summary>P4: ids of the active ingredients sharing a category tag with any of <paramref name="ingredientIds"/>, the given ones excluded.</summary>
+    Task<IReadOnlyList<Guid>> GetIngredientIdsInSameCategoryAsync(IReadOnlyCollection<Guid> ingredientIds, CancellationToken cancellationToken);
 }

@@ -40,12 +40,12 @@ internal static class ProductCalls
     }
 
     /// <summary>A fresh Foodpedia ingredient (the seeded ones are shared by the other tests), retired or not.</summary>
-    public static async Task<Guid> NewIngredientAsync(this ApiFixture api, bool retired = false)
+    public static async Task<Guid> NewIngredientAsync(this ApiFixture api, bool retired = false, string category = "fish-seafood")
     {
         var ingredient = IngredientAggregate.Create(new NewIngredient(
             IngredientId.New(), IngredientCode.Create($"market-{Guid.NewGuid():N}"),
             [new LocalizedName(Locale.English, $"Market {Guid.NewGuid():N}", [])], Unit.Gram,
-            [TagCode.Parse("category:fish-seafood")], [], ExpiryKind.Printed, new ShelfLife(2, StorageType.Fridge)));
+            [TagCode.Parse($"category:{category}")], [], ExpiryKind.Printed, new ShelfLife(2, StorageType.Fridge)));
         if (retired)
         {
             ingredient.Retire();

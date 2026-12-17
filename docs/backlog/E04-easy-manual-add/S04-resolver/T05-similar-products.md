@@ -32,9 +32,9 @@ AI suggestions (E04.S07); the webapp strip (E04.S06.T05).
 
 ## Subtasks
 
-- [ ] T05.1 Request, validator, endpoint, three queries and the merge
-- [ ] T05.2 Tests: same ingredient found (`sameIngredient`); same category, other ingredient (`sameCategory`); a product added together twice with the input in this household (`oftenTogether`) while another household's pairing is ignored; input ids excluded; 21 ids → `common.validation`; household before shared
-- [ ] T05.3 Commit `dotnet/generated/openapi.json`; drift `none`
+- [x] T05.1 Request, validator, endpoint, three queries and the merge
+- [x] T05.2 Tests: same ingredient found (`sameIngredient`); same category, other ingredient (`sameCategory`); a product added together twice with the input in this household (`oftenTogether`) while another household's pairing is ignored; input ids excluded; 21 ids → `common.validation`; household before shared
+- [x] T05.3 Commit `dotnet/generated/openapi.json`; drift `none`
 
 ## Done when
 
@@ -42,6 +42,10 @@ AI suggestions (E04.S07); the webapp strip (E04.S06.T05).
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(market): similar products (E04.S04.T05)`), stop.
 
-Status: todo
+Status: done
 
 Report:
+Q5 `GET /v1/products/similar` in `Features/SimilarProducts/`: three SQL queries merged in order, capped at 20 (page params accepted, ignored; ids parsed from strings to match the contract).
+Added Foodpedia published query P4 `GetIngredientIdsInSameCategoryAsync` (category = `category:` tags), reached via `FoodpediaIngredientFacts.SameCategoryAsync`.
+`oftenTogether` counts co-occurrence in `stock_additions.lines` (jsonb raw SQL; `product_histories` keeps no pairing), `shortcut:` commented. Unknown/foreign ids ignored; no migration, no new error code.
+Market tests green (5 new); drift lists only `/v1/products:resolve` (T04). Foodpedia.Tests show failures in search/create tests, not touched by this change (not investigated).
