@@ -151,6 +151,25 @@
           "title": "Nothing typed yet",
           "description": "Type a list above to see the products we find."
         }
+      },
+      "survey": {
+        "label": "Follow-up questions",
+        "progress": "{current} of {total}",
+        "ingredient": "Which ingredient is this?",
+        "packSize": "Which pack size?",
+        "quantity": "How many?",
+        "other": "Other size",
+        "amount": "Amount",
+        "unit": "Unit",
+        "quantityLabel": "Quantity",
+        "next": "Next",
+        "back": "Back",
+        "skip": "Skip",
+        "pending": "Looking up pack sizes…",
+        "done": "Answers so far",
+        "known": "Known product",
+        "new": "New product",
+        "nothing": "Nothing settled yet."
       }
     }
   }

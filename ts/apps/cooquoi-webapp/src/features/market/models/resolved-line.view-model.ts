@@ -1,4 +1,8 @@
-import type { MarketCandidate, MarketResolvedLine } from '@cooquoi/api-client';
+import type {
+  MarketCandidate,
+  MarketPackSize,
+  MarketResolvedLine,
+} from '@cooquoi/api-client';
 
 export type ResolvedLineViewModel = {
   text: string;
@@ -8,6 +12,10 @@ export type ResolvedLineViewModel = {
   toFix: boolean;
   /** Follow-up questions, answered one at a time by the question flow. */
   questions: MarketResolvedLine['questions'];
+  /** What the survey starts from: the best candidate and the quantity and pack size typed. */
+  best?: MarketCandidate;
+  quantity?: number;
+  packSizeHint?: MarketPackSize;
 };
 
 function toLabel(candidate: MarketCandidate, line: MarketResolvedLine): string {
@@ -28,5 +36,8 @@ export function toResolvedLineViewModel(
     label: best ? toLabel(best, line) : undefined,
     toFix: !best,
     questions: line.questions,
+    best,
+    quantity: line.quantity,
+    packSizeHint: line.packSizeHint,
   };
 }

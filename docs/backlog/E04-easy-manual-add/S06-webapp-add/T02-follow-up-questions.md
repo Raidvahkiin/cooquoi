@@ -31,10 +31,10 @@ Saving new products (T03); add to stock (T04); changing the API (questions come 
 
 ## Subtasks
 
-- [ ] T02.1 `survey.view-model.ts` + tests (order, one line with three questions, none for a settled line, skip)
-- [ ] T02.2 Question card component for the three kinds + messages
-- [ ] T02.3 Survey flow component: one at a time, progress, back, skip; browser test with MSW fixtures (answer a pack size, then a quantity)
-- [ ] T02.4 Mark each answered line `new` or `known`; tests
+- [x] T02.1 `survey.view-model.ts` + tests (order, one line with three questions, none for a settled line, skip)
+- [x] T02.2 Question card component for the three kinds + messages
+- [x] T02.3 Survey flow component: one at a time, progress, back, skip; browser test with MSW fixtures (answer a pack size, then a quantity)
+- [x] T02.4 Mark each answered line `new` or `known`; tests
 
 ## Done when
 
@@ -42,6 +42,6 @@ Saving new products (T03); add to stock (T04); changing the API (questions come 
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(webapp): follow-up questions survey (E04.S06.T02)`), stop.
 
-Status: todo
+Status: done
 
-Report:
+Report: Survey under the results (`components/survey/`, `models/survey.view-model.ts`): ingredient, pack size, quantity one at a time with progress, back, skip; lines end `new` or `known`. Picking an ingredient re-resolves the line via server action `resolveLineForIngredient`. lint/typecheck/test/biome/knip pass.

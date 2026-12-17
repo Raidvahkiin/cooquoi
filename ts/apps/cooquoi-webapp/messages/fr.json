@@ -151,6 +151,25 @@
           "title": "Rien de saisi",
           "description": "Saisissez une liste ci-dessus pour voir les produits trouvés."
         }
+      },
+      "survey": {
+        "label": "Questions de suivi",
+        "progress": "{current} sur {total}",
+        "ingredient": "Quel ingrédient est-ce ?",
+        "packSize": "Quel conditionnement ?",
+        "quantity": "Combien ?",
+        "other": "Autre taille",
+        "amount": "Quantité",
+        "unit": "Unité",
+        "quantityLabel": "Nombre",
+        "next": "Suivant",
+        "back": "Retour",
+        "skip": "Passer",
+        "pending": "Recherche des conditionnements…",
+        "done": "Réponses jusqu’ici",
+        "known": "Produit connu",
+        "new": "Nouveau produit",
+        "nothing": "Rien de réglé pour l’instant."
       }
     }
   }

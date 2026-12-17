@@ -4,6 +4,8 @@ import { renderWithProviders } from '../../../../../test/render';
 import type { ResolveLinesResult } from '../../queries/resolve-products.query';
 import { AddToStock } from './add-to-stock';
 
+const resolveLine = async () => ({ lines: [] });
+
 const result: ResolveLinesResult = {
   lines: [
     {
@@ -27,6 +29,7 @@ it('shows three results, one to fix and one with questions', async () => {
     <AddToStock
       text={'danette 4\nmilk\nzzz'}
       result={result}
+      resolveLine={resolveLine}
       examples={{ lines: [], isGeneric: true }}
     />,
   );
@@ -47,6 +50,7 @@ it('uses the history as placeholder, or a generic example when it is empty', asy
     <AddToStock
       text=""
       result={{ lines: [] }}
+      resolveLine={resolveLine}
       examples={{ lines: ['Danette 125 g', 'Riz'], isGeneric: false }}
     />,
   );
@@ -59,6 +63,7 @@ it('uses the history as placeholder, or a generic example when it is empty', asy
     <AddToStock
       text=""
       result={{ lines: [] }}
+      resolveLine={resolveLine}
       examples={{ lines: [], isGeneric: true }}
     />,
   );
@@ -72,6 +77,7 @@ it('opens the how it works popover from the keyboard and closes it with Escape',
     <AddToStock
       text=""
       result={{ lines: [] }}
+      resolveLine={resolveLine}
       examples={{ lines: [], isGeneric: true }}
     />,
   );

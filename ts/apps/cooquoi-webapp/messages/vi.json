@@ -151,6 +151,25 @@
           "title": "Chưa nhập gì",
           "description": "Nhập danh sách ở trên để xem các sản phẩm tìm thấy."
         }
+      },
+      "survey": {
+        "label": "Câu hỏi bổ sung",
+        "progress": "{current} / {total}",
+        "ingredient": "Đây là nguyên liệu nào?",
+        "packSize": "Quy cách nào?",
+        "quantity": "Bao nhiêu?",
+        "other": "Kích cỡ khác",
+        "amount": "Số lượng",
+        "unit": "Đơn vị",
+        "quantityLabel": "Số lượng",
+        "next": "Tiếp",
+        "back": "Quay lại",
+        "skip": "Bỏ qua",
+        "pending": "Đang tìm quy cách…",
+        "done": "Các câu trả lời",
+        "known": "Sản phẩm đã có",
+        "new": "Sản phẩm mới",
+        "nothing": "Chưa có dòng nào hoàn tất."
       }
     }
   }
