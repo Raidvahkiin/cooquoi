@@ -19,4 +19,15 @@ public sealed class FoodpediaSeedTests(ApiFixture api)
         expected.Count.ShouldBeGreaterThan(900);
         expected.Where(code => !loaded.Contains(code)).ShouldBeEmpty();
     }
+    [Fact]
+    public async Task A_second_run_adds_nothing()
+    {
+        await using var before = api.CreateDbContext();
+        var count = await before.Ingredients.CountAsync(TestContext.Current.CancellationToken);
+
+        await api.Host.Services.MigrateAndSeedFoodpediaDatabaseAsync(TestContext.Current.CancellationToken);
+
+        await using var after = api.CreateDbContext();
+        (await after.Ingredients.CountAsync(TestContext.Current.CancellationToken)).ShouldBe(count);
+    }
 }

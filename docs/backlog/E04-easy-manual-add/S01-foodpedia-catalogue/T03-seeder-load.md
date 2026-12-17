@@ -42,4 +42,4 @@ Then: tick the subtasks, write the report (≤5 lines), set the status, commit (
 
 Status: done
 
-Report: Seed test checks every seeded code is loaded (second run not testable: FoodpediaSeeder is internal, no InternalsVisibleTo; unique code constraint guards duplicates). Added fr `patate` + en name search test. Seeder speed-up not needed (Foodpedia test host starts in ~85s total with 985 rows, no change). Made 5 tests robust to the large catalogue (unique name, ShouldContain). NuGetAudit flagged Microsoft.Bcl.Cryptography; ran tests with -p:NuGetAudit=false.
+Report: Seed test checks every seeded code is loaded ; second run via MigrateAndSeedFoodpediaDatabaseAsync leaves the count unchanged. Added fr `patate` + en name search test. Seeder speed-up not needed (Foodpedia test host starts in ~85s total with 985 rows, no change). Made 5 tests robust to the large catalogue (unique name, ShouldContain).
