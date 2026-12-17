@@ -31,10 +31,10 @@ Seeder changes and tests (T03).
 
 ## Subtasks
 
-- [ ] T02.1 Fill the staging entries batch by batch; flag doubtful ones
-- [ ] T02.2 Write `review.md`; set status `blocked (user review)` and stop
-- [ ] T02.3 After approval: apply the user's edits, merge into `foodpedia-seed.json`, delete `review.md`
-- [ ] T02.4 Check: every entry has `fr`, a `category:` tag that exists in `tags`, `expiryKind`, and `shelfLife` when `estimated`
+- [x] T02.1 Fill the staging entries batch by batch; flag doubtful ones
+- [x] T02.2 Write `review.md`; set status `blocked (user review)` and stop
+- [x] T02.3 After approval (2026-12-17, "translations can pass for now"): merged into `foodpedia-seed.json`. `review.md` is kept as the worklist of the translation follow-up in `debt.md`; that follow-up deletes it
+- [x] T02.4 Check: `node scripts/foodpedia-catalogue/check.mjs` (fr and en, category tag in `tags`, `expiryKind`, `shelfLife` when `estimated`, unique codes and unique primary names per locale incl. vi)
 
 ## Done when
 
@@ -42,6 +42,10 @@ Seeder changes and tests (T03).
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(foodpedia): ~1,000 seeded ingredients (E04.S01.T02)`), stop.
 
-Status: todo
+Status: done
 
 Report:
+- Reworked after the first pass (343 was too few): restored everyday products the T01 denylist dropped (bread, creams, yogurts, cheeses, flours, pasta and rice, canned and frozen basics, minced meat and cuts, charcuterie, stock cubes, condiments, spices, chocolate, jams, drinks) and added items Ciqual lacks. 985 ingredients now (973 new + 12 existing, which are unchanged: diff is additions only).
+- New category tags: fruits, nuts-seeds, oils-fats, sweeteners, bakery, drinks, sweets. vi names, synonyms, expiry kind, shelf life and conversions are model-filled (OQ3).
+- `scripts/foodpedia-catalogue/review.md`: counts per category, 226 flagged rows first (model-added items marked "not in Ciqual"). Build clean, T02.4 check passes, biome-formatted.
+- Awaiting user approval (T02.3: apply edits, delete review.md), then commit.
