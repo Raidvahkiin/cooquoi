@@ -54,10 +54,11 @@ S01, S02 and S05 can start in parallel (Foodpedia seed, new Market projects, Hou
 | OQ7 | Resolver candidate "new product for ingredient X": C2 (save products) creates a household Product aggregate per typed text the user confirms ("tomates" → product for Tomato) | Yes, as in Market Q1/C2; the alias makes the next add exact. Revisit if household catalogues grow noisy |
 | OQ8 | List splitting in the magic input | The webapp splits on new lines, commas and semicolons; everything else (quantities, "x4", units) is the resolver's job (MK5). No strict format |
 
-## Autopilot state (2026-12-10)
+## Autopilot state (2026-12-17)
 
-Paused on the 5-hour usage cap (92%). Done: S02, S03, S05. Next, in order:
-1. S03 cleanup pass. Then the direction check, which is due (S05, S02 and S03 done since the last entry).
-2. S01: T02 is uncommitted on `main` (`foodpedia-seed.json`, `scripts/foodpedia-catalogue/{check.mjs,review.md}`, task file) and waits for the user's review of `review.md` (OQ3). After approval: commit, then T03 (5 Foodpedia tests assume the old 12-ingredient seed).
-3. S04, then S06. S07 stays blocked (OQ2).
-Parallel workers ran as subagents in worktrees `.claude/worktrees/agent-*`, merged locally; these can be cleaned up.
+Parent handover (its context was full). Done: S01, S02, S03, S05 (reviewed, cleaned). Direction check 2026-12-17: adjust (applied to S04/S06 briefs).
+Next, in order:
+1. S04: T03 (alias persistence and learning, ADD a new migration), then T04 (resolve endpoint; exempt `/v1/products:resolve` from idempotency), then the review, cleanup and close. Notes in S04 `story.md` "State". Drift fails only on `/v1/products:resolve` until T04.
+2. S06 (webapp), then the direction check and epic close. S07 stays blocked (OQ2).
+User-pending: a local Postgres reset (not approved; `debt.md` Market migrations row). Nothing pushed.
+Workers ran as subagents in `.claude/worktrees/agent-*` (sessions were refused from this parent); those worktrees can be cleaned up.
