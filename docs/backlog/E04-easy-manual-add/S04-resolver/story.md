@@ -24,12 +24,18 @@ The Market context turns typed lines ("lait entier Auchan 1L", "Danette x4", "3 
 
 | Id | Title | Status | Depends on | Parallel-safe | Session |
 |---|---|---|---|---|---|
-| [T01](T01-contract-resolve.md) | Contract: Q1 resolve with questions, Q5 similar | doing | E04.S03 | yes | s04-t01 |
-| [T02](T02-normalizer-and-ranking.md) | TextNormalizer (MK5), ProductAlias aggregate, candidate ranking, follow-up questions | doing | E04.S03 | yes | s04-t02 |
+| [T01](T01-contract-resolve.md) | Contract: Q1 resolve with questions, Q5 similar | done | E04.S03 | yes | subagent s04-t01 |
+| [T02](T02-normalizer-and-ranking.md) | TextNormalizer (MK5), ProductAlias aggregate, candidate ranking, follow-up questions | done | E04.S03 | yes | subagent s04-t02 |
 | [T03](T03-alias-learning.md) | ProductAlias persistence; learning in C1 and C2 | todo | T02 | no | |
 | [T04](T04-resolve-endpoint.md) | Q1 resolve endpoint with questions | todo | T01, T03, E04.S01.T03 | no | |
-| [T05](T05-similar-products.md) | Q5 similar products endpoint | todo | T01, E04.S03.T04 | yes | |
+| [T05](T05-similar-products.md) | Q5 similar products endpoint | done | T01, E04.S03.T04 | yes | subagent s04-t05 |
 
 Error codes and their translations belong to T01 alone (direction check 2026-12-17: parallel contract and domain workers collided on them in S02/S03). T02–T05 reuse what T01 declared; a worker that needs a new code stops and reports. Every Foodpedia call (T04 ingredient search and names, T05 categories) goes through Market `Integration/` (extend `FoodpediaIngredientFacts`), never from `Features/`: the architecture test `Only_Integration_reaches_into_another_context` fails otherwise.
 
 ## Summary
+
+State (2026-12-17, parent handover): T01 (3dcc181), T02 (4cd4c47, d8b3b3f) and T05 (99de60f) are merged on main; 581 .NET tests green. Next: T03, then T04, then the review, cleanup and close. Notes for the workers:
+- T01: `resolveProducts` is a read-only POST without `Idempotency-Key`, so T04 must exempt `/v1/products:resolve` from `IdempotencyMiddleware`. No new error codes.
+- T02: a leading bare number counts as a quantity only up to 99 ("1664 blonde" keeps its text); "1664 × 6" still reads 1664 as a count. Accents are stripped with a fixed table, because the repo uses `InvariantGlobalization` (`shortcut:` comment).
+- T03: add a NEW migration (Market already has `InitialMarket` + `AddStockAdditions`; folding them waits for a user-approved DB reset, see `debt.md`).
+- T05: adds `IFoodpediaCatalog.GetIngredientIdsInSameCategoryAsync`; oftenTogether is a raw jsonb query on `stock_additions` (`shortcut:` comment).
