@@ -61,6 +61,7 @@ public static class AddToStockEndpoint
             result = await restock.RestockAsync(added.Addition, cancellationToken);
         }
 
+        await AliasLearner.LearnAsync(db, householdId, request.Lines.Select(line => (line.Text, new ProductId(line.ProductId))), cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
         return result;
     }

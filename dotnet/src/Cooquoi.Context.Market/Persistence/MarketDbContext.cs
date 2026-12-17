@@ -1,3 +1,4 @@
+using Cooquoi.Context.Market.Domain.ProductAliases;
 using Cooquoi.Context.Market.Domain.ProductHistories;
 using Cooquoi.Context.Market.Domain.Products;
 using Cooquoi.Context.Market.Domain.StockAdditions;
@@ -14,6 +15,7 @@ public sealed class MarketDbContext(DbContextOptions<MarketDbContext> options) :
 
     public DbSet<ProductAggregate> Products => Set<ProductAggregate>();
     public DbSet<StockAdditionAggregate> StockAdditions => Set<StockAdditionAggregate>();
+    public DbSet<ProductAliasAggregate> ProductAliases => Set<ProductAliasAggregate>();
     public DbSet<ProductHistoryAggregate> ProductHistories => Set<ProductHistoryAggregate>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) => configurationBuilder.UseCamelCaseEnums();

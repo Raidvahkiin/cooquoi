@@ -37,6 +37,8 @@ internal sealed class ProductSaver(MarketDbContext db, FoodpediaIngredientFacts 
             saved.Add(new SavedProduct(product));
         }
 
+        await AliasLearner.LearnAsync(db, householdId, items.Select(item => (item.Text, new ProductId(item.Id))), cancellationToken);
+
         return saved;
     }
 

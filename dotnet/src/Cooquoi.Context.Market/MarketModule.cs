@@ -23,6 +23,8 @@ public static class MarketModule
         ["pk_stock_additions"] = CommonError.AlreadyExists,
         // two first adds of a product raced: the retry finds the history the winner created
         [ProductHistoryConfiguration.UniqueHouseholdProductIndex] = CommonError.ConcurrencyConflict,
+        // two learns of one text raced: the retry finds the alias the winner created and repoints it
+        [ProductAliasConfiguration.UniqueScopeTextIndex] = CommonError.ConcurrencyConflict,
         // shortcut: MK2 has no error code of its own yet, add one with the scan epic (the first command setting a barcode)
         [ProductConfiguration.UniqueSharedBarcodeIndex] = CommonError.AlreadyExists,
     };

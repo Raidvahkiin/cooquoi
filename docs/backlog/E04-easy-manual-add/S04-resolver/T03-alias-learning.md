@@ -32,9 +32,9 @@ The resolve endpoint (T04); Q5 (T05).
 
 ## Subtasks
 
-- [ ] T03.1 Configuration + migration
-- [ ] T03.2 C1 and C2 learn aliases (shared service; endpoints load the existing alias by normalized text)
-- [ ] T03.3 Tests: C1 with `text` stores the alias, raises `ProductAliasLearned`, leaves the Product rows unchanged; C2 with `text` does the same for a new and an edited product; the same text for another product repoints the alias (one row); another household's alias untouched; two lines with the same normalized text in one C1 call store one alias
+- [x] T03.1 Configuration + migration
+- [x] T03.2 C1 and C2 learn aliases (shared service; endpoints load the existing alias by normalized text)
+- [x] T03.3 Tests: C1 with `text` stores the alias, raises `ProductAliasLearned`, leaves the Product rows unchanged; C2 with `text` does the same for a new and an edited product; the same text for another product repoints the alias (one row); another household's alias untouched; two lines with the same normalized text in one C1 call store one alias
 
 ## Done when
 
@@ -42,6 +42,6 @@ The resolve endpoint (T04); Q5 (T05).
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(market): ProductAlias persistence and learning in C1 and C2 (E04.S04.T03)`), stop.
 
-Status: todo
+Status: done
 
-Report:
+Report: ProductAliasConfiguration + AddProductAliases migration (unique nulls-not-distinct index is raw SQL: EF cannot index a complex property), AliasLearner shared by C1/C2 (empty normalized text skipped, last line wins), 4 integration tests; Market tests 31 and full solution 585 green. Left: the `Text` XML docs of AddToStockLine/SaveProduct still say ignored (they feed openapi.json; fix with the contract task).

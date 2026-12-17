@@ -26,6 +26,65 @@ namespace Cooquoi.Context.Market.Persistence.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "unaccent");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Cooquoi.Context.Market.Domain.ProductAliases.ProductAliasAggregate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_id");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("normalized_text");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("updated_by");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Scope", "Cooquoi.Context.Market.Domain.ProductAliases.ProductAliasAggregate.Scope#ProductScope", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<Guid?>("HouseholdId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("scope_household_id");
+                        });
+
+                    b.HasKey("Id")
+                        .HasName("pk_product_aliases");
+
+                    b.HasIndex("Text")
+                        .HasDatabaseName("ix_product_aliases_normalized_text");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Text"), "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Text"), new[] { "gin_trgm_ops" });
+
+                    b.ToTable("product_aliases", "market");
+                });
+
             modelBuilder.Entity("Cooquoi.Context.Market.Domain.ProductHistories.ProductHistoryAggregate", b =>
                 {
                     b.Property<Guid>("Id")
