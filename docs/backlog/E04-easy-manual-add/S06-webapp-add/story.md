@@ -33,9 +33,9 @@ In the webapp a household member types or pastes a list into one free-text input
 | [T04](T04-add-to-stock-toggle.md) | "Add to stock" toggle and C1, stock from `StockState` | todo | T03 | no | |
 | [T05](T05-similar-products.md) | Similar products suggestions (Q5) | todo | T04 | no | |
 | [T06](T06-add-again.md) | Add again list (Q4) | todo | T04 | no | |
-| [T07](T07-direct-ingredient-add.md) | Direct ingredient add (Foodventory S1) | todo | T04 | yes | |
+| [T07](T07-direct-ingredient-add.md) | Direct ingredient add (Foodventory S1) | todo | T04 | no | |
 | [T08](T08-to-put-away.md) | To put away list, links and nav count | todo | T04, E04.S05 | no | |
 
-T05 and T06 work inside `features/market/` (T06 only adds a list component and view model: run them one after the other); T07 in `features/foodventory/`: disjoint. T08 touches the nav and the result views, so it runs last.
+T05 and T06 work inside `features/market/` (T06 only adds a list component and view model: run them one after the other); T07 in `features/foodventory/`, but every task edits `messages/{en,fr,vi}.json`, so none runs in parallel (direction check 2026-12-17). T08 touches the nav and the result views, so it runs last.
 
 ## Summary

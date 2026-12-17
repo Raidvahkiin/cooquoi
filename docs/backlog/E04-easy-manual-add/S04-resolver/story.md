@@ -27,7 +27,9 @@ The Market context turns typed lines ("lait entier Auchan 1L", "Danette x4", "3 
 | [T01](T01-contract-resolve.md) | Contract: Q1 resolve with questions, Q5 similar | todo | E04.S03 | yes | |
 | [T02](T02-normalizer-and-ranking.md) | TextNormalizer (MK5), ProductAlias aggregate, candidate ranking, follow-up questions | todo | E04.S03 | yes | |
 | [T03](T03-alias-learning.md) | ProductAlias persistence; learning in C1 and C2 | todo | T02 | no | |
-| [T04](T04-resolve-endpoint.md) | Q1 resolve endpoint with questions | todo | T01, T03 | no | |
+| [T04](T04-resolve-endpoint.md) | Q1 resolve endpoint with questions | todo | T01, T03, E04.S01.T03 | no | |
 | [T05](T05-similar-products.md) | Q5 similar products endpoint | todo | T01, E04.S03.T04 | yes | |
+
+Error codes and their translations belong to T01 alone (direction check 2026-12-17: parallel contract and domain workers collided on them in S02/S03). T02–T05 reuse what T01 declared; a worker that needs a new code stops and reports. Every Foodpedia call (T04 ingredient search and names, T05 categories) goes through Market `Integration/` (extend `FoodpediaIngredientFacts`), never from `Features/`: the architecture test `Only_Integration_reaches_into_another_context` fails otherwise.
 
 ## Summary

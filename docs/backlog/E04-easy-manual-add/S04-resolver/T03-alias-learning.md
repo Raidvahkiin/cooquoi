@@ -16,6 +16,7 @@ ProductAlias aggregates are stored with a trigram index, and Market C1 (add to s
 
 - `product_aliases` is its own table and aggregate (`ProductAliasConfiguration`, not owned by `products`): unique `(scope_household_id, normalized_text)` (nulls not distinct for shared), GIN `gin_trgm_ops` on `normalized_text`; migration. Map the unique index to `common.concurrencyConflict` in `MarketModule.UniqueConstraints`.
 - C1 and C2: for each line or product with `text`, the endpoint loads the household's alias for the normalized text and calls `ProductAliasAggregate.Learn` or `Repoint` (kept in a small shared service so each endpoint stays at R1), in the same transaction as the command. C1 learns for the line's existing `productId`; C2 for the saved product's id (new or edited). C1 never writes a Product aggregate.
+- One request can hold two lines with the same normalized text ("Danette x4", "danette"): learn once per normalized text (last line wins), or the unique index fails the whole command. C1's alias rows commit with the Market save under the deferred Idempotency-Key (`IdempotencyCommitDeferral`, E04.S03): a failed save after the restock is retried safely (FV14), so do not move learning before the restock call.
 
 ## Skills
 
@@ -33,7 +34,7 @@ The resolve endpoint (T04); Q5 (T05).
 
 - [ ] T03.1 Configuration + migration
 - [ ] T03.2 C1 and C2 learn aliases (shared service; endpoints load the existing alias by normalized text)
-- [ ] T03.3 Tests: C1 with `text` stores the alias, raises `ProductAliasLearned`, leaves the Product rows unchanged; C2 with `text` does the same for a new and an edited product; the same text for another product repoints the alias (one row); another household's alias untouched
+- [ ] T03.3 Tests: C1 with `text` stores the alias, raises `ProductAliasLearned`, leaves the Product rows unchanged; C2 with `text` does the same for a new and an edited product; the same text for another product repoints the alias (one row); another household's alias untouched; two lines with the same normalized text in one C1 call store one alias
 
 ## Done when
 

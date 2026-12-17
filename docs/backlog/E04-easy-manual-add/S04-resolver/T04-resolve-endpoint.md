@@ -16,6 +16,8 @@
 
 - `Features/ResolveProducts/`: normalize all lines (T02); one query for exact aliases of all normalized texts (household + shared); per line without an exact alias, the trigram product search (household + shared, top 5) and `SearchIngredientIdsAsync(normalized, locale, 3)`; names through `GetIngredientsAsync` once; `CandidateRanking.Rank`. Pack sizes seen: one query of products by ingredient id for the ingredients involved (household products first, then shared), fed to `FollowUpQuestions.For`; ingredient names for choices from the same `GetIngredientsAsync` call. `shortcut:` comment if the per-line searches are sequential queries: batch them when lists of 50 get slow.
 - Idempotency-Key not required (T01's opt-out).
+- Foodpedia calls go through `Integration/` (extend `Integration/FoodpediaIngredientFacts.cs`); `Features/` may not name Foodpedia types (architecture test).
+- Run after E04.S01.T03 (985-ingredient seed): tests assert on ingredients they name, never on the top N of the whole catalogue.
 
 ## Skills
 

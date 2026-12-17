@@ -2,6 +2,26 @@
 
 Newest first. Written by `.agents/prompts/direction-check.md` at each epic close and every 3rd story. Verdict `keep going | adjust | stop`; `stop` halts autopilot until the user decides.
 
+## 2026-12-17 — after E04.S03 (S05, S02, S03 done)
+
+**Verdict: adjust**
+
+Findings:
+1. **In line.** Market C2/Q2/Q3 and C1/Q4 follow ADR 0025 (synchronous `RestockAsync`, `source = market`, FV14 derived ids, replay-safe) and ADR 0024 §7–§8 (client ids, R1). S05 closed debt #1 and #4 before the webapp flow needs them. The 2026-12-08 dead end (reaction-created ids) is still parked with the phone work; nothing built since makes it worse.
+2. **Building blocks, not drift.** Cross-context consistency needed `IdempotencyCommitDeferral` and `MultipleHandlerBehavior.Separated`. Both are generic and sit in the platform. But every later handler now runs in its own transaction, and every sync cross-context command depends on the deferral. S04.T03 (alias learning in C1) is the first to rely on that ordering. The phone (ADR 0024 §2) will need the same rule: the key commits with the caller's save.
+3. **Architecture rule cost.** "Only `Integration/` reaches another context" put the C1 response in `Integration/` (debt, wontfix). That is acceptable once. S04.T04 and T05 call Foodpedia (ingredient search, names, categories), and their briefs pointed at `FoodpediaCatalog` from `Features/`, which the architecture test rejects. That was a dead end in the briefs, not in the code.
+4. **Growing debt.** The open items are the catalogue groups (`family:` tags, whole animal + cuts), the AI-filled translation review, findings #2 and #6, the flaky retired-ingredient test and the realm check. Ingredient composition (egg → yolk + white, leftovers) is an idea for recipe consumption and needs an ADR, not E04. The groups change ingredient names, not product or alias ids, so S04 does not have to wait for them. Q5 `sameCategory` is the coarse signal until `family:` exists, at which point `sameFamily` is the cheap upgrade.
+5. **Waste.** None found in S04/S06: each Q/C serves the magic-input journey. S07 stays blocked on OQ2, and nothing before it needs AI.
+6. **Risk on the next 3 stories (S01 close, S04, S06).** (a) Parallel workers collided on error codes and translations between contract and domain tasks. S04.T01/T02 and S06.T05–T07 were marked parallel-safe. (b) C1 with two lines that normalize to the same text ("Danette x4", "danette") would hit the alias unique index and fail the whole add. (c) S04.T04 tests on Foodpedia search depend on the seed that S01.T03 replaces (5 Foodpedia tests broke on the last seed change). (d) The epic table in `docs/backlog/README.md` still says E04 `todo`.
+
+Actions (edits to `todo` briefs):
+- S04 `story.md`: T01 alone owns error codes and translations, and T02–T05 add none. All Foodpedia calls go through `Integration/` (extend `FoodpediaIngredientFacts`). T04 now depends on E04.S01.T03.
+- S04 T03: learn once per normalized text in a request (last line wins), plus a test. Alias rows commit with the Market save under the deferred Idempotency-Key, after the restock.
+- S04 T04: Foodpedia through `Integration/`. Run after S01.T03. Tests assert on named ingredients, not the catalogue's top N.
+- S04 T05: category lookup through `Integration/`; no new error code there.
+- S06 `story.md`: T07 is no longer parallel-safe, because every task edits `messages/{en,fr,vi}.json`.
+- Not edited (for the epic-close pass): set E04 to `doing` in `docs/backlog/README.md`. When `family:` tags land, add `sameFamily` to Q5.
+
 ## 2026-12-08 — after E02.S08 (E02 close)
 
 **Verdict: keep going**
