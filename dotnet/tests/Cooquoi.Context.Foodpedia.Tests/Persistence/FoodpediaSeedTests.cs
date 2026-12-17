@@ -19,6 +19,7 @@ public sealed class FoodpediaSeedTests(ApiFixture api)
         expected.Count.ShouldBeGreaterThan(900);
         expected.Where(code => !loaded.Contains(code)).ShouldBeEmpty();
     }
+
     [Fact]
     public async Task A_second_run_adds_nothing()
     {

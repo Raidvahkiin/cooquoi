@@ -1,5 +1,5 @@
 // One-shot: CIQUAL 2025 XML (alim + alim_grp) -> staging.json in the Foodpedia seed shape.
-// Usage: node import.mjs <alim.xml> [<alim_grp.xml>]   (only alim.xml is needed; groups are mapped by code)
+// Usage: node import.mjs <alim.xml>   (groups are mapped by code)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

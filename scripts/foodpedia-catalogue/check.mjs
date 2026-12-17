@@ -19,12 +19,27 @@ const fold = (x) =>
     .toLowerCase()
     .trim();
 const errors = [];
+const original = [
+  'salmon',
+  'smoked-salmon',
+  'egg',
+  'milk',
+  'white-rice',
+  'brown-rice',
+  'garlic',
+  'tofu',
+  'zucchini',
+  'pork',
+  'fish-sauce',
+  'coriander',
+];
 const seenCode = new Set();
 const seenName = new Map(); // unique primary name per locale (stricter than the DB's lower())
 for (const i of seed.ingredients) {
   if (seenCode.has(i.code)) errors.push(`dup code ${i.code}`);
   seenCode.add(i.code);
-  if (!i.names.fr || !i.names.en) errors.push(`${i.code}: missing fr/en`);
+  if (!i.names.fr?.primary?.trim() || !i.names.en?.primary?.trim())
+    errors.push(`${i.code}: missing fr/en`);
   if (!i.tags.some((t) => t.startsWith('category:') && tags.has(t)))
     errors.push(`${i.code}: no known category tag`);
   if (!i.expiryKind) errors.push(`${i.code}: no expiryKind`);
@@ -39,6 +54,8 @@ for (const i of seed.ingredients) {
     seenName.set(key, i.code);
   }
 }
+for (const code of original)
+  if (!seenCode.has(code)) errors.push(`original code ${code} missing`);
 console.log(
   errors.length
     ? errors.join('\n')
