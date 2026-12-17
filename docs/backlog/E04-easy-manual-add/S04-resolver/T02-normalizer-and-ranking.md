@@ -32,10 +32,10 @@ Persistence and learning of aliases (T03); queries and endpoint (T04).
 
 ## Subtasks
 
-- [ ] T02.1 `TextNormalizer` + tests `MK5_…` (accents, spaces, each token form, "Danette x4", "lait entier Auchan 1L", "3 tomates", text with no token)
-- [ ] T02.2 `ProductAliasAggregate` (`Learn`, `Repoint`) + event; tests: a household alias and a shared alias can share a text; repointing keeps one alias per (scope, text)
-- [ ] T02.3 `CandidateRanking` + tests (alias wins, household before shared, products before ingredients, cap)
-- [ ] T02.4 `FollowUpQuestions` + tests (alias hit → none; several ingredients → ingredient question; ingredient known without hint → pack sizes household first then shared; quantity missing; choices never invented)
+- [x] T02.1 `TextNormalizer` + tests `MK5_…` (accents, spaces, each token form, "Danette x4", "lait entier Auchan 1L", "3 tomates", text with no token)
+- [x] T02.2 `ProductAliasAggregate` (`Learn`, `Repoint`) + event; tests: a household alias and a shared alias can share a text; repointing keeps one alias per (scope, text)
+- [x] T02.3 `CandidateRanking` + tests (alias wins, household before shared, products before ingredients, cap)
+- [x] T02.4 `FollowUpQuestions` + tests (alias hit → none; several ingredients → ingredient question; ingredient known without hint → pack sizes household first then shared; quantity missing; choices never invented)
 
 ## Done when
 
@@ -43,6 +43,10 @@ Persistence and learning of aliases (T03); queries and endpoint (T04).
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(market): text normalizer, alias aggregate, ranking and questions (E04.S04.T02)`), stop.
 
-Status: todo
+Status: done
 
 Report:
+- Added `Resolving/` (TextNormalizer, NormalizedText, hits, Candidate, CandidateRanking, FollowUpQuestion(s)) and `ProductAliases/` (ProductAliasAggregate, Learn/Repoint, Learned/Repointed events); 21 new tests, Market domain 80/80, architecture 49/49, format clean.
+- Accents: `InvariantGlobalization` makes `Normalize(FormD)` a no-op, so a fixed Latin accent table is used (marked `shortcut:`).
+- `Learn` refuses an empty text with `CommonError.Validation` (no new code). Candidate has kind `alias|product|newProduct`; questions are `IngredientQuestion`/`PackSizeQuestion`/`QuantityQuestion`; pack sizes seen carry their ingredient id.
+- One alias per (scope, text) is left to T03's unique index; hits reuse `ProductId`/`ProductScope`/`PackSize` from `Products/` as StockAdditions already does.
