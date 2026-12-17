@@ -24,8 +24,8 @@ The Market context turns typed lines ("lait entier Auchan 1L", "Danette x4", "3 
 
 | Id | Title | Status | Depends on | Parallel-safe | Session |
 |---|---|---|---|---|---|
-| [T01](T01-contract-resolve.md) | Contract: Q1 resolve with questions, Q5 similar | todo | E04.S03 | yes | |
-| [T02](T02-normalizer-and-ranking.md) | TextNormalizer (MK5), ProductAlias aggregate, candidate ranking, follow-up questions | todo | E04.S03 | yes | |
+| [T01](T01-contract-resolve.md) | Contract: Q1 resolve with questions, Q5 similar | doing | E04.S03 | yes | s04-t01 |
+| [T02](T02-normalizer-and-ranking.md) | TextNormalizer (MK5), ProductAlias aggregate, candidate ranking, follow-up questions | doing | E04.S03 | yes | s04-t02 |
 | [T03](T03-alias-learning.md) | ProductAlias persistence; learning in C1 and C2 | todo | T02 | no | |
 | [T04](T04-resolve-endpoint.md) | Q1 resolve endpoint with questions | todo | T01, T03, E04.S01.T03 | no | |
 | [T05](T05-similar-products.md) | Q5 similar products endpoint | todo | T01, E04.S03.T04 | yes | |
