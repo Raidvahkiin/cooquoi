@@ -18,9 +18,10 @@ const CATEGORY = {
   '0304': 'grains',
   '0401': 'meat',
   '0402': 'meat',
+  '0403': 'meat',
   '0405': 'fish-seafood',
-  '0407': 'fish-seafood',
   '0406': 'fish-seafood',
+  '0407': 'fish-seafood',
   '0408': 'fish-seafood',
   '0410': 'dairy-eggs',
   '0501': 'dairy-eggs',
@@ -30,11 +31,10 @@ const CATEGORY = {
   '0701': 'sweeteners',
   '0901': 'oils-fats',
   '0902': 'oils-fats',
-  1001: 'condiments',
-  1003: 'condiments',
-  '0403': 'meat',
   '0903': 'oils-fats',
+  1001: 'condiments',
   1002: 'condiments',
+  1003: 'condiments',
   1004: 'herbs-spices',
   1005: 'herbs-spices',
   1006: 'herbs-spices',
@@ -76,6 +76,7 @@ const foods = [...xml.matchAll(/<ALIM>([\s\S]*?)<\/ALIM>/g)].map(([, b]) =>
   ),
 );
 
+// Keep in step with `original` in check.mjs.
 const existing = new Set([
   'salmon',
   'smoked-salmon',
