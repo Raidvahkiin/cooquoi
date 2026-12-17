@@ -16,6 +16,7 @@
 
 - `Features/SimilarProducts/`: validator shape only (1–20 ids). Load the named products (household or shared; unknown or another household's ids are ignored or 404, as T01 declared). Three SQL queries, merged and de-duplicated in this order: (1) `sameIngredient`: products with the same `ingredient_id`; (2) `sameCategory`: products whose ingredient is in the same Foodpedia category (category through the Foodpedia published API, one call for all ingredients); (3) `oftenTogether`: products that appear in the same `stock_additions` lines as the given ones for this household, by count (lines are JSON: use a jsonb query, or the `product_histories` table if the counts suffice, say which in a `shortcut:` comment). Exclude the input ids; household products before shared; cap at 20.
 - No AI, no write; read-only like Q1.
+- The category lookup goes through `Integration/` (extend `Integration/FoodpediaIngredientFacts.cs`); `Features/` may not name Foodpedia types (architecture test). A 404 for unknown ids needs a code from T01: add none here.
 
 ## Skills
 

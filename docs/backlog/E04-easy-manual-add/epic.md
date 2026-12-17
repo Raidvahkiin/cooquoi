@@ -34,7 +34,7 @@ A household member types a list of what they bought ("lait entier 1L, Danette x4
 | [E04.S01](S01-foodpedia-catalogue/story.md) | Foodpedia catalogue coverage: ~1,000 ingredients with French names and synonyms | doing | — |
 | [E04.S02](S02-market-products/story.md) | Market context skeleton and Product aggregate (C2 save products, Q2, Q3) | done | — |
 | [E04.S03](S03-add-to-stock/story.md) | Add to stock: StockAddition, synchronous Foodventory restock (C1, Q4) | done | E04.S02 |
-| [E04.S04](S04-resolver/story.md) | Text resolver: normalizer, ProductAlias aggregate, Q1 resolve with follow-up questions, alias learning (C1, C2), Q5 similar products | todo | E04.S03 |
+| [E04.S04](S04-resolver/story.md) | Text resolver: normalizer, ProductAlias aggregate, Q1 resolve with follow-up questions, alias learning (C1, C2), Q5 similar products | doing | E04.S03 |
 | [E04.S05](S05-behaviour-fixes/story.md) | Behaviour fixes the webapp flow hits (debt #1 pantries after sign-in, #4 uncoded 400) | done | — |
 | [E04.S06](S06-webapp-add/story.md) | Webapp: magic input with follow-up questions, save and add to stock, similar products, add again, direct add, to put away | todo | E04.S04, E04.S05 |
 | [E04.S07](S07-ai-fallback/story.md) | AI fallback for the resolver | blocked (OQ2 decision) | E04.S04 |
