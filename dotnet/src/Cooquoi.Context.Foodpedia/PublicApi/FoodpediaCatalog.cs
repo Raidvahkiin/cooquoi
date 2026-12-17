@@ -60,6 +60,23 @@ public sealed class FoodpediaCatalog(FoodpediaDbContext db) : IFoodpediaCatalog
         return [.. ids.Select(id => id.Value)];
     }
 
+    public async Task<IReadOnlyList<Guid>> GetIngredientIdsInSameCategoryAsync(IReadOnlyCollection<Guid> ingredientIds, CancellationToken cancellationToken)
+    {
+        var ids = ingredientIds.Select(id => new IngredientId(id)).ToList();
+        var tagLists = await db.Ingredients.AsNoTracking().Where(ingredient => ids.Contains(ingredient.Id))
+            .Select(ingredient => ingredient.Tags).ToListAsync(cancellationToken);
+        var categories = tagLists.SelectMany(tags => tags).Where(tag => tag.IsCategory).Distinct().ToList();
+        if (categories.Count == 0)
+        {
+            return [];
+        }
+
+        var related = await db.Ingredients.AsNoTracking()
+            .Where(ingredient => ingredient.Status == IngredientStatus.Active && !ids.Contains(ingredient.Id) && ingredient.Tags.Any(tag => categories.Contains(tag)))
+            .Select(ingredient => ingredient.Id).ToListAsync(cancellationToken);
+        return [.. related.Select(id => id.Value)];
+    }
+
     private sealed record IngredientRow(
         IngredientId Id,
         IngredientCode Code,

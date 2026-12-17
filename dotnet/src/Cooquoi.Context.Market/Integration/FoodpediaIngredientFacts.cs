@@ -30,4 +30,8 @@ public sealed class FoodpediaIngredientFacts(IFoodpediaCatalog catalog)
         ingredientIds.Count == 0
             ? new Dictionary<Guid, string>()
             : (await catalog.GetIngredientsAsync(ingredientIds, locale, cancellationToken)).ToDictionary(ingredient => ingredient.Id, ingredient => ingredient.Name);
+
+    /// <summary>The ids of the active ingredients in the same Foodpedia category as the given ones (the given ones excluded).</summary>
+    public async Task<IReadOnlyList<Guid>> SameCategoryAsync(IReadOnlyCollection<Guid> ingredientIds, CancellationToken cancellationToken) =>
+        ingredientIds.Count == 0 ? [] : await catalog.GetIngredientIdsInSameCategoryAsync(ingredientIds, cancellationToken);
 }

@@ -3226,6 +3226,102 @@
         }
       }
     },
+    "/v1/products/similar": {
+      "get": {
+        "tags": [
+          "Cooquoi.Context.Market.Features.SimilarProducts.SimilarProductsEndpoint"
+        ],
+        "summary": "Q5: products with the same ingredient, then the same category, then often added together; household before shared, at most 20.",
+        "description": "GET_v1_products_similar",
+        "operationId": "similarProducts",
+        "parameters": [
+          {
+            "name": "productIds",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "explode": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedOfSimilarProduct"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/products": {
       "get": {
         "tags": [
@@ -5195,6 +5291,36 @@
         },
         "description": "One page of a list query, with the total count of matching items (contract `Page&lt;T&gt;`)."
       },
+      "PagedOfSimilarProduct": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SimilarProduct"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "description": "One page of a list query, with the total count of matching items (contract `Page&lt;T&gt;`)."
+      },
       "PagedOfStockItemView": {
         "required": [
           "items",
@@ -5984,6 +6110,27 @@
           }
         }
       },
+      "SimilarProduct": {
+        "required": [
+          "product",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "product": {
+            "$ref": "#/components/schemas/ProductSummary"
+          },
+          "reason": {
+            "enum": [
+              "sameIngredient",
+              "sameCategory",
+              "oftenTogether"
+            ],
+            "type": "string"
+          }
+        },
+        "description": "Q5: one product similar to the given ones."
+      },
       "StockAdditionResult": {
         "required": [
           "id",
@@ -6430,6 +6577,9 @@
     },
     {
       "name": "Cooquoi.Context.Foodventory.Features.AdjustStockItem.AdjustStockItemEndpoint"
+    },
+    {
+      "name": "Cooquoi.Context.Market.Features.SimilarProducts.SimilarProductsEndpoint"
     },
     {
       "name": "Cooquoi.Context.Market.Features.SearchProducts.SearchProductsEndpoint"
