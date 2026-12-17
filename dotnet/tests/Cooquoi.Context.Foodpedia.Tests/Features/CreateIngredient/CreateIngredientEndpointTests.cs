@@ -96,7 +96,7 @@ public sealed class CreateIngredientEndpointTests(ApiFixture api)
     [Fact]
     public async Task F4_a_primary_name_taken_in_the_same_locale_is_a_conflict_ignoring_case()
     {
-        var request = Requests.NewIngredient() with { Names = [new("en", "Tilapia"), new("fr", "saumon")] };
+        var request = Requests.NewIngredient() with { Names = [new("en", "Unseeded test fish"), new("fr", "saumon")] };
 
         var result = await Create(request, 409);
 
