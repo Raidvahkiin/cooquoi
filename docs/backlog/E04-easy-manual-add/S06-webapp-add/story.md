@@ -27,7 +27,7 @@ In the webapp a household member types or pastes a list into one free-text input
 
 | Id | Title | Status | Depends on | Parallel-safe | Session |
 |---|---|---|---|---|---|
-| [T01](T01-magic-input-resolve.md) | Add screen: magic input with hints, Q1 resolve, read-only results | todo | E04.S04 | no | |
+| [T01](T01-magic-input-resolve.md) | Add screen: magic input with hints, Q1 resolve, read-only results | doing | E04.S04 | no | subagent s06-t01 |
 | [T02](T02-follow-up-questions.md) | Follow-up questions, one at a time | todo | T01 | no | |
 | [T03](T03-review-edit-save.md) | Review, edit and save products through C2 (first Server Action) | todo | T02 | no | |
 | [T04](T04-add-to-stock-toggle.md) | "Add to stock" toggle and C1, stock from `StockState` | todo | T03 | no | |
