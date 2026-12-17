@@ -1,0 +1,88 @@
+import { expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
+import { renderWithProviders } from '../../../../../test/render';
+import type { ResolveLinesResult } from '../../queries/resolve-products.query';
+import { AddToStock } from './add-to-stock';
+
+const result: ResolveLinesResult = {
+  lines: [
+    {
+      text: 'danette 4',
+      label: 'Danette ×4 · 125 g',
+      toFix: false,
+      questions: [],
+    },
+    {
+      text: 'milk',
+      label: 'Milk',
+      toFix: false,
+      questions: [{ kind: 'packSize' }],
+    },
+    { text: 'zzz', toFix: true, questions: [] },
+  ],
+};
+
+it('shows three results, one to fix and one with questions', async () => {
+  const screen = await renderWithProviders(
+    <AddToStock
+      text={'danette 4\nmilk\nzzz'}
+      result={result}
+      examples={{ lines: [], isGeneric: true }}
+    />,
+  );
+
+  await expect.element(screen.getByRole('listitem').nth(2)).toBeInTheDocument();
+  await expect
+    .element(screen.getByText('Danette ×4 · 125 g'))
+    .toBeInTheDocument();
+  await expect.element(screen.getByText('To fix')).toBeInTheDocument();
+  await expect.element(screen.getByText('Has questions')).toBeInTheDocument();
+  await expect
+    .element(screen.getByRole('textbox', { name: 'What did you buy?' }))
+    .toHaveValue('danette 4\nmilk\nzzz');
+});
+
+it('uses the history as placeholder, or a generic example when it is empty', async () => {
+  const withHistory = await renderWithProviders(
+    <AddToStock
+      text=""
+      result={{ lines: [] }}
+      examples={{ lines: ['Danette 125 g', 'Riz'], isGeneric: false }}
+    />,
+  );
+  await expect
+    .element(withHistory.getByRole('textbox'))
+    .toHaveAttribute('placeholder', 'Danette 125 g\nRiz');
+  await withHistory.unmount();
+
+  const generic = await renderWithProviders(
+    <AddToStock
+      text=""
+      result={{ lines: [] }}
+      examples={{ lines: [], isGeneric: true }}
+    />,
+  );
+  await expect
+    .element(generic.getByRole('textbox'))
+    .toHaveAttribute('placeholder', '2 yoghurts\nrice 1 kg\nmilk');
+});
+
+it('opens the how it works popover from the keyboard and closes it with Escape', async () => {
+  const screen = await renderWithProviders(
+    <AddToStock
+      text=""
+      result={{ lines: [] }}
+      examples={{ lines: [], isGeneric: true }}
+    />,
+  );
+  const trigger = screen.getByRole('button', { name: 'How it works' });
+  await trigger.element().focus();
+  await userEvent.keyboard('{Enter}');
+  await expect
+    .element(screen.getByText('Type what you bought, one product per line.'))
+    .toBeInTheDocument();
+  await userEvent.keyboard('{Escape}');
+  await expect
+    .element(screen.getByText('Type what you bought, one product per line.'))
+    .not.toBeVisible();
+});

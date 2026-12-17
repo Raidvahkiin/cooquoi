@@ -20,7 +20,10 @@ export function AppFrame({ endContent, children }: AppFrameProps) {
           label={t('nav.label')}
           heading={<TopNavHeading heading={t('appName')} headingHref="/" />}
           startContent={
-            <TopNavItem label={t('nav.foodpedia')} href="/foodpedia" />
+            <>
+              <TopNavItem label={t('nav.add')} href="/stock/add" />
+              <TopNavItem label={t('nav.foodpedia')} href="/foodpedia" />
+            </>
           }
           endContent={endContent}
         />

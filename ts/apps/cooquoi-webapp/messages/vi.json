@@ -5,7 +5,8 @@
     "signOut": "Đăng xuất",
     "nav": {
       "label": "Điều hướng chính",
-      "foodpedia": "Foodpedia"
+      "foodpedia": "Foodpedia",
+      "add": "Thêm"
     },
     "errorTitle": "Lỗi",
     "metadata": {
@@ -124,6 +125,33 @@
       "pattern": "Định dạng không hợp lệ.",
       "invalid": "Giá trị này không hợp lệ.",
       "oneOf": "Hãy chọn một trong: {allowedValues}."
+    }
+  },
+  "market": {
+    "add": {
+      "title": "Thêm sản phẩm",
+      "input": {
+        "label": "Bạn đã mua gì?",
+        "description": "Mỗi dòng một sản phẩm, hoặc cách nhau bằng dấu phẩy.",
+        "genericExample": "2 hộp sữa chua\ngạo 1 kg\nsữa",
+        "submit": "Tìm sản phẩm"
+      },
+      "howItWorks": {
+        "trigger": "Cách hoạt động",
+        "label": "Cách thêm sản phẩm",
+        "step1": "Nhập những gì bạn đã mua, mỗi dòng một sản phẩm.",
+        "step2": "Chúng tôi tìm từng sản phẩm và quy cách đóng gói.",
+        "step3": "Kiểm tra kết quả, rồi trả lời các câu hỏi nếu có."
+      },
+      "results": {
+        "label": "Sản phẩm đã tìm thấy",
+        "toFix": "Cần sửa",
+        "hasQuestions": "Có câu hỏi",
+        "empty": {
+          "title": "Chưa nhập gì",
+          "description": "Nhập danh sách ở trên để xem các sản phẩm tìm thấy."
+        }
+      }
     }
   }
 }

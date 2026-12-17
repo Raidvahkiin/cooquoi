@@ -5,7 +5,8 @@
     "signOut": "Se déconnecter",
     "nav": {
       "label": "Navigation principale",
-      "foodpedia": "Foodpedia"
+      "foodpedia": "Foodpedia",
+      "add": "Ajouter"
     },
     "errorTitle": "Erreur",
     "metadata": {
@@ -124,6 +125,33 @@
       "pattern": "Le format n’est pas valide.",
       "invalid": "Cette valeur n’est pas valide.",
       "oneOf": "Choisissez parmi : {allowedValues}."
+    }
+  },
+  "market": {
+    "add": {
+      "title": "Ajouter des produits",
+      "input": {
+        "label": "Qu'avez-vous acheté ?",
+        "description": "Un produit par ligne, ou séparés par des virgules.",
+        "genericExample": "2 yaourts\nriz 1 kg\nlait",
+        "submit": "Trouver les produits"
+      },
+      "howItWorks": {
+        "trigger": "Comment ça marche",
+        "label": "Comment fonctionne l'ajout",
+        "step1": "Saisissez ce que vous avez acheté, un produit par ligne.",
+        "step2": "Nous trouvons chaque produit et son conditionnement.",
+        "step3": "Vérifiez le résultat, puis répondez aux éventuelles questions."
+      },
+      "results": {
+        "label": "Produits trouvés",
+        "toFix": "À corriger",
+        "hasQuestions": "Questions",
+        "empty": {
+          "title": "Rien de saisi",
+          "description": "Saisissez une liste ci-dessus pour voir les produits trouvés."
+        }
+      }
     }
   }
 }

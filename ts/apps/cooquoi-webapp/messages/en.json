@@ -5,7 +5,8 @@
     "signOut": "Sign out",
     "nav": {
       "label": "Main navigation",
-      "foodpedia": "Foodpedia"
+      "foodpedia": "Foodpedia",
+      "add": "Add"
     },
     "errorTitle": "Error",
     "metadata": {
@@ -124,6 +125,33 @@
       "pattern": "The format is not valid.",
       "invalid": "This value is not valid.",
       "oneOf": "Choose one of: {allowedValues}."
+    }
+  },
+  "market": {
+    "add": {
+      "title": "Add products",
+      "input": {
+        "label": "What did you buy?",
+        "description": "One product per line, or separated by commas.",
+        "genericExample": "2 yoghurts\nrice 1 kg\nmilk",
+        "submit": "Find products"
+      },
+      "howItWorks": {
+        "trigger": "How it works",
+        "label": "How adding works",
+        "step1": "Type what you bought, one product per line.",
+        "step2": "We find each product and its pack size.",
+        "step3": "Check the result, then answer any question."
+      },
+      "results": {
+        "label": "Resolved products",
+        "toFix": "To fix",
+        "hasQuestions": "Has questions",
+        "empty": {
+          "title": "Nothing typed yet",
+          "description": "Type a list above to see the products we find."
+        }
+      }
     }
   }
 }
