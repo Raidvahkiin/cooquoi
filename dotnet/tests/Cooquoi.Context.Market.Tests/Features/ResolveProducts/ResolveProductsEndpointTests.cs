@@ -180,4 +180,23 @@ public sealed class ResolveProductsEndpointTests(ApiFixture api)
 
         await result.ShouldBeProblemAsync(400, "common.validation");
     }
+
+    [Fact]
+    public async Task More_than_50_lines_are_a_validation_error()
+    {
+        var result = await CallAsync(await api.NewUserAsync(), 400, [.. Enumerable.Range(0, 51).Select(i => (object)new { text = $"tomate {i}" })]);
+
+        await result.ShouldBeProblemAsync(400, "common.validation");
+    }
+
+    [Fact]
+    public async Task Without_a_user_the_call_is_refused()
+    {
+        await api.Host.Scenario(s =>
+        {
+            s.Post.Json(new { lines = new[] { new { text = "lait" } } }).ToUrl("/v1/products:resolve");
+            s.RemoveRequestHeader("Authorization");
+            s.StatusCodeShouldBe(401);
+        });
+    }
 }
