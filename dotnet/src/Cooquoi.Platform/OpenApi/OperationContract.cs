@@ -69,6 +69,13 @@ public static class OperationContract
         Problems(chain, 400, 401, 403, 409, 422);
     }
 
+    /// <summary>A read that takes a body (<c>POST /v1/products:resolve</c>): 200 with the result, never writes, so no <c>Idempotency-Key</c>.</summary>
+    public static void ReadWithBody(HttpChain chain)
+    {
+        chain.Metadata.WithMetadata(new IdempotencyExempt());
+        Problems(chain, 400, 401, 404, 422);
+    }
+
     /// <summary><c>ActionWithResultOperation</c>: 200 with the result (body from the return type), no <c>If-Match</c>.</summary>
     public static void ActionWithResult(HttpChain chain)
     {

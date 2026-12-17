@@ -14,7 +14,7 @@ public sealed record AddToStock(
     public const int TextMaxLength = 200;
 }
 
-/// <summary><c>Text</c> is accepted and ignored here: the alias is learned in a later story.</summary>
+/// <summary><c>Text</c> is the typed text, learned as a household alias of the product (MK5).</summary>
 public sealed record AddToStockLine(Guid ProductId, decimal? Quantity = null, DateOnly? Expiry = null, string? Text = null);
 
 public sealed class AddToStockValidator : AbstractValidator<AddToStock>

@@ -3520,6 +3520,78 @@
         }
       }
     },
+    "/v1/products:resolve": {
+      "post": {
+        "tags": [
+          "Cooquoi.Context.Market.Features.ResolveProducts.ResolveProductsEndpoint"
+        ],
+        "summary": "Q1: ranked candidates and follow-up questions per typed line; never writes.",
+        "description": "POST_v1_products_32252aba",
+        "operationId": "resolveProducts",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveProducts"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResolveProductsResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/products/history": {
       "get": {
         "tags": [
@@ -3819,7 +3891,7 @@
             "type": "string"
           }
         },
-        "description": "`Text` is accepted and ignored here: the alias is learned in a later story."
+        "description": "`Text` is the typed text, learned as a household alias of the product (MK5)."
       },
       "AddToStockLineResult": {
         "required": [
@@ -3892,6 +3964,88 @@
           }
         },
         "description": "S6: body of `POST /v1/stock-items/{stockItemId}:adjust`; requires `If-Match`. The amount is in the entered unit (FV4: 422 `foodventory.invalidQuantity`)."
+      },
+      "Candidate": {
+        "required": [
+          "kind",
+          "confidence",
+          "matchedBy"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "product",
+              "newProduct"
+            ],
+            "type": "string"
+          },
+          "confidence": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
+          "matchedBy": {
+            "enum": [
+              "alias",
+              "productSearch",
+              "ingredientSearch",
+              "ai"
+            ],
+            "type": "string"
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "ingredientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ingredientName": {
+            "type": "string"
+          },
+          "packSize": {
+            "required": [
+              "amount",
+              "unit"
+            ],
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "number",
+                "format": "decimal"
+              },
+              "unit": {
+                "enum": [
+                  "g",
+                  "kg",
+                  "ml",
+                  "l",
+                  "tsp",
+                  "tbsp",
+                  "cup",
+                  "piece",
+                  "pack",
+                  "can",
+                  "bottle",
+                  "slice",
+                  "fillet",
+                  "clove",
+                  "bunch",
+                  "pinch"
+                ],
+                "type": "string"
+              }
+            },
+            "description": "Pack size as the contract shows it (MK3)."
+          }
+        },
+        "description": "One ranked guess: an existing product, or a new product for an ingredient."
       },
       "ConsumeIngredient": {
         "required": [
@@ -4472,6 +4626,22 @@
           "baseAmount": {
             "type": "number",
             "format": "decimal"
+          }
+        }
+      },
+      "IngredientChoice": {
+        "required": [
+          "ingredientId",
+          "ingredientName"
+        ],
+        "type": "object",
+        "properties": {
+          "ingredientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ingredientName": {
+            "type": "string"
           }
         }
       },
@@ -5136,6 +5306,24 @@
         },
         "description": "S9: body of `POST /v1/stock/{ingredientId}:override-expiry-kind`; `null` goes back to the Foodpedia kind."
       },
+      "PackSizeChoice": {
+        "required": [
+          "packSize"
+        ],
+        "type": "object",
+        "properties": {
+          "packSize": {
+            "$ref": "#/components/schemas/PackSizeView"
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productName": {
+            "type": "string"
+          }
+        }
+      },
       "PackSizeView": {
         "required": [
           "amount",
@@ -5774,6 +5962,35 @@
           }
         }
       },
+      "Question": {
+        "required": [
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "ingredient",
+              "packSize",
+              "quantity"
+            ],
+            "type": "string"
+          },
+          "ingredientChoices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IngredientChoice"
+            }
+          },
+          "packSizeChoices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PackSizeChoice"
+            }
+          }
+        },
+        "description": "A missing answer of a line; only the choices of its kind are filled."
+      },
       "RememberedShelfLifeView": {
         "required": [
           "storage",
@@ -5836,6 +6053,125 @@
           }
         },
         "description": "C2: body of `POST /v1/pantries/{pantryId}:rename`; requires `If-Match`."
+      },
+      "ResolveLine": {
+        "required": [
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "ingredientId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "description": "`IngredientId` pins the line to that ingredient (the user picked it in a follow-up question)."
+      },
+      "ResolveProducts": {
+        "required": [
+          "lines"
+        ],
+        "type": "object",
+        "properties": {
+          "lines": {
+            "maxItems": 50,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResolveLine"
+            }
+          }
+        },
+        "description": "Q1: body of `POST /v1/products:resolve`, 1-50 typed lines."
+      },
+      "ResolveProductsResult": {
+        "required": [
+          "lines"
+        ],
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResolvedLine"
+            }
+          }
+        },
+        "description": "The resolved lines in request order."
+      },
+      "ResolvedLine": {
+        "required": [
+          "text",
+          "normalizedText",
+          "candidates",
+          "questions"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "normalizedText": {
+            "type": "string"
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Candidate"
+            }
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Question"
+            }
+          },
+          "quantity": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "packSizeHint": {
+            "required": [
+              "amount",
+              "unit"
+            ],
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "number",
+                "format": "decimal"
+              },
+              "unit": {
+                "enum": [
+                  "g",
+                  "kg",
+                  "ml",
+                  "l",
+                  "tsp",
+                  "tbsp",
+                  "cup",
+                  "piece",
+                  "pack",
+                  "can",
+                  "bottle",
+                  "slice",
+                  "fillet",
+                  "clove",
+                  "bunch",
+                  "pinch"
+                ],
+                "type": "string"
+              }
+            },
+            "description": "Pack size as the contract shows it (MK3)."
+          }
+        },
+        "description": "One resolved line; empty `Questions` when settled."
       },
       "Restock": {
         "required": [
@@ -5942,7 +6278,7 @@
             "type": "string"
           }
         },
-        "description": "`Text` is accepted and ignored here: the alias is learned in a later story."
+        "description": "`Text` is the typed text, learned as a household alias of the product (MK5)."
       },
       "SaveProducts": {
         "required": [
@@ -6586,6 +6922,9 @@
     },
     {
       "name": "Cooquoi.Context.Market.Features.SaveProducts.SaveProductsEndpoint"
+    },
+    {
+      "name": "Cooquoi.Context.Market.Features.ResolveProducts.ResolveProductsEndpoint"
     },
     {
       "name": "Cooquoi.Context.Market.Features.ListProductHistory.ListProductHistoryEndpoint"

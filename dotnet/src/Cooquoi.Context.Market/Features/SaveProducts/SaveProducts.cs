@@ -12,7 +12,7 @@ public sealed record SaveProducts([property: MinLength(1), MaxLength(SaveProduct
     public const int MaxProducts = 50;
 }
 
-/// <summary><c>Text</c> is accepted and ignored here: the alias is learned in a later story.</summary>
+/// <summary><c>Text</c> is the typed text, learned as a household alias of the product (MK5).</summary>
 public sealed record SaveProduct(
     Guid Id,
     string Name,

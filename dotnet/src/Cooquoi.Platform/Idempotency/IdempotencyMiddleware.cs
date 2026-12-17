@@ -18,7 +18,9 @@ internal sealed class IdempotencyMiddleware(RequestDelegate next)
 
     public async Task InvokeAsync(HttpContext context, PlatformDbContext db, TimeProvider time)
     {
-        if (!HttpMethods.IsPost(context.Request.Method) || context.User.FindFirst("sub")?.Value is not { } subject)
+        if (!HttpMethods.IsPost(context.Request.Method)
+            || context.GetEndpoint()?.Metadata.GetMetadata<IdempotencyExempt>() is not null
+            || context.User.FindFirst("sub")?.Value is not { } subject)
         {
             await next(context);
             return;

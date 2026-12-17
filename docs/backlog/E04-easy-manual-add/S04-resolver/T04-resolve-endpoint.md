@@ -33,9 +33,9 @@ AI fallback (E04.S07); webapp (E04.S06); Q5 (T05).
 
 ## Subtasks
 
-- [ ] T04.1 Request, validator (1–50 lines, 1–200 chars), endpoint
-- [ ] T04.2 Tests: alias exact hit (confidence 1); household alias beats shared; "creme fraiche" finds the "Crème fraîche" product; unknown product text → Foodpedia `newProduct` candidate (seed ingredient); gibberish → no candidates; quantity and hint parsed; ambiguous text → an ingredient question with candidate ingredients; known ingredient, no size → a pack size question listing household sizes before shared; settled alias hit → no questions; no row written
-- [ ] T04.3 Commit `dotnet/generated/openapi.json`; drift `none`
+- [x] T04.1 Request, validator (1–50 lines, 1–200 chars), endpoint
+- [x] T04.2 Tests: alias exact hit (confidence 1); household alias beats shared; "creme fraiche" finds the "Crème fraîche" product; unknown product text → Foodpedia `newProduct` candidate (seed ingredient); gibberish → no candidates; quantity and hint parsed; ambiguous text → an ingredient question with candidate ingredients; known ingredient, no size → a pack size question listing household sizes before shared; settled alias hit → no questions; no row written
+- [x] T04.3 Commit `dotnet/generated/openapi.json`; drift `none`
 
 ## Done when
 
@@ -43,6 +43,7 @@ AI fallback (E04.S07); webapp (E04.S06); Q5 (T05).
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(market): resolve typed lines (E04.S04.T04)`), stop.
 
-Status: todo
+Status: done
 
 Report:
+Q1 `POST /v1/products:resolve` in `Features/ResolveProducts/`; read-only, exempt from Idempotency-Key via `IdempotencyExempt` metadata (`OperationContract.ReadWithBody`). 9 tests; drift none; ingredient rank score 0.8 minus 0.1 per rank.
