@@ -5,7 +5,7 @@ using Cooquoi.SharedKernel;
 
 namespace Cooquoi.Context.Market.Domain.Resolving;
 
-/// <summary>MK5: lower case, no accents, single spaces; takes out <c>x4</c>, <c>4x</c>, a leading count, <c>1l</c>, <c>500 g</c>, <c>6x1l</c>.</summary>
+/// <summary>MK5: lower case, no accents, single spaces; takes out <c>x4</c>, <c>4x</c>, a leading count up to 99, <c>1l</c>, <c>500 g</c>, <c>6x1l</c>.</summary>
 public static partial class TextNormalizer
 {
     private const string Accented = "àáâãäåāăąçćčďèéêëēĕėęěìíîïīĭįıñńňòóôõöøōŏőùúûüūŭůűųýÿŕřśšťźżž";
@@ -13,7 +13,7 @@ public static partial class TextNormalizer
     private const string Number = @"\d+(?:[.,]\d+)?";
 
     private static readonly string Units = string.Join('|', Unit.All.Select(unit => unit.Code).OrderByDescending(code => code.Length));
-    private static readonly Regex MultiPack = new($@"\b([1-9]\d*)\s*x\s*({Number})\s*({Units})\b", RegexOptions.CultureInvariant);
+    private static readonly Regex MultiPack = new($@"\b([1-9]\d*)\s*[x×]\s*({Number})\s*({Units})\b", RegexOptions.CultureInvariant);
     private static readonly Regex Pack = new($@"\b({Number})\s*({Units})\b", RegexOptions.CultureInvariant);
 
     public static NormalizedText Normalize(string text)
@@ -89,9 +89,10 @@ public static partial class TextNormalizer
     [GeneratedRegex(@"\s+")]
     private static partial Regex Spaces();
 
-    [GeneratedRegex(@"\bx\s*(?<n>[1-9]\d*)\b|\b(?<n>[1-9]\d*)\s*x\b", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?:\bx|×)\s*(?<n>[1-9]\d*)\b|\b(?<n>[1-9]\d*)\s*(?:x\b|×)", RegexOptions.CultureInvariant)]
     private static partial Regex Times();
 
-    [GeneratedRegex(@"^([1-9]\d*)\s", RegexOptions.CultureInvariant)]
+    /// <summary>Only a plausible count: a bare 1664 is a brand (Kronenbourg 1664), not a quantity.</summary>
+    [GeneratedRegex(@"^([1-9]\d?)\s", RegexOptions.CultureInvariant)]
     private static partial Regex LeadingCount();
 }

@@ -41,9 +41,22 @@ public sealed class TextNormalizerTests
         TextNormalizer.Normalize("Lait 6x1L").ShouldBe(new NormalizedText("lait", 6m, new PackSize(1m, Unit.Litre)));
 
     [Theory]
+    [InlineData("12 oeufs", "oeufs", 12)]
+    [InlineData("99 bougies", "bougies", 99)]
+    [InlineData("1664 x6", "1664", 6)]
+    [InlineData("12x Danette", "danette", 12)]
+    [InlineData("Danette ×4", "danette", 4)]
+    public void MK5_a_plausible_count_is_a_quantity(string text, string expected, decimal quantity) =>
+        TextNormalizer.Normalize(text).ShouldBe(new NormalizedText(expected, quantity, null));
+
+    [Fact]
+    public void MK5_a_number_before_a_unit_is_a_pack_size_whatever_its_size() =>
+        TextNormalizer.Normalize("1664 blonde 250 cl 1000 ml").ShouldBe(new NormalizedText("1664 blonde 250 cl", null, new PackSize(1000m, Unit.Millilitre)));
+
+    [Theory]
+    [InlineData("1664 blonde", "1664 blonde")]
+    [InlineData("100 grammes de farine", "100 grammes de farine")]
     [InlineData("7up 0l", "7up 0l")]
-    [InlineData("100 grammes de farine", "grammes de farine")]
-    [InlineData("1664 blonde", "blonde")]
-    public void MK5_never_guesses_beyond_the_tokens(string text, string expected) =>
-        TextNormalizer.Normalize(text).Text.ShouldBe(expected);
+    public void MK5_a_brand_number_stays_in_the_text(string text, string expected) =>
+        TextNormalizer.Normalize(text).ShouldBe(new NormalizedText(expected, null, null));
 }
