@@ -141,26 +141,36 @@ internal sealed class ProductResolver(MarketDbContext db, FoodpediaIngredientFac
         List<(PackSizeSeen Seen, ProductFacts Product)> sizes)
     {
         var normalized = found.Line.Normalized;
-        string? NameOf(Guid? id) => id is { } value ? ingredients.GetValueOrDefault(value)?.Name : null;
+        var candidates = found.Candidates.Select(candidate => ToCandidate(candidate, ingredients, products)).ToList();
+        var questions = FollowUpQuestions.For(normalized, found.Candidates, sizes.Select(size => size.Seen))
+            .Select(question => ToQuestion(question, ingredients, sizes)).ToList();
+        return new ResolvedLine(found.Line.Text, normalized.Text, candidates, questions, normalized.Quantity, ToView(normalized.Hint));
+    }
 
-        var candidates = found.Candidates.Select(candidate =>
+    private static string? NameOf(IReadOnlyDictionary<Guid, IngredientInfo> ingredients, Guid? id) =>
+        id is { } value ? ingredients.GetValueOrDefault(value)?.Name : null;
+
+    private static Candidate ToCandidate(
+        Resolved.Candidate candidate, IReadOnlyDictionary<Guid, IngredientInfo> ingredients, IReadOnlyDictionary<ProductId, ProductFacts> products)
+    {
+        var product = candidate.ProductId is { } id ? products.GetValueOrDefault(id) : null;
+        var matchedBy = candidate.Kind switch
         {
-            var product = candidate.ProductId is { } id ? products.GetValueOrDefault(id) : null;
-            var matchedBy = candidate.Kind switch
-            {
-                CandidateKind.Alias => "alias",
-                CandidateKind.Product => "productSearch",
-                _ => "ingredientSearch",
-            };
-            return new Candidate(
-                candidate.Kind == CandidateKind.NewProduct ? "newProduct" : "product", (double)candidate.Confidence, matchedBy,
-                candidate.ProductId?.Value, product?.Name, candidate.IngredientId, NameOf(candidate.IngredientId), ToView(product?.PackSize));
-        }).ToList();
+            CandidateKind.Alias => "alias",
+            CandidateKind.Product => "productSearch",
+            _ => "ingredientSearch",
+        };
+        return new Candidate(
+            candidate.Kind == CandidateKind.NewProduct ? "newProduct" : "product", (double)candidate.Confidence, matchedBy,
+            candidate.ProductId?.Value, product?.Name, candidate.IngredientId, NameOf(ingredients, candidate.IngredientId), ToView(product?.PackSize));
+    }
 
-        var questions = FollowUpQuestions.For(normalized, found.Candidates, sizes.Select(size => size.Seen)).Select(question => question switch
+    private static Question ToQuestion(
+        FollowUpQuestion question, IReadOnlyDictionary<Guid, IngredientInfo> ingredients, List<(PackSizeSeen Seen, ProductFacts Product)> sizes) =>
+        question switch
         {
             IngredientQuestion ingredient => new Question("ingredient",
-                IngredientChoices: [.. ingredient.Choices.Select(id => new IngredientChoice(id, NameOf(id) ?? string.Empty))]),
+                IngredientChoices: [.. ingredient.Choices.Select(id => new IngredientChoice(id, NameOf(ingredients, id) ?? string.Empty))]),
             PackSizeQuestion packSize => new Question("packSize",
                 PackSizeChoices: [.. packSize.Choices.Select(choice =>
                 {
@@ -168,10 +178,7 @@ internal sealed class ProductResolver(MarketDbContext db, FoodpediaIngredientFac
                     return new PackSizeChoice(ToView(choice)!, representative?.Id.Value, representative?.Name);
                 })]),
             _ => new Question("quantity"),
-        }).ToList();
-
-        return new ResolvedLine(found.Line.Text, normalized.Text, candidates, questions, normalized.Quantity, ToView(normalized.Hint));
-    }
+        };
 
     private static PackSizeView? ToView(PackSize? size) => size is null ? null : new PackSizeView(size.Amount, size.Unit.Code);
 
