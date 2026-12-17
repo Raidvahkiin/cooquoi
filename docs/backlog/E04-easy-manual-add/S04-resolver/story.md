@@ -6,13 +6,13 @@ The Market context turns typed lines ("lait entier Auchan 1L", "Danette x4", "3 
 
 ## Acceptance
 
-- [ ] MK5 `TextNormalizer`: lower case, no accents, single spaces, quantity tokens (`1l`, `x4`, `500 g`, `3` in front) removed and returned as quantity / pack size hint; domain tests `MK5_…`.
-- [ ] Q1 `POST /v1/products:resolve` (a read with a body, ≤ 50 lines): per line the parsed quantity, the pack size hint, ranked candidates (product, or new product for an ingredient) with a confidence, and `questions[]` for what is missing; no write (no event, no row).
-- [ ] Ranking: an exact alias wins; a household alias wins over a shared one (MK5); trigram product hits before Foodpedia ingredient hits; no candidate → empty list (the AI fallback is E04.S07).
-- [ ] Follow-up questions: per unresolved line, which ingredient (candidate ingredients), which pack size (pack sizes seen for the chosen ingredient, household products first, then shared), how many; every choice built from data, none invented; none for a line settled by an exact alias.
-- [ ] `ProductAlias` is its own aggregate (`product_aliases`, unique `(scope_household_id, normalized_text)`). C1 and C2 learn `text` as a household alias of the line's or product's id (`ProductAliasLearned`); the same text for another product is repointed, not duplicated; neither command changes a Product aggregate to do it.
-- [ ] Q5 `GET /v1/products/similar?productIds=` (1–20 ids): same ingredient, same Foodpedia category, often added together in this household's stock additions; SQL only, no AI.
-- [ ] Drift `none`; error-catalogue test green.
+- [x] MK5 `TextNormalizer`: lower case, no accents, single spaces, quantity tokens (`1l`, `x4`, `500 g`, `3` in front) removed and returned as quantity / pack size hint; domain tests `MK5_…`.
+- [x] Q1 `POST /v1/products:resolve` (a read with a body, ≤ 50 lines): per line the parsed quantity, the pack size hint, ranked candidates (product, or new product for an ingredient) with a confidence, and `questions[]` for what is missing; no write (no event, no row).
+- [x] Ranking: an exact alias wins; a household alias wins over a shared one (MK5); trigram product hits before Foodpedia ingredient hits; no candidate → empty list (the AI fallback is E04.S07).
+- [x] Follow-up questions: per unresolved line, which ingredient (candidate ingredients), which pack size (pack sizes seen for the chosen ingredient, household products first, then shared), how many; every choice built from data, none invented; none for a line settled by an exact alias.
+- [x] `ProductAlias` is its own aggregate (`product_aliases`, unique `(scope_household_id, normalized_text)`). C1 and C2 learn `text` as a household alias of the line's or product's id (`ProductAliasLearned`); the same text for another product is repointed, not duplicated; neither command changes a Product aggregate to do it.
+- [x] Q5 `GET /v1/products/similar?productIds=` (1–20 ids): same ingredient, same Foodpedia category, often added together in this household's stock additions; SQL only, no AI.
+- [x] Drift `none`; error-catalogue test green.
 
 ## Context
 
@@ -34,8 +34,5 @@ Error codes and their translations belong to T01 alone (direction check 2026-12-
 
 ## Summary
 
-State (2026-12-17, parent handover): T01 (3dcc181), T02 (4cd4c47, d8b3b3f) and T05 (99de60f) are merged on main; 581 .NET tests green. Next: T03, then T04, then the review, cleanup and close. Notes for the workers:
-- T01: `resolveProducts` is a read-only POST without `Idempotency-Key`, so T04 must exempt `/v1/products:resolve` from `IdempotencyMiddleware`. No new error codes.
-- T02: a leading bare number counts as a quantity only up to 99 ("1664 blonde" keeps its text); "1664 × 6" still reads 1664 as a count. Accents are stripped with a fixed table, because the repo uses `InvariantGlobalization` (`shortcut:` comment).
-- T03: add a NEW migration (Market already has `InitialMarket` + `AddStockAdditions`; folding them waits for a user-approved DB reset, see `debt.md`).
-- T05: adds `IFoodpediaCatalog.GetIngredientIdsInSameCategoryAsync`; oftenTogether is a raw jsonb query on `stock_additions` (`shortcut:` comment).
+Done 2026-12-18. MK5 normalizer, ProductAlias aggregate (own table, unique scope+text, learned by C1/C2 via `AliasLearner`), Q1 `POST /v1/products:resolve` (alias → trigram products → Foodpedia ingredients, follow-up questions from data, exempt from Idempotency-Key via `IdempotencyExempt` metadata set by `OperationContract.ReadWithBody`), Q5 similar products. Commits 3dcc181, 4cd4c47, d8b3b3f, 99de60f, a4023b2, 4634a55, review 8cad157; 597 .NET tests green, drift none.
+Noted (not fixed): Q5 query logic sits in `SimilarProductsEndpoint`; `ProductResolver.ToLine` ~40 lines; per-line searches are sequential (`shortcut:`); "1664 × 6" reads 1664 as the count.
