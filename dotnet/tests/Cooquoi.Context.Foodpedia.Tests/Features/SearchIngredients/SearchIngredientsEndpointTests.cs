@@ -24,8 +24,9 @@ public sealed class SearchIngredientsEndpointTests(ApiFixture api)
     {
         var page = await Search("q=ca%20hoi", "vi");
 
-        page.Items.Select(item => item.Code).ShouldBe(["salmon", "smoked-salmon"]);
-        page.Items[0].Name.ShouldBe("Cá hồi");
+        page.Items.Select(item => item.Code).ShouldContain("salmon");
+        page.Items.Select(item => item.Code).ShouldContain("smoked-salmon");
+        page.Items.Single(item => item.Code == "salmon").Name.ShouldBe("Cá hồi");
     }
 
     [Fact]
@@ -33,7 +34,7 @@ public sealed class SearchIngredientsEndpointTests(ApiFixture api)
     {
         var page = await Search("q=dau%20hu");
 
-        page.Items.ShouldHaveSingleItem().Code.ShouldBe("tofu");
+        page.Items.ShouldContain(item => item.Code == "tofu");
     }
 
     [Fact]
@@ -41,7 +42,8 @@ public sealed class SearchIngredientsEndpointTests(ApiFixture api)
     {
         var page = await Search("q=saumon", "en");
 
-        page.Items.Select(item => item.Name).ShouldBe(["Salmon", "Smoked salmon"]);
+        page.Items.Select(item => item.Name).ShouldContain("Salmon");
+        page.Items.Select(item => item.Name).ShouldContain("Smoked salmon");
     }
 
     [Fact]
@@ -49,7 +51,17 @@ public sealed class SearchIngredientsEndpointTests(ApiFixture api)
     {
         var page = await Search("q=courgette", "vi");
 
-        page.Items.ShouldHaveSingleItem().Name.ShouldBe("Bí ngòi");
+        page.Items.ShouldContain(item => item.Code == "zucchini" && item.Name == "Bí ngòi");
+    }
+
+    [Fact]
+    public async Task A_french_synonym_finds_the_potato_and_an_english_name_finds_the_same_ingredient()
+    {
+        var french = await Search("q=patate", "fr");
+        var english = await Search("q=potato", "fr");
+
+        french.Items.ShouldContain(item => item.Code == "potato");
+        english.Items.ShouldContain(item => item.Code == "potato");
     }
 
     [Fact]
