@@ -156,3 +156,108 @@ model ProductHistoryEntry {
   count: int32;
   lastPackSize?: PackSize;
 }
+
+/** One typed line to resolve (Q1). */
+model ResolveLine {
+  /** 1-200 characters (`common.validation`) */
+  @minLength(1) @maxLength(200) text: string;
+
+  /** Hint: pins the line to this ingredient (after the user picked it in a follow-up question) */
+  ingredientId?: Id;
+}
+
+/** Body of a resolve (Q1): 1-50 lines. */
+model ResolveProducts {
+  @minItems(1) @maxItems(50) lines: ResolveLine[];
+}
+
+/** What a resolver candidate is. */
+union CandidateKind {
+  product: "product",
+  newProduct: "newProduct",
+}
+
+/** How a candidate was found; `ai` is reserved for a later step and not returned yet. */
+union MatchedBy {
+  `alias`: "alias",
+  productSearch: "productSearch",
+  ingredientSearch: "ingredientSearch",
+  ai: "ai",
+}
+
+/** One ranked guess for a line: an existing product, or a new product for an ingredient. */
+model Candidate {
+  kind: CandidateKind;
+  productId?: Id;
+  productName?: string;
+
+  /** Absent for a product with no ingredient */
+  ingredientId?: Id;
+  ingredientName?: string;
+  packSize?: PackSize;
+
+  /** 0-1 */
+  @minValue(0) @maxValue(1) confidence: float64;
+  matchedBy: MatchedBy;
+}
+
+/** What a follow-up question asks; the client picks the wording from it. */
+union QuestionKind {
+  ingredient: "ingredient",
+  packSize: "packSize",
+  quantity: "quantity",
+}
+
+/** A choice of an `ingredient` question. */
+model IngredientChoice {
+  ingredientId: Id;
+  ingredientName: string;
+}
+
+/** A choice of a `packSize` question: a pack size seen for the ingredient, household products first. */
+model PackSizeChoice {
+  packSize: PackSize;
+  productId?: Id;
+  productName?: string;
+}
+
+/** A missing answer of a line; only the choices of its `kind` are filled (`quantity` has none). */
+model Question {
+  kind: QuestionKind;
+  ingredientChoices?: IngredientChoice[];
+  packSizeChoices?: PackSizeChoice[];
+}
+
+/** One resolved line, in input order; empty `questions` when settled. */
+model ResolvedLine {
+  text: string;
+  normalizedText: string;
+  quantity?: decimal;
+  packSizeHint?: PackSize;
+  candidates: Candidate[];
+  questions: Question[];
+}
+
+/** The resolved lines in request order. */
+model ResolveProductsResult {
+  lines: ResolvedLine[];
+}
+
+/** Why a product is similar. */
+union SimilarReason {
+  sameIngredient: "sameIngredient",
+  sameCategory: "sameCategory",
+  oftenTogether: "oftenTogether",
+}
+
+/** Filter of the similar products (Q5). */
+model SimilarProductFilter {
+  /** 1-20 product ids (`common.validation` otherwise) */
+  @query(#{ explode: true }) productIds: string[];
+}
+
+/** One product similar to the given ones. */
+model SimilarProduct {
+  product: ProductSummary;
+  reason: SimilarReason;
+}

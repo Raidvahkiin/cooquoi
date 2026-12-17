@@ -719,9 +719,47 @@ export type MarketAddToStockLineResult = {
 };
 
 /**
+ * One ranked guess for a line: an existing product, or a new product for an ingredient.
+ */
+export type MarketCandidate = {
+    kind: MarketCandidateKind;
+    productId?: CommonId;
+    productName?: string;
+    /**
+     * Absent for a product with no ingredient
+     */
+    ingredientId?: CommonId;
+    ingredientName?: string;
+    packSize?: MarketPackSize;
+    /**
+     * 0-1
+     */
+    confidence: number;
+    matchedBy: MarketMatchedBy;
+};
+
+/**
+ * What a resolver candidate is.
+ */
+export type MarketCandidateKind = 'product' | 'newProduct';
+
+/**
+ * A choice of an `ingredient` question.
+ */
+export type MarketIngredientChoice = {
+    ingredientId: CommonId;
+    ingredientName: string;
+};
+
+/**
  * Stable error codes of the Market context (`problem.code`), next to `CommonErrorCode`.
  */
 export type MarketMarketErrorCode = 'market.packSizeNeedsIngredient' | 'market.unitNotKnownForIngredient' | 'market.productNotEditable' | 'market.ingredientRetired' | 'market.occurredOnOutOfRange';
+
+/**
+ * How a candidate was found; `ai` is reserved for a later step and not returned yet.
+ */
+export type MarketMatchedBy = 'alias' | 'productSearch' | 'ingredientSearch' | 'ai';
 
 /**
  * Why a line of an add to stock reached no ingredient stock (MK9).
@@ -734,6 +772,15 @@ export type MarketNotStockedReason = 'noIngredient' | 'ingredientRetired';
 export type MarketPackSize = {
     amount: number;
     unit: CommonUnit;
+};
+
+/**
+ * A choice of a `packSize` question: a pack size seen for the ingredient, household products first.
+ */
+export type MarketPackSizeChoice = {
+    packSize: MarketPackSize;
+    productId?: CommonId;
+    productName?: string;
 };
 
 /**
@@ -802,6 +849,60 @@ export type MarketProductSummary = {
 };
 
 /**
+ * A missing answer of a line; only the choices of its `kind` are filled (`quantity` has none).
+ */
+export type MarketQuestion = {
+    kind: MarketQuestionKind;
+    ingredientChoices?: Array<MarketIngredientChoice>;
+    packSizeChoices?: Array<MarketPackSizeChoice>;
+};
+
+/**
+ * What a follow-up question asks; the client picks the wording from it.
+ */
+export type MarketQuestionKind = 'ingredient' | 'packSize' | 'quantity';
+
+/**
+ * One typed line to resolve (Q1).
+ */
+export type MarketResolveLine = {
+    /**
+     * 1-200 characters (`common.validation`)
+     */
+    text: string;
+    /**
+     * Hint: pins the line to this ingredient (after the user picked it in a follow-up question)
+     */
+    ingredientId?: CommonId;
+};
+
+/**
+ * Body of a resolve (Q1): 1-50 lines.
+ */
+export type MarketResolveProducts = {
+    lines: Array<MarketResolveLine>;
+};
+
+/**
+ * The resolved lines in request order.
+ */
+export type MarketResolveProductsResult = {
+    lines: Array<MarketResolvedLine>;
+};
+
+/**
+ * One resolved line, in input order; empty `questions` when settled.
+ */
+export type MarketResolvedLine = {
+    text: string;
+    normalizedText: string;
+    quantity?: number;
+    packSizeHint?: MarketPackSize;
+    candidates: Array<MarketCandidate>;
+    questions: Array<MarketQuestion>;
+};
+
+/**
  * One create or edit of a product (C2).
  */
 export type MarketSaveProduct = {
@@ -850,6 +951,19 @@ export type MarketSavedProduct = {
     id: CommonId;
     version: number;
 };
+
+/**
+ * One product similar to the given ones.
+ */
+export type MarketSimilarProduct = {
+    product: MarketProductSummary;
+    reason: MarketSimilarReason;
+};
+
+/**
+ * Why a product is similar.
+ */
+export type MarketSimilarReason = 'sameIngredient' | 'sameCategory' | 'oftenTogether';
 
 /**
  * The lines in request order and the stock of each restocked ingredient.
@@ -913,6 +1027,11 @@ export type FoodventoryStockItemFilterPantryId = string;
  * Horizon in days, 0 to 60; default 3.
  */
 export type FoodventoryStockSummaryFilter = number;
+
+/**
+ * 1-20 product ids (`common.validation` otherwise)
+ */
+export type MarketSimilarProductFilter = Array<string>;
 
 export type SearchIngredientsData = {
     body?: never;
@@ -1574,6 +1693,61 @@ export type ListProductHistoryResponses = {
 
 export type ListProductHistoryResponse = ListProductHistoryResponses[keyof ListProductHistoryResponses];
 
+export type SimilarProductsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * 1-20 product ids (`common.validation` otherwise)
+         */
+        productIds: Array<string>;
+        /**
+         * Free-text search.
+         */
+        q?: string;
+        /**
+         * Sort fields among the ones the resource whitelists; a leading `-` sorts descending, e.g. `-expiresAt`.
+         */
+        sort?: Array<string>;
+        /**
+         * 1-based page number.
+         */
+        page?: number;
+        /**
+         * Page size, at most 100 (server-enforced).
+         */
+        pageSize?: number;
+    };
+    url: '/v1/products/similar';
+};
+
+export type SimilarProductsErrors = {
+    /**
+     * 400 — invalid request: field errors, bad sort, missing `Idempotency-Key`.
+     */
+    400: CommonProblemDetails;
+    /**
+     * 401 — missing or invalid access token.
+     */
+    401: CommonProblemDetails;
+};
+
+export type SimilarProductsError = SimilarProductsErrors[keyof SimilarProductsErrors];
+
+export type SimilarProductsResponses = {
+    /**
+     * One page of a list.
+     */
+    200: {
+        items: Array<MarketSimilarProduct>;
+        page: number;
+        pageSize: number;
+        totalCount: number;
+    };
+};
+
+export type SimilarProductsResponse = SimilarProductsResponses[keyof SimilarProductsResponses];
+
 export type GetProductData = {
     body?: never;
     path: {
@@ -1652,6 +1826,43 @@ export type AddToStockResponses = {
 };
 
 export type AddToStockResponse = AddToStockResponses[keyof AddToStockResponses];
+
+export type ResolveProductsData = {
+    body: MarketResolveProducts;
+    path?: never;
+    query?: never;
+    url: '/v1/products:resolve';
+};
+
+export type ResolveProductsErrors = {
+    /**
+     * 400 — invalid request: field errors, bad sort, missing `Idempotency-Key`.
+     */
+    400: CommonProblemDetails;
+    /**
+     * 401 — missing or invalid access token.
+     */
+    401: CommonProblemDetails;
+    /**
+     * 404 — the resource does not exist or is not visible to the caller.
+     */
+    404: CommonProblemDetails;
+    /**
+     * 422 — a business rule rejects the request, or the `Idempotency-Key` was reused.
+     */
+    422: CommonProblemDetails;
+};
+
+export type ResolveProductsError = ResolveProductsErrors[keyof ResolveProductsErrors];
+
+export type ResolveProductsResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: MarketResolveProductsResult;
+};
+
+export type ResolveProductsResponse = ResolveProductsResponses[keyof ResolveProductsResponses];
 
 export type SaveProductsData = {
     body: MarketSaveProducts;

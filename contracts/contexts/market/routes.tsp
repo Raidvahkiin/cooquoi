@@ -43,4 +43,27 @@ interface ProductOperations {
   @route("/v1/products/history")
   @operationId("listProductHistory")
   listProductHistory is ListOperation<ProductHistoryFilter, ProductHistoryEntry>;
+
+  /**
+   * Q1: resolves 1-50 typed lines to ranked candidates and follow-up questions; never writes.
+   * A read with a body, so inline: a POST without `Idempotency-Key`.
+   * Errors: `common.notFound` (404; unknown `ingredientId` hint), `market.ingredientRetired` (422; retired hint).
+   */
+  @route("/v1/products:resolve")
+  @operationId("resolveProducts")
+  @post
+  resolveProducts(@body body: ResolveProducts):
+    | {
+        @statusCode _: 200;
+        @body result: ResolveProductsResult;
+      }
+    | BadRequestProblem
+    | UnauthorizedProblem
+    | NotFoundProblem
+    | UnprocessableProblem;
+
+  /** Q5: products similar to 1-20 given ones, at most 20 (page size). */
+  @route("/v1/products/similar")
+  @operationId("similarProducts")
+  similarProducts is ListOperation<SimilarProductFilter, SimilarProduct>;
 }

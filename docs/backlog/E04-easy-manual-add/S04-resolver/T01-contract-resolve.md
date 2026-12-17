@@ -31,7 +31,7 @@ C# (T02–T05); the AI step itself (E04.S07).
 
 ## Subtasks
 
-- [ ] T01.1 Models (candidate, question, similar) and routes; regenerate per the `contract` skill
+- [x] T01.1 Models (candidate, question, similar) and routes; regenerate per the `contract` skill
 
 ## Done when
 
@@ -39,6 +39,10 @@ C# (T02–T05); the AI step itself (E04.S07).
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(contracts): Market resolve (E04.S04.T01)`), stop.
 
-Status: todo
+Status: done
 
 Report:
+
+New error codes: none (resolve reuses `common.notFound` / `market.ingredientRetired` for a bad hint, similar uses `common.notFound` / `common.validation`); no i18n or `MarketError` change needed.
+`resolveProducts` is declared inline (`@post`, no `IdempotencyKeyHeader`; `ActionWithResultOperation` requires it). The C# middleware still demands `Idempotency-Key` on every POST: T04 must exempt `/v1/products:resolve`.
+`similarProducts` is `ListOperation` so it returns `Page<SimilarProduct>` (page size cap 100, not 20; T05 enforces 20). `Question` carries `ingredientChoices?` / `packSizeChoices?` by kind. Drift lists only the two missing paths; contracts/api-client/webapp build+typecheck and Architecture tests green.
