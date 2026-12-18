@@ -9,6 +9,12 @@ export type SimilarProductViewModel = {
   packSize?: MarketSimilarProduct['product']['packSize'];
 };
 
+/** What a known product needs to become a review row. */
+export type KnownProduct = Pick<
+  SimilarProductViewModel,
+  'id' | 'name' | 'ingredientId' | 'packSize'
+>;
+
 export const toSimilarProducts = (
   items: MarketSimilarProduct[],
 ): SimilarProductViewModel[] =>
@@ -21,7 +27,7 @@ export const toSimilarProducts = (
   }));
 
 /** A known product as a new review row (no text typed, no C2). */
-export const toKnownRow = (product: SimilarProductViewModel): ReviewRow => ({
+export const toKnownRow = (product: KnownProduct): ReviewRow => ({
   id: crypto.randomUUID(),
   text: product.name,
   name: product.name,

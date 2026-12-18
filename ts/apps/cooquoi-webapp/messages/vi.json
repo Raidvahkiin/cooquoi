@@ -196,6 +196,11 @@
           "ingredientRetired": "nguyên liệu đã ngừng dùng"
         }
       },
+      "again": {
+        "title": "Mua lại",
+        "add": "Thêm {name}",
+        "empty": "Chưa mua gì: các sản phẩm gần đây sẽ hiện ở đây."
+      },
       "similar": {
         "title": "Bạn có thể thêm",
         "add": "Thêm {name}",

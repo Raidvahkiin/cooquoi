@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { ErrorMessage } from '@/shared/ui';
 import type { ReviewRow as Row } from '../../models/review-rows.view-model';
 import {
-  type SimilarProductViewModel,
+  type KnownProduct,
   toKnownRow,
 } from '../../models/similar-product.view-model';
 import { SimilarProducts } from '../similar-products/similar-products';
@@ -40,7 +40,7 @@ function ReviewRound({
   initial,
   actions,
   onPick,
-}: ReviewRowsProps & { onPick: (product: SimilarProductViewModel) => void }) {
+}: ReviewRowsProps & { onPick: (product: KnownProduct) => void }) {
   const t = useTranslations('market.add.review');
   const review = useReviewRows(initial, actions);
   return (

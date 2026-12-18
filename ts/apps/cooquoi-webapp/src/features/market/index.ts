@@ -5,6 +5,7 @@ export { searchProductOptions } from './actions/search-product-options.action';
 export { similarProductsAction } from './actions/similar-products.action';
 export { AddToStock } from './components/add-to-stock/add-to-stock';
 export { toInputExamples } from './models/input-examples.view-model';
+export { toHistoryProducts } from './models/product-history.view-model';
 export { listProductHistoryPage } from './queries/list-product-history.query';
 export { resolveLines } from './queries/resolve-products.query';
 export { parseAddList, parseAddSearchParams } from './schemas/add-list.schema';

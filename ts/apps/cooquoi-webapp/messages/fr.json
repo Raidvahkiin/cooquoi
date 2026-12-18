@@ -196,6 +196,11 @@
           "ingredientRetired": "ingrédient retiré"
         }
       },
+      "again": {
+        "title": "Racheter",
+        "add": "Ajouter {name}",
+        "empty": "Rien d'acheté pour l'instant : vos produits récents apparaîtront ici."
+      },
       "similar": {
         "title": "Vous pourriez aussi ajouter",
         "add": "Ajouter {name}",

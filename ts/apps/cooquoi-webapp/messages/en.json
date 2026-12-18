@@ -196,6 +196,11 @@
           "ingredientRetired": "ingredient retired"
         }
       },
+      "again": {
+        "title": "Add again",
+        "add": "Add {name}",
+        "empty": "Nothing bought yet: your recent products will show here."
+      },
       "similar": {
         "title": "You may also add",
         "add": "Add {name}",

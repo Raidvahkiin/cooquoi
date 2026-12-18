@@ -40,6 +40,7 @@ it('shows three results, one to fix and one with questions', async () => {
       result={result}
       resolveLine={resolveLine}
       reviewActions={reviewActions}
+      history={[]}
       examples={{ lines: [], isGeneric: true }}
     />,
   );
@@ -62,6 +63,7 @@ it('uses the history as placeholder, or a generic example when it is empty', asy
       result={{ lines: [] }}
       resolveLine={resolveLine}
       reviewActions={reviewActions}
+      history={[]}
       examples={{ lines: ['Danette 125 g', 'Riz'], isGeneric: false }}
     />,
   );
@@ -76,6 +78,7 @@ it('uses the history as placeholder, or a generic example when it is empty', asy
       result={{ lines: [] }}
       resolveLine={resolveLine}
       reviewActions={reviewActions}
+      history={[]}
       examples={{ lines: [], isGeneric: true }}
     />,
   );
@@ -91,6 +94,7 @@ it('opens the how it works popover from the keyboard and closes it with Escape',
       result={{ lines: [] }}
       resolveLine={resolveLine}
       reviewActions={reviewActions}
+      history={[]}
       examples={{ lines: [], isGeneric: true }}
     />,
   );
@@ -104,4 +108,43 @@ it('opens the how it works popover from the keyboard and closes it with Escape',
   await expect
     .element(screen.getByText('Type what you bought, one product per line.'))
     .not.toBeVisible();
+});
+
+it('adds a recent product to the review with its last pack size', async () => {
+  const screen = await renderWithProviders(
+    <AddToStock
+      text=""
+      result={{ lines: [] }}
+      resolveLine={resolveLine}
+      reviewActions={reviewActions}
+      examples={{ lines: [], isGeneric: true }}
+      history={[
+        {
+          id: 'p1',
+          name: 'Danette',
+          packSize: { amount: 125, unit: 'g' },
+        },
+      ]}
+    />,
+  );
+  await screen.getByRole('button', { name: 'Add Danette' }).click();
+  await expect
+    .element(screen.getByRole('list', { name: 'Products to save' }))
+    .toBeInTheDocument();
+});
+
+it('says when there is no history yet', async () => {
+  const screen = await renderWithProviders(
+    <AddToStock
+      text=""
+      result={{ lines: [] }}
+      resolveLine={resolveLine}
+      reviewActions={reviewActions}
+      examples={{ lines: [], isGeneric: true }}
+      history={[]}
+    />,
+  );
+  await expect
+    .element(screen.getByText('Nothing bought yet', { exact: false }))
+    .toBeInTheDocument();
 });

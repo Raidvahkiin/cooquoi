@@ -29,8 +29,8 @@ Direct add (T07); paging the history.
 
 ## Subtasks
 
-- [ ] T06.1 View model + tests (the query and its MSW fixture exist from T01)
-- [ ] T06.2 List component; a tap adds a known product to the review (browser test); empty state message
+- [x] T06.1 View model + tests (the query and its MSW fixture exist from T01)
+- [x] T06.2 List component; a tap adds a known product to the review (browser test); empty state message
 
 ## Done when
 
@@ -38,6 +38,6 @@ Direct add (T07); paging the history.
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(webapp): add again list (E04.S06.T06)`), stop.
 
-Status: todo
+Status: done
 
-Report:
+Report: add again list from Q4 (AddAgain, toHistoryProducts); tap adds known row(s) to review, C1 only; tests + lint/typecheck/biome/knip green.

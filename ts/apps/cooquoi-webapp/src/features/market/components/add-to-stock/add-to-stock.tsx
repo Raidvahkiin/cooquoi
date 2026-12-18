@@ -3,9 +3,11 @@ import { VStack } from '@astryxdesign/core/Stack';
 import { useTranslations } from 'next-intl';
 import { ErrorMessage } from '@/shared/ui';
 import type { InputExamplesViewModel } from '../../models/input-examples.view-model';
+import type { KnownProduct } from '../../models/similar-product.view-model';
 import type { ResolveLinesResult } from '../../queries/resolve-products.query';
 import type { ReviewActions } from '../review/use-review-rows';
 import { AddSurvey, type ResolveLine } from '../survey/add-survey';
+import { AddAgain } from './add-again';
 import { AddListForm } from './add-list-form';
 import { ResolvedLines } from './resolved-lines';
 
@@ -14,6 +16,8 @@ type AddToStockProps = {
   text: string;
   result: ResolveLinesResult;
   examples: InputExamplesViewModel;
+  /** Recent products (Market Q4) to add again. */
+  history: KnownProduct[];
   /** Server action that re-resolves one line for the ingredient the user picked. */
   resolveLine: ResolveLine;
   /** Server actions of the review: save products (C2) and search a product for a line to fix. */
@@ -25,6 +29,7 @@ export function AddToStock({
   text,
   result,
   examples,
+  history,
   resolveLine,
   reviewActions,
 }: AddToStockProps) {
@@ -33,6 +38,7 @@ export function AddToStock({
     <VStack gap={4}>
       <Heading level={1}>{t('title')}</Heading>
       <AddListForm key={text} text={text} examples={examples} />
+      <AddAgain products={history} reviewActions={reviewActions} />
       {'error' in result ? (
         <ErrorMessage error={result.error} />
       ) : (

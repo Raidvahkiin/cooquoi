@@ -9,6 +9,7 @@ import {
   saveProducts,
   searchProductOptions,
   similarProductsAction,
+  toHistoryProducts,
   toInputExamples,
 } from '@/features/market';
 
@@ -23,12 +24,14 @@ export default async function AddPage({ searchParams }: AddPageProps) {
     resolveLines(parseAddList(text)),
   ]);
   // The examples are a hint: a failed history just shows the generic one.
-  const examples = toInputExamples('entries' in history ? history.entries : []);
+  const entries = 'entries' in history ? history.entries : [];
+  const examples = toInputExamples(entries);
   return (
     <AddToStock
       text={text}
       result={result}
       examples={examples}
+      history={toHistoryProducts(entries)}
       resolveLine={resolveLineForIngredient}
       reviewActions={{
         save: saveProducts,
