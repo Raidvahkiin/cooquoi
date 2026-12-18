@@ -40,6 +40,6 @@ T05 and T06 work inside `features/market/` (T06 only adds a list component and v
 
 ## Summary
 
-State (2026-12-18, paused at the 5-hour cap): T01–T08 done (c3935b6, 06d3cb1, 9fe3ded, 61b1d35, afa55f8, 174f302, df8199a, f105642), review fixes e3d3b5d; webapp lint/typecheck/test/biome-check/knip/build green. Ticks above are from tests and worker reports, not a browser run.
+Done 2026-12-18: T01–T08 done (c3935b6, 06d3cb1, 9fe3ded, 61b1d35, afa55f8, 174f302, df8199a, f105642), review fixes e3d3b5d; webapp lint/typecheck/test/biome-check/knip/build green. Ticks above are from tests and worker reports, not a browser run.
 Open: criterion 3 "a stale version shows on the row": Q1/Q2 return no product `version`, so editing a known product's pack size creates a new product instead (T03 decision; needs a contract change or user decision). Criterion 9 not fully reviewed (i18n completeness, Astryx-only, size limits).
-Next: cleanup pass (§5), then the direction check and epic close. Noted, not fixed: `resolve-line.action.ts` is not on `defineAction`; Q5 read goes through a Server Action.
+Cleanup e1f1139 (debt.md only), direction check 34047c5 (adjust). Noted, not fixed: `resolve-line.action.ts` is not on `defineAction`; Q5 read goes through a Server Action.

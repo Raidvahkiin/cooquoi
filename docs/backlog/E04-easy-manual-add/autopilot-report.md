@@ -50,3 +50,35 @@ Run `aspire run` and sign in, then on `/stock/add`:
 ### Next
 
 After the 5-hour reset: the S06 cleanup pass, then the direction check (`opus`), then the epic close (statuses, summary). S07 stays blocked on OQ2. Then ask about the push.
+
+## 2026-12-18 (after the 5-hour reset) — E04 closed
+
+### Done
+
+| Step | Commit | What |
+|---|---|---|
+| S06 cleanup | e1f1139 | No code change needed (i18n complete, size limits met); 2 debt lines |
+| Direction check | 34047c5 | Verdict **adjust**: E04 matches ADR 0024/0025; open items listed below |
+| Epic close | this commit | S06 done, E04 done in `docs/backlog/README.md`, S07 still blocked (OQ2) |
+
+All local, nothing pushed. Checks after e1f1139: `pnpm nx run-many -t lint typecheck test biome-check knip build drift --skip-nx-cache` passes; .NET unchanged since 597/597.
+
+### Decisions to check
+
+Same as the first section, plus from the direction check ([direction.md](../direction.md), top entry):
+1. **Dead end:** Q1/Q2 have no product `version`, so editing a known product's pack size creates a new product and learns an alias to it, the noisy catalogue OQ7 warned about. The direction check proposes that the next plan start with a story adding `version` to Q1/Q2 with If-Match on edits (`docs/backlog/debt.md`).
+2. **For you:** add the idempotency exemption line to `dotnet/AGENTS.md`. Auto mode blocks agents from editing it.
+3. **For you:** decide whether the resolve form may keep the typed list in the URL (`/stock/add?q=…`, so it lands in history and logs) or should move to a POST.
+4. Roadmap step 3 has no epic yet: a `backlog-plan` session is needed before any new autopilot run. "Decimals as strings" should come before any price field.
+
+### Must check manually
+
+Unchanged from the first section (browser run of `/stock/add`, `/stock/to-put-away`, fr/vi strings). Also still pending: the local Postgres reset that would fold the Market migrations (`debt.md`, not approved).
+
+### Debt added
+
+`debt.md`: `resolve-line.action.ts` not on `defineAction` (quick); Q1/Q2 product `version` (story).
+
+### Next
+
+Your calls: push the local commits since c48f406 (`git log --oneline c48f406..HEAD`), OQ2 for S07, and planning the next epic.

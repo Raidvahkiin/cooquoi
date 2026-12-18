@@ -36,7 +36,7 @@ A household member types a list of what they bought ("lait entier 1L, Danette x4
 | [E04.S03](S03-add-to-stock/story.md) | Add to stock: StockAddition, synchronous Foodventory restock (C1, Q4) | done | E04.S02 |
 | [E04.S04](S04-resolver/story.md) | Text resolver: normalizer, ProductAlias aggregate, Q1 resolve with follow-up questions, alias learning (C1, C2), Q5 similar products | done | E04.S03 |
 | [E04.S05](S05-behaviour-fixes/story.md) | Behaviour fixes the webapp flow hits (debt #1 pantries after sign-in, #4 uncoded 400) | done | — |
-| [E04.S06](S06-webapp-add/story.md) | Webapp: magic input with follow-up questions, save and add to stock, similar products, add again, direct add, to put away | doing | E04.S04, E04.S05 |
+| [E04.S06](S06-webapp-add/story.md) | Webapp: magic input with follow-up questions, save and add to stock, similar products, add again, direct add, to put away | done | E04.S04, E04.S05 |
 | [E04.S07](S07-ai-fallback/story.md) | AI fallback for the resolver | blocked (OQ2 decision) | E04.S04 |
 
 S01, S02 and S05 can start in parallel (Foodpedia seed, new Market projects, Household/Platform files). S01 is not a hard dependency of S04, but the resolver's Foodpedia step is only useful with the catalogue loaded.
@@ -66,3 +66,7 @@ Workers ran as subagents in `.claude/worktrees/agent-*` (sessions were refused f
 ## Autopilot state (2026-12-18)
 
 Paused at the 5-hour cap. S04 done (reviewed, cleaned). S06 T01–T08 done and reviewed (e3d3b5d); criterion 3 open (no product `version` in Q1/Q2). Next: S06 cleanup pass, direction check, epic close. Report: [autopilot-report.md](autopilot-report.md). Nothing pushed.
+
+## Close (2026-12-18)
+
+E04 done: S01–S06 done, S07 blocked on OQ2 (user decision). Open items for the next plan (direction check 2026-12-18): Q1/Q2 return no product `version` (editing a known pack size creates a new product; S06 criterion 3), the `dotnet/AGENTS.md` idempotency line for read-only POST `:resolve`, roadmap step 3 has no epic yet (needs `backlog-plan`). Report: [autopilot-report.md](autopilot-report.md).

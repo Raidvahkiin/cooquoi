@@ -32,7 +32,7 @@ Status: `todo` · `doing` · `done` · `blocked (<why>)` · `dropped`.
 | [E01](E01-spike-walking-skeleton/epic.md) | Spike walking skeleton | done (S06 deferred) |
 | [E02](E02-foodventory-api/epic.md) | Foodventory API: manual stock (roadmap step 1) | done |
 | [E03](E03-portable-domain/epic.md) | Portable domain and offline-ready API (before E02.S06) | S01–S02 done; S03–S04 deferred until mobile work (webapp first) |
-| [E04](E04-easy-manual-add/epic.md) | Easy manual add: Market products → Foodventory (roadmap step 2) | doing |
+| [E04](E04-easy-manual-add/epic.md) | Easy manual add: Market products → Foodventory (roadmap step 2) | done (S07 blocked on OQ2) |
 
 ## Roadmap after E01
 
