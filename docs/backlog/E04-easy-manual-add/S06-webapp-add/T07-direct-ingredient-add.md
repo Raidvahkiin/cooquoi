@@ -31,8 +31,8 @@ Put away (later epic); to put away list (T08).
 
 ## Subtasks
 
-- [ ] T07.1 Schema + action + tests (MSW: success, retired ingredient 422)
-- [ ] T07.2 Form component + messages + browser test
+- [x] T07.1 Schema + action + tests (MSW: success, retired ingredient 422)
+- [x] T07.2 Form component + messages + browser test
 
 ## Done when
 
@@ -40,6 +40,6 @@ Put away (later epic); to put away list (T08).
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(webapp): direct ingredient add (E04.S06.T07)`), stop.
 
-Status: todo
+Status: done
 
-Report:
+Report: New feature `foodventory` (schema, restock + ingredient search actions, `DirectAdd` section under the add screen); lint, typecheck, test, biome-check, knip pass. Own ingredient search action (features cannot import foodpedia); section, not tab.

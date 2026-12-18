@@ -211,5 +211,18 @@
         }
       }
     }
+  },
+  "foodventory": {
+    "directAdd": {
+      "title": "Thêm nguyên liệu trực tiếp",
+      "ingredient": "Nguyên liệu",
+      "noResult": "Không tìm thấy nguyên liệu",
+      "amount": "Số lượng",
+      "unit": "Đơn vị",
+      "expiry": "Hạn sử dụng",
+      "submit": "Thêm vào kho",
+      "added": "{name}: đã thêm {amount} vào kho.",
+      "unnormalized": "Số lượng này chưa thể so với phần còn lại của kho. Hãy đặt quy đổi để tính vào."
+    }
   }
 }

@@ -1,4 +1,9 @@
 import {
+  DirectAdd,
+  restock,
+  searchIngredientOptions,
+} from '@/features/foodventory';
+import {
   AddToStock,
   addToStock,
   listProductHistoryPage,
@@ -27,18 +32,24 @@ export default async function AddPage({ searchParams }: AddPageProps) {
   const entries = 'entries' in history ? history.entries : [];
   const examples = toInputExamples(entries);
   return (
-    <AddToStock
-      text={text}
-      result={result}
-      examples={examples}
-      history={toHistoryProducts(entries)}
-      resolveLine={resolveLineForIngredient}
-      reviewActions={{
-        save: saveProducts,
-        addToStock,
-        search: searchProductOptions,
-        similar: similarProductsAction,
-      }}
-    />
+    <>
+      <AddToStock
+        text={text}
+        result={result}
+        examples={examples}
+        history={toHistoryProducts(entries)}
+        resolveLine={resolveLineForIngredient}
+        reviewActions={{
+          save: saveProducts,
+          addToStock,
+          search: searchProductOptions,
+          similar: similarProductsAction,
+        }}
+      />
+      <DirectAdd
+        restock={restock}
+        searchIngredients={searchIngredientOptions}
+      />
+    </>
   );
 }

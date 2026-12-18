@@ -211,5 +211,18 @@
         }
       }
     }
+  },
+  "foodventory": {
+    "directAdd": {
+      "title": "Ajouter un ingrédient directement",
+      "ingredient": "Ingrédient",
+      "noResult": "Aucun ingrédient trouvé",
+      "amount": "Quantité",
+      "unit": "Unité",
+      "expiry": "Date de péremption",
+      "submit": "Ajouter au stock",
+      "added": "{name} : {amount} ajouté au stock.",
+      "unnormalized": "Cette quantité ne peut pas encore être comparée au reste du stock. Définissez sa conversion pour l'inclure."
+    }
   }
 }

@@ -211,5 +211,18 @@
         }
       }
     }
+  },
+  "foodventory": {
+    "directAdd": {
+      "title": "Add an ingredient directly",
+      "ingredient": "Ingredient",
+      "noResult": "No ingredient found",
+      "amount": "Amount",
+      "unit": "Unit",
+      "expiry": "Expiry date",
+      "submit": "Add to stock",
+      "added": "{name}: {amount} added to stock.",
+      "unnormalized": "This amount cannot be compared with the rest of your stock yet. Define its conversion to include it."
+    }
   }
 }
