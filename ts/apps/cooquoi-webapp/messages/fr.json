@@ -179,7 +179,22 @@
         "expiry": "Date de péremption",
         "empty": "Plus aucun produit.",
         "save": "Enregistrer les produits",
-        "saved": "{count, plural, =0 {Rien de nouveau à enregistrer.} one {# produit enregistré.} other {# produits enregistrés.}}"
+        "saved": "{count, plural, =0 {Rien de nouveau à enregistrer.} one {# produit enregistré.} other {# produits enregistrés.}}",
+        "addToStock": "Ajouter au stock",
+        "saveAndStock": "Enregistrer et ajouter au stock"
+      },
+      "stock": {
+        "title": "Ajouté au stock",
+        "lines": "Lignes ajoutées",
+        "now": "Stock actuel",
+        "stocked": "{name} : {amounts} ajouté.",
+        "notStocked": "{name} : non ajouté ({reason}).",
+        "inStock": "{name} : {amounts} en stock.",
+        "toPutAway": "{count, plural, =0 {Rien à ranger.} one {# article à ranger.} other {# articles à ranger.}}",
+        "reason": {
+          "noIngredient": "aucun ingrédient lié",
+          "ingredientRetired": "ingrédient retiré"
+        }
       }
     }
   }

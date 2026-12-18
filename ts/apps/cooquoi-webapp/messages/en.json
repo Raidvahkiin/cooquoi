@@ -179,7 +179,22 @@
         "expiry": "Expiry date",
         "empty": "No product left.",
         "save": "Save products",
-        "saved": "{count, plural, =0 {Nothing new to save.} one {# product saved.} other {# products saved.}}"
+        "saved": "{count, plural, =0 {Nothing new to save.} one {# product saved.} other {# products saved.}}",
+        "addToStock": "Add to stock",
+        "saveAndStock": "Save and add to stock"
+      },
+      "stock": {
+        "title": "Added to stock",
+        "lines": "Lines added",
+        "now": "Stock now",
+        "stocked": "{name}: {amounts} added.",
+        "notStocked": "{name}: not added ({reason}).",
+        "inStock": "{name}: {amounts} in stock.",
+        "toPutAway": "{count, plural, =0 {Nothing to put away.} one {# item to put away.} other {# items to put away.}}",
+        "reason": {
+          "noIngredient": "no ingredient linked",
+          "ingredientRetired": "ingredient retired"
+        }
       }
     }
   }

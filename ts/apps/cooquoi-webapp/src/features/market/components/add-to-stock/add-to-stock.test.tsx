@@ -7,6 +7,10 @@ import { AddToStock } from './add-to-stock';
 const resolveLine = async () => ({ lines: [] });
 const reviewActions = {
   save: async () => ({ ok: true as const, data: [] }),
+  addToStock: async () => ({
+    ok: true as const,
+    data: { id: 'a', lines: [], stock: [] },
+  }),
   search: async () => ({ ok: true as const, data: [] }),
 };
 

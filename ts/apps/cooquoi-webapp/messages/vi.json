@@ -179,7 +179,22 @@
         "expiry": "Hạn sử dụng",
         "empty": "Không còn sản phẩm nào.",
         "save": "Lưu sản phẩm",
-        "saved": "{count, plural, other {Đã lưu # sản phẩm.}}"
+        "saved": "{count, plural, other {Đã lưu # sản phẩm.}}",
+        "addToStock": "Thêm vào kho",
+        "saveAndStock": "Lưu và thêm vào kho"
+      },
+      "stock": {
+        "title": "Đã thêm vào kho",
+        "lines": "Các dòng đã thêm",
+        "now": "Kho hiện tại",
+        "stocked": "{name}: đã thêm {amounts}.",
+        "notStocked": "{name}: chưa thêm ({reason}).",
+        "inStock": "{name}: còn {amounts} trong kho.",
+        "toPutAway": "{count, plural, other {# món cần cất.}}",
+        "reason": {
+          "noIngredient": "chưa gắn nguyên liệu",
+          "ingredientRetired": "nguyên liệu đã ngừng dùng"
+        }
       }
     }
   }

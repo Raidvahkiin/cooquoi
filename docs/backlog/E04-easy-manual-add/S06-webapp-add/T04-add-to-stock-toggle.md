@@ -32,10 +32,10 @@ Similar products (T05); the to-put-away page (T08); direct add (T07).
 
 ## Subtasks
 
-- [ ] T04.1 Add-to-stock schema + action + tests (MSW: success, `notStocked`, unknown product 404, validation problem)
-- [ ] T04.2 Toggle component + flow: on → C1, off → stop; test both paths and C2-succeeded-C1-failed retry
-- [ ] T04.3 Result view from `StockState` (no second fetch); test that the nav count and stock summary change from the response
-- [ ] T04.4 Messages `{en,fr,vi}`
+- [x] T04.1 Add-to-stock schema + action + tests (MSW: success, `notStocked`, unknown product 404, validation problem)
+- [x] T04.2 Toggle component + flow: on → C1, off → stop; test both paths and C2-succeeded-C1-failed retry
+- [x] T04.3 Result view from `StockState` (no second fetch); test that the nav count and stock summary change from the response
+- [x] T04.4 Messages `{en,fr,vi}`
 
 ## Done when
 
@@ -43,6 +43,8 @@ Similar products (T05); the to-put-away page (T08); direct add (T07).
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(webapp): add to stock toggle (E04.S06.T04)`), stop.
 
-Status: todo
+Status: done
 
 Report:
+
+Added `addToStock` action + schema (id doubles as Idempotency-Key), `useSaveFlow` (C2 then C1, retry runs C1 only with the same id), Switch toggle (default on, session state) in `SaveBar`, `StockResult` rendering lines, per-ingredient stock and to-put-away count straight from `StockState`; messages en/fr/vi. Verified: lint, typecheck, test, biome-check, knip pass. No nav count exists yet, so the summary lives in the result view.

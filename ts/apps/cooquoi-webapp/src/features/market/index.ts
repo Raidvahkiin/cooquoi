@@ -1,3 +1,4 @@
+export { addToStock } from './actions/add-to-stock.action';
 export { resolveLineForIngredient } from './actions/resolve-line.action';
 export { saveProducts } from './actions/save-products.action';
 export { searchProductOptions } from './actions/search-product-options.action';

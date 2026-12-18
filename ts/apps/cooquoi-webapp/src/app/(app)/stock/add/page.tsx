@@ -1,5 +1,6 @@
 import {
   AddToStock,
+  addToStock,
   listProductHistoryPage,
   parseAddList,
   parseAddSearchParams,
@@ -28,7 +29,11 @@ export default async function AddPage({ searchParams }: AddPageProps) {
       result={result}
       examples={examples}
       resolveLine={resolveLineForIngredient}
-      reviewActions={{ save: saveProducts, search: searchProductOptions }}
+      reviewActions={{
+        save: saveProducts,
+        addToStock,
+        search: searchProductOptions,
+      }}
     />
   );
 }
