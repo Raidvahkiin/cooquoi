@@ -195,6 +195,15 @@
           "noIngredient": "no ingredient linked",
           "ingredientRetired": "ingredient retired"
         }
+      },
+      "similar": {
+        "title": "You may also add",
+        "add": "Add {name}",
+        "reason": {
+          "sameIngredient": "same ingredient",
+          "sameCategory": "same category",
+          "oftenTogether": "often bought together"
+        }
       }
     }
   }

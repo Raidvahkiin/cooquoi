@@ -75,6 +75,7 @@ function setup(
         },
       ],
     })),
+    similar: vi.fn(async () => ({ ok: true as const, data: [] })),
     ...over,
   };
   const initial = toReviewRows(toSurveyState(lines as never));
@@ -204,4 +205,46 @@ it('keeps the saved products and retries only the stock step after it failed', a
   expect(actions.addToStock).toHaveBeenCalledTimes(2);
   const [first, second] = vi.mocked(actions.addToStock).mock.calls;
   expect(second[0].id).toBe(first[0].id);
+});
+
+const flan = {
+  id: 'p2',
+  name: 'Flan',
+  reason: 'sameCategory' as const,
+  ingredientId: 'i2',
+};
+
+async function saveKnown(over: Partial<ReviewActions>) {
+  const { actions, ui } = setup([known], over);
+  const screen = await renderWithProviders(ui);
+  await screen.getByRole('switch', { name: 'Add to stock' }).click();
+  await screen.getByRole('button', { name: /^Save/ }).click();
+  return { actions, screen };
+}
+
+it('starts a new round with a similar product', async () => {
+  const similar = vi.fn(async () => ({ ok: true as const, data: [flan] }));
+  const { actions, screen } = await saveKnown({ similar });
+  expect(similar).toHaveBeenCalledWith({ productIds: ['p1'] });
+  await screen.getByRole('button', { name: 'Add Flan' }).click();
+  await expect.element(screen.getByText('Flan')).toBeInTheDocument();
+  await expect
+    .element(screen.getByRole('button', { name: /^Save/ }))
+    .toBeEnabled();
+  expect(actions.save).not.toHaveBeenCalled();
+});
+
+it('shows no suggestion when the lookup fails', async () => {
+  const similar = vi.fn(async () => ({
+    ok: false as const,
+    error: { code: 'common.unexpected' },
+  }));
+  const { screen } = await saveKnown({ similar });
+  await expect
+    .element(screen.getByText('Nothing new to save.'))
+    .toBeInTheDocument();
+  expect(similar).toHaveBeenCalled();
+  await expect
+    .element(screen.getByText('You may also add'))
+    .not.toBeInTheDocument();
 });

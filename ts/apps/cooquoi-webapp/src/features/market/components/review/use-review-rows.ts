@@ -15,6 +15,7 @@ import {
 } from '../../models/review-rows.view-model';
 import type { AddToStockInput } from '../../schemas/add-to-stock.schema';
 import type { SaveProductsInput } from '../../schemas/save-products.schema';
+import type { SimilarAction } from '../similar-products/similar-products';
 import { useSaveFlow } from './use-save-flow';
 
 export type ReviewActions = {
@@ -25,6 +26,7 @@ export type ReviewActions = {
     input: AddToStockInput,
   ) => Promise<ActionResult<MarketStockAdditionResult>>;
   search: (input: { q: string }) => Promise<ActionResult<ProductOption[]>>;
+  similar: SimilarAction;
 };
 
 /** Review rows and, through `useSaveFlow`, the save and stock steps. */

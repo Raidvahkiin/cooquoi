@@ -12,6 +12,7 @@ const reviewActions = {
     data: { id: 'a', lines: [], stock: [] },
   }),
   search: async () => ({ ok: true as const, data: [] }),
+  similar: async () => ({ ok: true as const, data: [] }),
 };
 
 const result: ResolveLinesResult = {

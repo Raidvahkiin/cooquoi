@@ -48,6 +48,7 @@ const reviewActions = {
     data: { id: 'a', lines: [], stock: [] },
   }),
   search: async () => ({ ok: true as const, data: [] }),
+  similar: async () => ({ ok: true as const, data: [] }),
 };
 
 it('asks the ingredient, then the pack size of that ingredient, then the quantity, and marks the line known', async () => {

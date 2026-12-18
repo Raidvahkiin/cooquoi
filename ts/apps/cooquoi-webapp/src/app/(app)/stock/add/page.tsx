@@ -8,6 +8,7 @@ import {
   resolveLines,
   saveProducts,
   searchProductOptions,
+  similarProductsAction,
   toInputExamples,
 } from '@/features/market';
 
@@ -33,6 +34,7 @@ export default async function AddPage({ searchParams }: AddPageProps) {
         save: saveProducts,
         addToStock,
         search: searchProductOptions,
+        similar: similarProductsAction,
       }}
     />
   );

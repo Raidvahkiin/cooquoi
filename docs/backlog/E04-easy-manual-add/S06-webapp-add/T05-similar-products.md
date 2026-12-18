@@ -30,8 +30,8 @@ AI suggestions; paging; changing the ranking (API).
 
 ## Subtasks
 
-- [ ] T05.1 Query + view model + MSW fixture + tests
-- [ ] T05.2 Strip component + messages; browser test: a tap starts a new review round; empty and error show nothing
+- [x] T05.1 Query + view model + MSW fixture + tests
+- [x] T05.2 Strip component + messages; browser test: a tap starts a new review round; empty and error show nothing
 
 ## Done when
 
@@ -39,6 +39,6 @@ AI suggestions; paging; changing the ranking (API).
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(webapp): similar products (E04.S06.T05)`), stop.
 
-Status: todo
+Status: done
 
-Report:
+Report: Q5 via server action (client strip) + view model + strip under result; tap starts a new review round with the known product. lint, typecheck, test pass.

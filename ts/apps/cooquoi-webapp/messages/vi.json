@@ -195,6 +195,15 @@
           "noIngredient": "chưa gắn nguyên liệu",
           "ingredientRetired": "nguyên liệu đã ngừng dùng"
         }
+      },
+      "similar": {
+        "title": "Bạn có thể thêm",
+        "add": "Thêm {name}",
+        "reason": {
+          "sameIngredient": "cùng nguyên liệu",
+          "sameCategory": "cùng loại",
+          "oftenTogether": "thường mua cùng nhau"
+        }
       }
     }
   }
