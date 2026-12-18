@@ -5,7 +5,9 @@ import type { ResolvedLineViewModel } from './resolved-line.view-model';
 type SurveyLine = {
   text: string;
   ingredientId?: string;
+  ingredientName?: string;
   productId?: string;
+  productName?: string;
   packSize?: MarketPackSize;
   quantity?: number;
   questions: MarketQuestion[];
@@ -24,23 +26,15 @@ export type SurveyAnswer =
   | { kind: 'packSize'; packSize: MarketPackSize; productId?: string }
   | { kind: 'quantity'; quantity: number };
 
-/** A settled line: `known` is an existing product, `new` still needs its product created. */
-export type SurveyResultLine = {
-  text: string;
-  ingredientId?: string;
-  productId?: string;
-  packSize?: MarketPackSize;
-  quantity?: number;
-  status: 'new' | 'known';
-};
-
 const KIND_ORDER = ['ingredient', 'packSize', 'quantity'];
 
 function toSurveyLine(line: ResolvedLineViewModel): SurveyLine {
   return {
     text: line.text,
     ingredientId: line.best?.ingredientId,
+    ingredientName: line.best?.ingredientName,
     productId: line.best?.productId,
+    productName: line.best?.productName,
     packSize: line.best?.packSize ?? line.packSizeHint,
     quantity: line.quantity,
     questions: line.questions,
@@ -71,7 +65,9 @@ function applyAnswer(line: SurveyLine, answer: SurveyAnswer): SurveyLine {
       return {
         ...line,
         ingredientId: answer.ingredientId,
+        ingredientName: undefined,
         productId: undefined,
+        productName: undefined,
         packSize: undefined,
         questions: open,
       };
@@ -128,18 +124,4 @@ export function replaceLine(
     ),
     skipped: state.skipped.filter((k) => !k.startsWith(`${lineIndex}:`)),
   };
-}
-
-/** Lines with nothing left to ask and something to add. */
-export function toSurveyResult({ lines }: SurveyState): SurveyResultLine[] {
-  return lines
-    .filter((l) => l.questions.length === 0 && (l.productId || l.ingredientId))
-    .map(({ text, ingredientId, productId, packSize, quantity }) => ({
-      text,
-      ingredientId,
-      productId,
-      packSize,
-      quantity,
-      status: productId ? 'known' : 'new',
-    }));
 }

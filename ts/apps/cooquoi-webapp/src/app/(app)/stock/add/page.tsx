@@ -5,6 +5,8 @@ import {
   parseAddSearchParams,
   resolveLineForIngredient,
   resolveLines,
+  saveProducts,
+  searchProductOptions,
   toInputExamples,
 } from '@/features/market';
 
@@ -26,6 +28,7 @@ export default async function AddPage({ searchParams }: AddPageProps) {
       result={result}
       examples={examples}
       resolveLine={resolveLineForIngredient}
+      reviewActions={{ save: saveProducts, search: searchProductOptions }}
     />
   );
 }

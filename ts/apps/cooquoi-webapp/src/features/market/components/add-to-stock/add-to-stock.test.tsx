@@ -5,6 +5,10 @@ import type { ResolveLinesResult } from '../../queries/resolve-products.query';
 import { AddToStock } from './add-to-stock';
 
 const resolveLine = async () => ({ lines: [] });
+const reviewActions = {
+  save: async () => ({ ok: true as const, data: [] }),
+  search: async () => ({ ok: true as const, data: [] }),
+};
 
 const result: ResolveLinesResult = {
   lines: [
@@ -30,6 +34,7 @@ it('shows three results, one to fix and one with questions', async () => {
       text={'danette 4\nmilk\nzzz'}
       result={result}
       resolveLine={resolveLine}
+      reviewActions={reviewActions}
       examples={{ lines: [], isGeneric: true }}
     />,
   );
@@ -51,6 +56,7 @@ it('uses the history as placeholder, or a generic example when it is empty', asy
       text=""
       result={{ lines: [] }}
       resolveLine={resolveLine}
+      reviewActions={reviewActions}
       examples={{ lines: ['Danette 125 g', 'Riz'], isGeneric: false }}
     />,
   );
@@ -64,6 +70,7 @@ it('uses the history as placeholder, or a generic example when it is empty', asy
       text=""
       result={{ lines: [] }}
       resolveLine={resolveLine}
+      reviewActions={reviewActions}
       examples={{ lines: [], isGeneric: true }}
     />,
   );
@@ -78,6 +85,7 @@ it('opens the how it works popover from the keyboard and closes it with Escape',
       text=""
       result={{ lines: [] }}
       resolveLine={resolveLine}
+      reviewActions={reviewActions}
       examples={{ lines: [], isGeneric: true }}
     />,
   );

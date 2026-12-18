@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { ErrorMessage } from '@/shared/ui';
 import type { InputExamplesViewModel } from '../../models/input-examples.view-model';
 import type { ResolveLinesResult } from '../../queries/resolve-products.query';
+import type { ReviewActions } from '../review/use-review-rows';
 import { AddSurvey, type ResolveLine } from '../survey/add-survey';
 import { AddListForm } from './add-list-form';
 import { ResolvedLines } from './resolved-lines';
@@ -15,14 +16,17 @@ type AddToStockProps = {
   examples: InputExamplesViewModel;
   /** Server action that re-resolves one line for the ingredient the user picked. */
   resolveLine: ResolveLine;
+  /** Server actions of the review: save products (C2) and search a product for a line to fix. */
+  reviewActions: ReviewActions;
 };
 
-/** Add screen: magic input and the read-only resolved lines (Market Q1); the typed text lives in the URL. */
+/** Add screen: magic input, the resolved lines (Market Q1), the questions and the rows to review and save; the typed text lives in the URL. */
 export function AddToStock({
   text,
   result,
   examples,
   resolveLine,
+  reviewActions,
 }: AddToStockProps) {
   const t = useTranslations('market.add');
   return (
@@ -34,11 +38,12 @@ export function AddToStock({
       ) : (
         <>
           <ResolvedLines lines={result.lines} />
-          {result.lines.some((line) => line.questions.length > 0) && (
+          {result.lines.length > 0 && (
             <AddSurvey
               key={text}
               lines={result.lines}
               resolveLine={resolveLine}
+              reviewActions={reviewActions}
             />
           )}
         </>

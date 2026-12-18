@@ -165,11 +165,21 @@
         "next": "Tiếp",
         "back": "Quay lại",
         "skip": "Bỏ qua",
-        "pending": "Đang tìm quy cách…",
-        "done": "Các câu trả lời",
-        "known": "Sản phẩm đã có",
+        "pending": "Đang tìm quy cách…"
+      },
+      "review": {
+        "label": "Sản phẩm cần lưu",
+        "fix": "Tìm sản phẩm hoặc nguyên liệu",
+        "noResult": "Không tìm thấy sản phẩm hay nguyên liệu",
+        "known": "Sản phẩm đã biết",
         "new": "Sản phẩm mới",
-        "nothing": "Chưa có dòng nào hoàn tất."
+        "toFix": "Cần sửa",
+        "remove": "Bỏ",
+        "quantity": "Số lượng",
+        "expiry": "Hạn sử dụng",
+        "empty": "Không còn sản phẩm nào.",
+        "save": "Lưu sản phẩm",
+        "saved": "{count, plural, other {Đã lưu # sản phẩm.}}"
       }
     }
   }

@@ -35,11 +35,11 @@ The "Add to stock" toggle and C1 (T04); similar products (T05); add again (T06);
 
 ## Subtasks
 
-- [ ] T03.1 `defineAction` + `ActionResult` + test
-- [ ] T03.2 Save schema + `save-products` action + tests (MSW: new, edited with `version`, mixed batch, validation problem, stale version)
-- [ ] T03.3 Row editing: quantity, expiry, remove, edit pack size; tests
-- [ ] T03.4 "To fix" search combobox; test
-- [ ] T03.5 Review view: rows, a "Save" step that skips C2 when nothing is new or edited; row-level errors; messages
+- [x] T03.1 `defineAction` + `ActionResult` + test
+- [x] T03.2 Save schema + `save-products` action + tests (MSW: new, edited with `version`, mixed batch, validation problem, stale version)
+- [x] T03.3 Row editing: quantity, expiry, remove, edit pack size; tests
+- [x] T03.4 "To fix" search combobox; test
+- [x] T03.5 Review view: rows, a "Save" step that skips C2 when nothing is new or edited; row-level errors; messages
 
 ## Done when
 
@@ -47,6 +47,6 @@ The "Add to stock" toggle and C1 (T04); similar products (T05); add again (T06);
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(webapp): review rows and save products (E04.S06.T03)`), stop.
 
-Status: todo
+Status: done
 
-Report:
+Report: First Server Action: `shared/actions` (`defineAction`, `ActionResult`), `save-products` (C2, `throwOnError` + thrown problem to `ApiError`) and `search-product-options` actions passed to the review as `reviewActions`. Rows are editable (quantity, expiry, pack size, remove); a pack size change on a known product makes a new product (no `version` source in Q1, so no edit path yet); C2 is skipped when nothing is new; saved ids and versions stay in `useReviewRows().saved` for T04. Tests: define-action, save and search actions (MSW), view models, review component.

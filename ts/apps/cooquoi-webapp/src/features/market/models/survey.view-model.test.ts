@@ -4,7 +4,6 @@ import {
   answerStep,
   replaceLine,
   skipStep,
-  toSurveyResult,
   toSurveyState,
   toSurveySteps,
 } from './survey.view-model';
@@ -47,7 +46,7 @@ describe('survey view model', () => {
     ]);
   });
 
-  it('removes an answered question and settles the line as new', () => {
+  it('removes the answered questions and keeps the answers', () => {
     let state = toSurveyState([asking]);
     state = answerStep(state, {
       lineIndex: 0,
@@ -57,23 +56,20 @@ describe('survey view model', () => {
       lineIndex: 0,
       answer: { kind: 'packSize', packSize: { amount: 1, unit: 'l' } },
     });
-    expect(toSurveyResult(state)).toEqual([]);
+    expect(state.lines[0].questions).toEqual([{ kind: 'quantity' }]);
     state = answerStep(state, {
       lineIndex: 0,
       answer: { kind: 'quantity', quantity: 2 },
     });
-    expect(toSurveyResult(state)).toEqual([
-      {
-        text: 'milk',
-        ingredientId: 'i2',
-        packSize: { amount: 1, unit: 'l' },
-        quantity: 2,
-        status: 'new',
-      },
-    ]);
+    expect(state.lines[0]).toMatchObject({
+      ingredientId: 'i2',
+      packSize: { amount: 1, unit: 'l' },
+      quantity: 2,
+      questions: [],
+    });
   });
 
-  it('marks a line known when a pack size choice is an existing product', () => {
+  it('links the line to a product when a pack size choice is one', () => {
     const state = answerStep(
       toSurveyState([{ ...asking, questions: [{ kind: 'packSize' }] }]),
       {
@@ -85,17 +81,17 @@ describe('survey view model', () => {
         },
       },
     );
-    expect(toSurveyResult(state)[0].status).toBe('known');
-    expect(toSurveyResult(toSurveyState([settled]))[0].status).toBe('known');
+    expect(state.lines[0].productId).toBe('p9');
+    expect(toSurveyState([settled]).lines[0].productId).toBe('p1');
   });
 
-  it('keeps a skipped question open: out of the queue, line not settled', () => {
+  it('keeps a skipped question open: out of the queue, line keeps it', () => {
     let state = toSurveyState([
       { ...asking, questions: [{ kind: 'quantity' }] },
     ]);
     state = skipStep(state, toSurveySteps(state)[0]);
     expect(toSurveySteps(state)).toEqual([]);
-    expect(toSurveyResult(state)).toEqual([]);
+    expect(state.lines[0].questions).toEqual([{ kind: 'quantity' }]);
   });
 
   it('replaces a line after the ingredient is picked, keeping the pick', () => {

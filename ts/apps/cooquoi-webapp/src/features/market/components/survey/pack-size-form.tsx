@@ -12,46 +12,36 @@ import type {
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { SurveyAnswer } from '../../models/survey.view-model';
+import { UNITS } from '../../schemas/save-products.schema';
 import { AnswerForm } from './answer-form';
 
 const OTHER = 'other';
-const UNITS: CommonUnit[] = [
-  'g',
-  'kg',
-  'ml',
-  'l',
-  'tsp',
-  'tbsp',
-  'cup',
-  'piece',
-  'pack',
-  'can',
-  'bottle',
-  'slice',
-  'fillet',
-  'clove',
-  'bunch',
-  'pinch',
-];
-
-function OtherSize({
+export function OtherSize({
   amount,
   unit,
+  isDisabled,
   onAmount,
   onUnit,
 }: {
   amount: number | null;
   unit: CommonUnit;
+  isDisabled?: boolean;
   onAmount: (a: number | null) => void;
   onUnit: (u: CommonUnit) => void;
 }) {
   const t = useTranslations('market.add.survey');
   return (
     <HStack gap={2} align="end">
-      <NumberInput label={t('amount')} value={amount} onChange={onAmount} />
+      <NumberInput
+        label={t('amount')}
+        value={amount}
+        isDisabled={isDisabled}
+        onChange={onAmount}
+      />
       <Selector
         label={t('unit')}
         value={unit}
+        isDisabled={isDisabled}
         onChange={(u) => onUnit(u as CommonUnit)}
         options={UNITS.map((u) => ({ value: u, label: u }))}
       />

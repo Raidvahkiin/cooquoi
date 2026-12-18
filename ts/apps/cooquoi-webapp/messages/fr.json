@@ -165,11 +165,21 @@
         "next": "Suivant",
         "back": "Retour",
         "skip": "Passer",
-        "pending": "Recherche des conditionnements…",
-        "done": "Réponses jusqu’ici",
+        "pending": "Recherche des conditionnements…"
+      },
+      "review": {
+        "label": "Produits à enregistrer",
+        "fix": "Trouver un produit ou un ingrédient",
+        "noResult": "Aucun produit ni ingrédient trouvé",
         "known": "Produit connu",
         "new": "Nouveau produit",
-        "nothing": "Rien de réglé pour l’instant."
+        "toFix": "À corriger",
+        "remove": "Retirer",
+        "quantity": "Quantité",
+        "expiry": "Date de péremption",
+        "empty": "Plus aucun produit.",
+        "save": "Enregistrer les produits",
+        "saved": "{count, plural, =0 {Rien de nouveau à enregistrer.} one {# produit enregistré.} other {# produits enregistrés.}}"
       }
     }
   }

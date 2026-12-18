@@ -41,11 +41,17 @@ const reresolved: ResolvedLineViewModel = {
   ],
 };
 
+const reviewActions = {
+  save: async () => ({ ok: true as const, data: [] }),
+  search: async () => ({ ok: true as const, data: [] }),
+};
+
 it('asks the ingredient, then the pack size of that ingredient, then the quantity, and marks the line known', async () => {
   const asked: unknown[] = [];
   const screen = await renderWithProviders(
     <AddSurvey
       lines={[milk]}
+      reviewActions={reviewActions}
       resolveLine={async (input) => {
         asked.push(input);
         return { lines: [reresolved] };
@@ -69,11 +75,10 @@ it('goes back to the previous question and skips one', async () => {
   const screen = await renderWithProviders(
     <AddSurvey
       lines={[{ ...milk, questions: [{ kind: 'quantity' }] }]}
+      reviewActions={reviewActions}
       resolveLine={async () => ({ lines: [] })}
     />,
   );
   await screen.getByRole('button', { name: 'Skip' }).click();
-  await expect
-    .element(screen.getByText('Nothing settled yet.'))
-    .toBeInTheDocument();
+  await expect.element(screen.getByText('New product')).toBeInTheDocument();
 });

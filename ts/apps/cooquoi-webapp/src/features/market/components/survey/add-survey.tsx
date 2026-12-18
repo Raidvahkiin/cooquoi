@@ -1,16 +1,13 @@
 'use client';
 
-import { Badge } from '@astryxdesign/core/Badge';
-import { List, ListItem } from '@astryxdesign/core/List';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslations } from 'next-intl';
 import { ErrorMessage } from '@/shared/ui';
 import type { ResolvedLineViewModel } from '../../models/resolved-line.view-model';
-import {
-  type SurveyResultLine,
-  toSurveyResult,
-} from '../../models/survey.view-model';
+import { toReviewRows } from '../../models/review-rows.view-model';
+import { ReviewRows } from '../review/review-rows';
+import type { ReviewActions } from '../review/use-review-rows';
 import { QuestionCard } from './question-card';
 import { type ResolveLine, useSurvey } from './use-survey';
 
@@ -19,34 +16,18 @@ export type { ResolveLine };
 type AddSurveyProps = {
   lines: ResolvedLineViewModel[];
   resolveLine: ResolveLine;
+  reviewActions: ReviewActions;
 };
 
-function SurveyResults({ lines }: { lines: SurveyResultLine[] }) {
-  const t = useTranslations('market.add.survey');
-  return (
-    <List aria-label={t('done')}>
-      {lines.map((line, i) => (
-        <ListItem
-          key={i}
-          label={line.text}
-          endContent={
-            <Badge
-              variant={line.status === 'known' ? 'success' : 'info'}
-              label={t(line.status)}
-            />
-          }
-        />
-      ))}
-    </List>
-  );
-}
-
-/** Asks the open questions one at a time, then lists the settled lines as new or known. */
-export function AddSurvey({ lines, resolveLine }: AddSurveyProps) {
+/** Asks the open questions one at a time, then shows the lines as rows to review and save. */
+export function AddSurvey({
+  lines,
+  resolveLine,
+  reviewActions,
+}: AddSurveyProps) {
   const t = useTranslations('market.add.survey');
   const survey = useSurvey(lines, resolveLine);
   const { step, state } = survey;
-  const results = toSurveyResult(state);
   return (
     <VStack gap={3} align="stretch">
       {survey.error && <ErrorMessage error={survey.error} />}
@@ -60,10 +41,8 @@ export function AddSurvey({ lines, resolveLine }: AddSurveyProps) {
           onBack={survey.back}
           onSkip={survey.skip}
         />
-      ) : results.length === 0 ? (
-        <Text>{t('nothing')}</Text>
       ) : (
-        <SurveyResults lines={results} />
+        <ReviewRows initial={toReviewRows(state)} actions={reviewActions} />
       )}
       {survey.isPending && <Text>{t('pending')}</Text>}
     </VStack>
