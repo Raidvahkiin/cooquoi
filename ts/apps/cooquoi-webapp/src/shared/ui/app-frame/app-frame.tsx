@@ -6,11 +6,17 @@ import type { ReactNode } from 'react';
 type AppFrameProps = {
   /** End of the top bar, typically the user menu. */
   endContent: ReactNode;
+  /** Items with no pantry yet; the nav shows it when above 0. */
+  toPutAwayCount?: number;
   children: ReactNode;
 };
 
 /** Frame of every signed-in page: top navigation and the main content area. */
-export function AppFrame({ endContent, children }: AppFrameProps) {
+export function AppFrame({
+  endContent,
+  toPutAwayCount = 0,
+  children,
+}: AppFrameProps) {
   const t = useTranslations('common');
   return (
     <AppShell
@@ -22,6 +28,10 @@ export function AppFrame({ endContent, children }: AppFrameProps) {
           startContent={
             <>
               <TopNavItem label={t('nav.add')} href="/stock/add" />
+              <TopNavItem
+                label={`${t('nav.toPutAway')}${toPutAwayCount > 0 ? ` (${toPutAwayCount})` : ''}`}
+                href="/stock/to-put-away"
+              />
               <TopNavItem label={t('nav.foodpedia')} href="/foodpedia" />
             </>
           }

@@ -6,7 +6,8 @@
     "nav": {
       "label": "Điều hướng chính",
       "foodpedia": "Foodpedia",
-      "add": "Thêm"
+      "add": "Thêm",
+      "toPutAway": "Cần cất"
     },
     "errorTitle": "Lỗi",
     "metadata": {
@@ -194,7 +195,8 @@
         "reason": {
           "noIngredient": "chưa gắn nguyên liệu",
           "ingredientRetired": "nguyên liệu đã ngừng dùng"
-        }
+        },
+        "toPutAwayLink": "Xem những món cần cất"
       },
       "again": {
         "title": "Mua lại",
@@ -222,7 +224,22 @@
       "expiry": "Hạn sử dụng",
       "submit": "Thêm vào kho",
       "added": "{name}: đã thêm {amount} vào kho.",
-      "unnormalized": "Số lượng này chưa thể so với phần còn lại của kho. Hãy đặt quy đổi để tính vào."
+      "unnormalized": "Số lượng này chưa thể so với phần còn lại của kho. Hãy đặt quy đổi để tính vào.",
+      "toPutAwayLink": "Xem những món cần cất"
+    },
+    "toPutAway": {
+      "title": "Cần cất",
+      "table": "Món cần cất",
+      "ingredient": "Nguyên liệu",
+      "remaining": "Còn lại",
+      "expiry": "Hạn dùng",
+      "suggested": "Tủ gợi ý",
+      "expiryMissing": "Thiếu hạn dùng",
+      "pagination": "Các trang món",
+      "empty": {
+        "title": "Không có gì cần cất",
+        "description": "Mọi món trong kho đều đã có chỗ."
+      }
     }
   }
 }

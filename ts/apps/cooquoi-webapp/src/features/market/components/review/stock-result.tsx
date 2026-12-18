@@ -1,4 +1,5 @@
 import { Heading } from '@astryxdesign/core/Heading';
+import { Link } from '@astryxdesign/core/Link';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslations } from 'next-intl';
@@ -36,6 +37,9 @@ export function StockResult({ result }: { result: StockResultViewModel }) {
         ))}
       </VStack>
       <Text>{t('toPutAway', { count: result.toPutAway })}</Text>
+      {result.toPutAway > 0 && (
+        <Link href="/stock/to-put-away">{t('toPutAwayLink')}</Link>
+      )}
     </VStack>
   );
 }

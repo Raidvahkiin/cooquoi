@@ -6,7 +6,8 @@
     "nav": {
       "label": "Navigation principale",
       "foodpedia": "Foodpedia",
-      "add": "Ajouter"
+      "add": "Ajouter",
+      "toPutAway": "À ranger"
     },
     "errorTitle": "Erreur",
     "metadata": {
@@ -194,7 +195,8 @@
         "reason": {
           "noIngredient": "aucun ingrédient lié",
           "ingredientRetired": "ingrédient retiré"
-        }
+        },
+        "toPutAwayLink": "Voir ce qu’il y a à ranger"
       },
       "again": {
         "title": "Racheter",
@@ -222,7 +224,22 @@
       "expiry": "Date de péremption",
       "submit": "Ajouter au stock",
       "added": "{name} : {amount} ajouté au stock.",
-      "unnormalized": "Cette quantité ne peut pas encore être comparée au reste du stock. Définissez sa conversion pour l'inclure."
+      "unnormalized": "Cette quantité ne peut pas encore être comparée au reste du stock. Définissez sa conversion pour l'inclure.",
+      "toPutAwayLink": "Voir ce qu’il y a à ranger"
+    },
+    "toPutAway": {
+      "title": "À ranger",
+      "table": "Articles à ranger",
+      "ingredient": "Ingrédient",
+      "remaining": "Restant",
+      "expiry": "Péremption",
+      "suggested": "Garde-manger suggéré",
+      "expiryMissing": "Péremption manquante",
+      "pagination": "Pages d’articles",
+      "empty": {
+        "title": "Rien à ranger",
+        "description": "Chaque article du stock a un garde-manger."
+      }
     }
   }
 }

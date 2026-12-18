@@ -4,6 +4,7 @@ import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { DateInput } from '@astryxdesign/core/DateInput';
 import { Heading } from '@astryxdesign/core/Heading';
+import { Link } from '@astryxdesign/core/Link';
 import { NumberInput } from '@astryxdesign/core/NumberInput';
 import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
@@ -57,6 +58,9 @@ function Added({ result }: { result: FoodventoryRestockResult }) {
           })}
         </Text>
       ))}
+      {result.items.some(({ pantryId }) => !pantryId) && (
+        <Link href="/stock/to-put-away">{t('toPutAwayLink')}</Link>
+      )}
       {result.conversionProposals.length > 0 && (
         <Banner status="warning" title={t('unnormalized')} />
       )}

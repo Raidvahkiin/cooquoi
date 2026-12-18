@@ -6,7 +6,8 @@
     "nav": {
       "label": "Main navigation",
       "foodpedia": "Foodpedia",
-      "add": "Add"
+      "add": "Add",
+      "toPutAway": "To put away"
     },
     "errorTitle": "Error",
     "metadata": {
@@ -194,7 +195,8 @@
         "reason": {
           "noIngredient": "no ingredient linked",
           "ingredientRetired": "ingredient retired"
-        }
+        },
+        "toPutAwayLink": "See what to put away"
       },
       "again": {
         "title": "Add again",
@@ -222,7 +224,22 @@
       "expiry": "Expiry date",
       "submit": "Add to stock",
       "added": "{name}: {amount} added to stock.",
-      "unnormalized": "This amount cannot be compared with the rest of your stock yet. Define its conversion to include it."
+      "unnormalized": "This amount cannot be compared with the rest of your stock yet. Define its conversion to include it.",
+      "toPutAwayLink": "See what to put away"
+    },
+    "toPutAway": {
+      "title": "To put away",
+      "table": "Items to put away",
+      "ingredient": "Ingredient",
+      "remaining": "Remaining",
+      "expiry": "Expiry",
+      "suggested": "Suggested pantry",
+      "expiryMissing": "Expiry missing",
+      "pagination": "Item pages",
+      "empty": {
+        "title": "Nothing to put away",
+        "description": "Every item in your stock has a pantry."
+      }
     }
   }
 }

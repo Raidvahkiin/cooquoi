@@ -31,9 +31,9 @@ Moving items into a Pantry aggregate (later epic, with debt finding #2).
 
 ## Subtasks
 
-- [ ] T08.1 Queries + view model + MSW + tests
-- [ ] T08.2 Page + paging + empty state
-- [ ] T08.3 Links from the add-to-stock and direct-add results; nav count; browser test
+- [x] T08.1 Queries + view model + MSW + tests
+- [x] T08.2 Page + paging + empty state
+- [x] T08.3 Links from the add-to-stock and direct-add results; nav count; browser test
 
 ## Done when
 
@@ -41,6 +41,7 @@ Moving items into a Pantry aggregate (later epic, with debt finding #2).
 
 Then: tick the subtasks, write the report (≤5 lines), set the status, commit (`feat(webapp): to put away list (E04.S06.T08)`), stop.
 
-Status: todo
+Status: done
 
 Report:
+Added Q1/Q2 queries, view model, `/stock/to-put-away` page (table, paging, empty state), links from both add results, nav item with Q1 count; en/fr/vi messages; MSW + tests. lint/typecheck/test, biome-check, knip pass. Suggested pantry named via Q1; nav count hidden at 0 or on error.
