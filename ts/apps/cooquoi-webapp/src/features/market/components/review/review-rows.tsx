@@ -17,16 +17,19 @@ import { type ReviewActions, useReviewRows } from './use-review-rows';
 
 type ReviewRowsProps = {
   initial: Row[];
+  /** Rows appended to the review as they come, without losing the edits made so far. */
+  added?: Row[];
   actions: ReviewActions;
 };
 
 /** A round of review; a similar product tapped after the save starts a new round with that product. */
-export function ReviewRows({ initial, actions }: ReviewRowsProps) {
+export function ReviewRows({ initial, added, actions }: ReviewRowsProps) {
   const [round, setRound] = useState({ initial, n: 0 });
   return (
     <ReviewRound
       key={round.n}
       initial={round.initial}
+      added={added}
       actions={actions}
       onPick={(product) =>
         setRound({ initial: [toKnownRow(product)], n: round.n + 1 })
@@ -38,11 +41,12 @@ export function ReviewRows({ initial, actions }: ReviewRowsProps) {
 /** Editable rows of the added lines and the save step: new products go to Market C2, known ones skip it. */
 function ReviewRound({
   initial,
+  added,
   actions,
   onPick,
 }: ReviewRowsProps & { onPick: (product: KnownProduct) => void }) {
   const t = useTranslations('market.add.review');
-  const review = useReviewRows(initial, actions);
+  const review = useReviewRows({ initial, added }, actions);
   return (
     <VStack gap={3} align="stretch">
       {review.errors?.general && <ErrorMessage error={review.errors.general} />}

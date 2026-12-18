@@ -11,8 +11,8 @@ import type {
 } from '@cooquoi/api-client';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { UNITS } from '@/shared/units';
 import type { SurveyAnswer } from '../../models/survey.view-model';
-import { UNITS } from '../../schemas/save-products.schema';
 import { AnswerForm } from './answer-form';
 
 const OTHER = 'other';

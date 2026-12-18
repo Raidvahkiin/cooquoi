@@ -30,9 +30,21 @@ export type ReviewActions = {
 };
 
 /** Review rows and, through `useSaveFlow`, the save and stock steps. */
-export function useReviewRows(initial: ReviewRow[], actions: ReviewActions) {
+export function useReviewRows(
+  { initial, added }: { initial: ReviewRow[]; added?: ReviewRow[] },
+  actions: ReviewActions,
+) {
   const [rows, setRows] = useState(initial);
+  const [seen, setSeen] = useState(added);
   const flow = useSaveFlow(rows, actions);
+
+  // `added` grows over time (add-again taps): append the new rows, keep the edits made to earlier ones.
+  if (added && added !== seen) {
+    setSeen(added);
+    const fresh = added.filter((a) => !seen?.some((r) => r.id === a.id));
+    setRows((cur) => [...cur, ...fresh]);
+    flow.reset();
+  }
 
   const change = (next: ReviewRow[]) => {
     setRows(next);

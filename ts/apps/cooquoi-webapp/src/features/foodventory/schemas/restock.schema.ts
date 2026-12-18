@@ -1,24 +1,5 @@
-import type { CommonUnit } from '@cooquoi/api-client';
 import { z } from 'zod';
-
-export const UNITS = [
-  'g',
-  'kg',
-  'ml',
-  'l',
-  'tsp',
-  'tbsp',
-  'cup',
-  'piece',
-  'pack',
-  'can',
-  'bottle',
-  'slice',
-  'fillet',
-  'clove',
-  'bunch',
-  'pinch',
-] as const satisfies readonly CommonUnit[];
+import { UNITS } from '@/shared/units';
 
 const restockLineSchema = z.object({
   /** Client id of the stock item, kept across retries so a replay creates it once. */

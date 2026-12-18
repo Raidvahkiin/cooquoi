@@ -148,3 +148,33 @@ it('says when there is no history yet', async () => {
     .element(screen.getByText('Nothing bought yet', { exact: false }))
     .toBeInTheDocument();
 });
+
+it('keeps the edits and removals of earlier rows when another product is added again', async () => {
+  const screen = await renderWithProviders(
+    <AddToStock
+      text=""
+      result={{ lines: [] }}
+      resolveLine={resolveLine}
+      reviewActions={reviewActions}
+      history={[
+        { id: 'p1', name: 'Milk' },
+        { id: 'p2', name: 'Rice' },
+        { id: 'p3', name: 'Salt' },
+      ]}
+      examples={{ lines: [], isGeneric: true }}
+    />,
+  );
+  const rows = screen.getByRole('list', { name: 'Products to save' });
+  await screen.getByRole('button', { name: 'Add Milk' }).click();
+  await screen.getByRole('button', { name: 'Add Rice' }).click();
+  await expect.element(rows.getByRole('listitem').nth(1)).toBeInTheDocument();
+  await rows
+    .getByRole('button', { name: /^Remove/ })
+    .first()
+    .click();
+  await screen.getByRole('button', { name: 'Add Salt' }).click();
+  await expect.element(rows.getByRole('listitem').nth(1)).toBeInTheDocument();
+  await expect
+    .element(rows.getByRole('listitem').nth(2))
+    .not.toBeInTheDocument();
+});

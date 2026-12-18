@@ -5,6 +5,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import type { ReviewRow } from '../../models/review-rows.view-model';
 import {
   type KnownProduct,
   toKnownRow,
@@ -20,7 +21,7 @@ type AddAgainProps = {
 /** Recent products (Market Q4): a tap puts the product, with its last pack size, in a review that skips Q1 and C2. */
 export function AddAgain({ products, reviewActions }: AddAgainProps) {
   const t = useTranslations('market.add.again');
-  const [picked, setPicked] = useState<KnownProduct[]>([]);
+  const [picked, setPicked] = useState<ReviewRow[]>([]);
   return (
     <VStack gap={2} align="stretch">
       <Text weight="bold">{t('title')}</Text>
@@ -34,9 +35,9 @@ export function AddAgain({ products, reviewActions }: AddAgainProps) {
                 label={t('add', { name: product.name })}
                 onClick={() =>
                   setPicked((all) =>
-                    all.some((p) => p.id === product.id)
+                    all.some((row) => row.productId === product.id)
                       ? all
-                      : [...all, product],
+                      : [...all, toKnownRow(product)],
                   )
                 }
               />
@@ -45,10 +46,9 @@ export function AddAgain({ products, reviewActions }: AddAgainProps) {
         </HStack>
       )}
       {picked.length > 0 && (
-        // Remounts per tap: rows edited before the next tap are rebuilt from the picks.
         <ReviewRows
-          key={picked.length}
-          initial={picked.map(toKnownRow)}
+          initial={picked.slice(0, 1)}
+          added={picked}
           actions={reviewActions}
         />
       )}

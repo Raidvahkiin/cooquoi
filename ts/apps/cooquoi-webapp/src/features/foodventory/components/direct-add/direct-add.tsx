@@ -14,7 +14,7 @@ import type { CommonUnit, FoodventoryRestockResult } from '@cooquoi/api-client';
 import { useTranslations } from 'next-intl';
 import type { ComponentProps } from 'react';
 import { ErrorMessage } from '@/shared/ui';
-import { UNITS } from '../../schemas/restock.schema';
+import { UNITS } from '@/shared/units';
 import {
   type DirectAddActions,
   useDirectAdd,
