@@ -62,3 +62,7 @@ Next, in order:
 2. S06 (webapp), then the direction check and epic close. S07 stays blocked (OQ2).
 User-pending: a local Postgres reset (not approved; `debt.md` Market migrations row). Nothing pushed.
 Workers ran as subagents in `.claude/worktrees/agent-*` (sessions were refused from this parent); those worktrees can be cleaned up.
+
+## Autopilot state (2026-12-18)
+
+Paused at the 5-hour cap. S04 done (reviewed, cleaned). S06 T01–T08 done and reviewed (e3d3b5d); criterion 3 open (no product `version` in Q1/Q2). Next: S06 cleanup pass, direction check, epic close. Report: [autopilot-report.md](autopilot-report.md). Nothing pushed.
