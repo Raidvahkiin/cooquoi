@@ -2,6 +2,24 @@
 
 Newest first. Written by `.agents/prompts/direction-check.md` at each epic close and every 3rd story. Verdict `keep going | adjust | stop`; `stop` halts autopilot until the user decides.
 
+## 2026-12-18 — after E04.S06 (E04 close; S03, S04, S06 reviewed)
+
+**Verdict: adjust**
+
+Findings:
+1. **In line.** E04 delivers roadmap step 2 as ADR 0025 says: Market resolves a typed list (alias → products → Foodpedia), C2 saves the products, and C1 restocks the Foodventory context synchronously (`source = market`, FV14 ids, the key commits with the Market save). Client ids and R1/R3 hold (ADR 0024 §7–§8). The 2026-12-17 actions landed: Foodpedia calls go through `Integration/`, aliases are learned once per normalized text, and one task owns the error codes. Nothing built makes the phone work (ADR 0023/0024) harder. Market.Domain is portable, and the resolver's normalizer sits in the domain.
+2. **Dead end: product `version` is missing from Q1/Q2** (S06 criterion 3, report decision 2). The add screen cannot send If-Match. Editing a known product's pack size therefore creates a *new* household Product aggregate, and C2 then learns an alias to it. This produces the noisy catalogue OQ7 warned about, and it grows with every add. It also breaks ADR 0024's replay model: a phone edit without a version cannot be checked. The fix is small (add `version` to the resolve and search candidates, then send If-Match from the review rows). It gets dearer once roadmap step 3 adds prices to the same Product aggregate.
+3. **Doc drift: the idempotency exemption.** `/v1/products:resolve` is exempt through `OperationContract.ReadWithBody` + `IdempotencyExempt`. `dotnet/AGENTS.md` (line ~92) still says every authenticated `POST` needs a key, so the next agent will either add a key or copy the rule wrongly. This check did not edit it: the line is agent instructions, outside `docs/`, and a worker was already blocked from editing it. It needs one line, approved by the user.
+4. **Growing debt.** There are 6 `todo`/behaviour-change items with no story: findings #2 (split loses expiry) and #6, the flaky retired-ingredient test, the realm check, the catalogue `family:` groups and the AI-translation review. E04 added 5 more, mostly `waits for`. Also unchanged since 2026-12-08: "decimals as strings" is still parked in deferred E03.S03. Roadmap step 3 adds Market prices and Cookbook quantities, so that contract-wide change gets dearer with every new decimal field.
+5. **Webapp patterns.** Two action shapes coexist (`defineAction` versus `resolve-line.action.ts`). Q5 is read through a Server Action. The resolve GET form puts the shopping list in the URL (`/stock/add?q=…`), where logs and history keep it, and silently caps lists at 50 lines. None blocks anything. The URL one is a mild privacy point worth a decision.
+6. **Waste.** None found. S07 stays blocked on OQ2. Nothing before it needs AI, and the resolver plus alias learning cover the journey without it.
+7. **Risk on the next 3 stories.** No next epic exists: `docs/backlog/README.md` lists none after E04, and roadmap step 3 (Cookbook and Market: recipes with quantities, vendor prices) is unplanned. Autopilot therefore has nothing runnable after the epic close, so the next step is a `backlog-plan` session. Other risks: (a) the manual checks in `autopilot-report.md` (no browser run yet), so the flow may have UI gaps that the tests miss; (b) the Market migrations are stacked (`InitialMarket` + 2), still waiting for a local DB reset; (c) the fr/vi strings have not been reviewed.
+
+Actions (no `todo` brief to edit: E04 has none left, S07 is `blocked` and untouched):
+- For the epic-close pass: carry the product `version` fix (finding 2) as a named open item in the E04 summary, not as "done". Set E04 in `docs/backlog/README.md` to done with S07 blocked.
+- For whoever plans roadmap step 3 (`backlog-plan`): make the **first** story "Market Q1/Q2 return the product `version`; the add screen edits with If-Match" (contract → backend → `api-client-sync`). Put "decimals as strings" before any price or recipe-quantity field. Fold in the debt row for `resolve-line.action.ts`, since that story touches the survey anyway.
+- Decisions to check (user): (1) add to `dotnet/AGENTS.md` idempotency: "read-only POST actions (`:resolve`) use `OperationContract.ReadWithBody` and need no key"; (2) whether the resolve stays a GET with the list in the URL, or becomes a POST form; (3) approve the local Postgres reset to fold the Market migrations; (4) a native-speaker pass on the fr/vi strings; (5) run the manual checks in `autopilot-report.md`.
+
 ## 2026-12-17 — after E04.S03 (S05, S02, S03 done)
 
 **Verdict: adjust**
